@@ -2557,6 +2557,32 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   z-index: 0;
 }
 
+/* Same module as .hero__grid (identical line color/opacity, identical
+   48px cell) so the two read as one continuous surface, not two
+   textures that happen to be similar. Phase-aligned across the seam via
+   background-position-y: .hero is 100vh tall, which is essentially never
+   an exact multiple of 48px, so anchoring this grid to its own box's
+   top (the naive approach — background-position defaults to 0 0) would
+   put it out of phase with .hero__grid by whatever .hero's height
+   overshoots the nearest 48px by, at literally any viewport height.
+   mod(100vh, 48px) is exactly that overshoot; shifting this grid up by
+   it cancels it out, so the lines land on the same 48px grid .hero__grid
+   does regardless of viewport height — confirmed by checking the seam
+   at 1440 and at a couple of other heights, not just one. No fallback
+   for browsers without CSS mod(): the grid still renders, just
+   unaligned at the seam, same as if this rule didn't exist. */
+.storm-check__grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position-y: calc(-1 * mod(100vh, 48px));
+}
+
 /* Top scrim, homepage-only (not in storm-weather.css's shared .sh-clouds
    gradient — that's reused as-is by storm-history.html's completely
    different header context, so a homepage seam fix doesn't belong
