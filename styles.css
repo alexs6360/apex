@@ -3299,50 +3299,46 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    height before releasing, reading as a second, unwanted "stuck"
    section rather than a normal section passing over the hero.
 
-   Desktop only: mobile browsers resize the viewport as chrome shows
-   and hides, which makes sticky/100vh math unreliable, and the effect
-   matters least on a screen already scrolling through content fast.
-   Also off under reduced motion — a full-viewport pin-and-cover is a
-   bigger vestibular ask than the fades it sits alongside.
+   Desktop only, meaning specifically >=1041px: mobile/tablet browsers
+   resize the viewport as chrome shows and hides, which makes
+   sticky/100vh math unreliable, and the effect matters least on a
+   screen already scrolling through content fast. Also off under
+   reduced motion — a full-viewport pin-and-cover is a bigger
+   vestibular ask than the fades it sits alongside.
 
-   Now actually enforced here, not just documented: the base .hero rule
-   used to set position: sticky unconditionally, which made this query's
-   own position: sticky dead/redundant and meant nothing ever turned the
-   pin off. The base rule is position:relative now; this media query is
-   the only place that turns sticky on, and grepping the file confirms
-   it's the only "position: sticky" left for .hero. Couldn't toggle real
-   OS-level reduced-motion in the environment this was checked in
-   (that's a system accessibility setting, not something to flip for a
-   CSS test), so this part is checked by inspection rather than by
-   seeing it live: prefers-reduced-motion:reduce and :no-preference are
-   mutually exclusive, so if reduce is set, this query's condition is
-   false, .hero falls through to the base rule's position:relative, and
-   there is nothing else in the cascade that could set it back to
-   sticky. The width part of the gate (1200px desktop) is confirmed
-   live, sticky; see the width notes below for the parts of this that
-   are actually screen-tested.
+   1041px, not a round number: it's one more than the mobile rule's own
+   @media (max-width: 1040px) below, which forces .hero back to
+   position:relative (plus height:auto, overflow:visible — content
+   doesn't fit a 100vh box at that width) for a real, measured layout
+   reason. This query used to say min-width:768px, a number that came
+   from this section's own stated intent ("desktop only") rather than
+   from where the layout actually breaks — that left 768-1040px
+   satisfying both queries at once, and this one winning the cascade by
+   being later in the file: sticky positioning combined with the mobile
+   rule's height:auto/overflow:visible, a hybrid neither rule intends
+   (confirmed at 896px before this change: position:sticky, height
+   1181px, overflow:visible). 1041px and 1040px now partition the same
+   breakpoint instead of overlapping it, so there's no width left where
+   both queries can apply — confirmed after this change, same 896px
+   test: position:relative, height:auto, overflow:visible, no hybrid.
 
-   <768px was already fine before this fix, for an unrelated reason:
-   @media (max-width: 1040px) below sets .hero back to position:relative
-   (plus height:auto, overflow:visible — content doesn't fit a 100vh box
-   at that width) and wins the cascade there regardless of what this
-   rule or the base rule say, since it's later in the file than the base
-   rule and this query doesn't reach that low. Confirmed via a 390px
-   iframe test: position:relative, height 1062px, both before and after
-   this fix — unchanged either way, which is correct.
-
-   768–1040px is NOT clean either way, flagged not fixed: that range
-   satisfies both this query's min-width:768px AND the mobile rule's
-   max-width:1040px, and this query wins the cascade (later in the
-   file) — sticky positioning on top of that rule's height:auto and
-   overflow:visible, a hybrid neither rule intends (confirmed at 896px:
-   position:sticky, height 1181px, overflow:visible). True before this
-   fix too — this fix didn't create it, and didn't touch it, since the
-   768px figure came from this comment's own stated intent, not from
-   measuring where the layout actually breaks. The clean fix would be
-   raising this query's min-width to 1041px so the two rules partition
-   the same breakpoint instead of overlapping it. */
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+   Also actually enforced now, not just documented, independent of the
+   breakpoint number: the base .hero rule used to set position:sticky
+   unconditionally, which made this query's own position:sticky
+   dead/redundant and meant nothing ever turned the pin off for
+   reduced motion at any width. The base rule is position:relative now;
+   this media query is the only place that turns sticky on, and
+   grepping the file confirms it's the only "position: sticky" left for
+   .hero. Couldn't toggle real OS-level reduced-motion in the
+   environment this was checked in (that's a system accessibility
+   setting, not something to flip for a CSS test), so that half is
+   checked by inspection rather than seen live: prefers-reduced-motion:
+   reduce and :no-preference are mutually exclusive, so if reduce is
+   set, this query's condition is false, .hero falls through to the
+   base rule's position:relative, and nothing else in the cascade can
+   set it back to sticky. The width part of the gate is confirmed live
+   at 1200px (sticky) and 896px (relative, see above). */
+@media (min-width: 1041px) and (prefers-reduced-motion: no-preference) {
   .hero {
     position: sticky;
     top: 0;
