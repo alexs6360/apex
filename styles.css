@@ -1974,10 +1974,15 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   margin-bottom: 1rem;
 }
 
+/* 0.4rem, down from 0.6rem — paired with the tighter chip padding below,
+   enough to fit all 6 names in a group on one row at this section's
+   544px column (checked live, both groups). flex-wrap still has no
+   balancing of its own, so this only works because the row now fits
+   outright, not because anything would rebalance a leftover one. */
 .area-cities {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.4rem;
 }
 
 /* Transparent instead of the old solid-white fill — a white box would
@@ -1989,7 +1994,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   font-family: var(--font-body);
   font-size: 0.85rem;
   font-weight: 500;
-  padding: 0.5rem 0.85rem;
+  padding: 0.4rem 0.65rem;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 2px;
   color: #ffffff;
