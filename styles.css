@@ -1167,19 +1167,26 @@ html.past-hero .nav-cta__quote {
   margin: 0 0 8px;
 }
 
-/* A 20px/700 display-font heading read as a second hero — this is a
-   label for the fields below it, not a headline, so it steps back to
-   the eyebrow's weight. .hero .band__head h2 (specificity 0,2,1) sits
-   well above the sitewide h1,h2,h3{...} and h2{font-size:...} rules
-   (0,0,3 and 0,0,1) earlier in this file, so every property here wins
-   outright regardless of source order — nothing to raise further. */
+/* A 20px/700 display-font heading read as a second hero — stepped back
+   to the eyebrow's weight (12px, 600, 0.58 alpha) for that reason, and
+   still 600 here, not 700: this band is deliberately light and stays
+   that way. But eyebrow color/size on THIS label went too far the
+   other direction — grey and 12px reads as a caption on top of the
+   fields, not as what it actually is, the heading of the page's
+   primary conversion block. Color to full white and size up to 15px;
+   weight, letter-spacing, uppercase, and the rest of the band
+   (fields/button/fine print) are unchanged. .hero .band__head h2
+   (specificity 0,2,1) sits well above the sitewide h1,h2,h3{...} and
+   h2{font-size:...} rules (0,0,3 and 0,0,1) earlier in this file, so
+   every property here wins outright regardless of source order —
+   nothing to raise further. */
 .hero .band__head h2 {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 15px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.58);
+  color: #ffffff;
   line-height: 1.2;
   margin: 0;
 }
