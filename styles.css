@@ -766,6 +766,25 @@ html.past-hero .nav-cta__quote {
    the 4 brand hex values (#000000 / #FF8200 / #4B5563 / #FFFFFF),
    which don't all line up with those tokens' own shades.
    ============================================================ */
+/* .hero's sticky containing block, on purpose: without this, .hero's
+   nearest block ancestor was <main>, which wraps every section on the
+   page — .hero stayed pinned (sticky's hold range is bounded by its
+   containing block's remaining height) all the way to the footer,
+   confirmed by checking its rect at scrollY 2500. Invisible everywhere
+   past storm-check, since every later section is opaque and paints over
+   it regardless, but not a real bound either way.
+
+   Wrapping just .hero + .storm-check here makes THIS the containing
+   block instead, so the hold range becomes exactly storm-check's own
+   height — long enough to cover the full reveal sweep (storm-check's
+   own top edge sweeping up from the bottom of the viewport to the top,
+   one viewport-height of scroll), and no longer. No explicit height set
+   here: it's the sum of the two sections' own heights automatically,
+   same total page length as before, no gap introduced. */
+.hero-pin {
+  position: relative;
+}
+
 .hero {
   --p: 0;
   position: sticky;
@@ -3241,23 +3260,36 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 
 /* ============================================================
    Sticky hero reveal
-   Hero pins at top:0 with <main> as its containing block, so it never
-   explicitly "releases" — it just stays pinned for the rest of the
-   page's scroll. That's fine: storm-check (normal flow, right after
-   hero, painting on top since it's later in DOM order) slides up from
-   the bottom over a long stretch of scroll and permanently covers it,
-   and everything after storm-check keeps covering it in turn. Once
-   covered it's invisible, so whether it's technically still "sticky"
-   underneath never matters visually.
+   Hero's containing block for sticky purposes is .hero-pin (see below),
+   not <main>. It used to be <main> — which wraps every section on the
+   page — so hero stayed pinned for the entire rest of the scroll,
+   confirmed by checking its rect at scrollY 2500, still stuck behind
+   the footer. Harmless in that it was already fully covered by then
+   (every later section is opaque and paints over it regardless of
+   whether it's technically still sticky underneath), but not a real
+   bound either way — a missing wrapper, not a decision.
 
-   This also gives the actual reveal its length: storm-check's own
-   height plus a full viewport of scroll passes while hero sits frozen
-   underneath, so the "curtain sliding over a still hero" motion reads
-   as deliberate rather than a brief hitch. An earlier version bounded
-   hero's pin to a wrapper sized just past storm-check's arrival —
-   that collapsed hero's release and storm's arrival into nearly the
-   same scroll position, so there was no window where you could
-   actually see storm slide over a frozen hero.
+   .hero-pin has no explicit height: it's hero's own height plus
+   storm-check's own height, automatically, which is what actually
+   matters here. Hero's hold range (how long it stays pinned) comes out
+   to exactly storm-check's height — long enough that the full reveal
+   (storm-check's own top edge sweeping from the bottom of the viewport
+   to the top, one full viewport of scroll, hero sitting visually still
+   underneath the whole time) completes before hero starts releasing,
+   confirmed by checking hero's and storm-check's rects through that
+   whole range, not just the endpoints. Whatever hold range is left over
+   after that sweep completes is spent with hero already 100% covered,
+   so hero quietly finishing its release in there is invisible — no
+   second visible motion, no gap.
+
+   An earlier version tried bounding hero's pin with a wrapper sized by
+   hand ("just past storm-check's arrival") and got the sizing wrong,
+   collapsing the release and storm's arrival into nearly the same
+   scroll position — no window where you could see storm slide over a
+   frozen hero at all. The difference here is the wrapper has no
+   explicit height of its own to get wrong; it's just the sum of the two
+   sections' real heights, so the hold range is automatically correct
+   for whatever those heights actually are, not a guessed number.
 
    storm-check itself must stay non-sticky: giving it position: sticky
    too (tried and rejected) made it pin in place for its own full
@@ -3269,7 +3301,15 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    matters least on a screen already scrolling through content fast.
    Also off under reduced motion — a full-viewport pin-and-cover is a
    bigger vestibular ask than the fades it sits alongside.
-   ============================================================ */
+
+   NOT CURRENTLY ENFORCED — flagged, not fixed, while touching adjacent
+   code for an unrelated change: the base .hero rule above sets
+   position: sticky unconditionally, so this media query's own
+   position: sticky is dead/redundant, and nothing anywhere turns it
+   OFF for mobile or reduced-motion. The gating this comment describes
+   doesn't currently happen. Pre-existing, not caused by the hold-range
+   fix above — found while confirming nothing else depended on the old
+   unbounded pin. */
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   .hero {
     position: sticky;
