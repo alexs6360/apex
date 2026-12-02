@@ -168,6 +168,14 @@ h3 {
 
 h2 {
   font-size: clamp(2rem, 4vw, 3rem);
+  /* -0.02em, not the -0.01em the shared h1,h2,h3 rule above already
+     carries: this used to live only on .symptom-router-head h2 as a
+     one-off, which was itself the actual problem flagged (a single
+     heading with its own tracking value nothing else on the site
+     shares). Moved here instead of deleted, since the tighter tracking
+     was a deliberate call, not just reverted — now every h2 gets it,
+     not just one section's. */
+  letter-spacing: -0.02em;
 }
 
 h3 {
@@ -1500,25 +1508,15 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   text-transform: uppercase;
 }
 
-/* font-weight/line-height/margin come from the sitewide h1,h2,h3 rule;
-   this overrides size and tracking. 56px at desktop — scaled down from
-   the original 76px, which read as automated against the rest of the
-   section once the row titles/numerals came down too. The clamp's
-   4.4vw mid-term is the same 6vw curve scaled by 56/76, so it still
-   plateaus at the same ~1273px viewport width (where this section's
-   own .wrap content box stops growing) and the min stays 2.75rem —
-   mobile (pinned at that min below ~1000px) is intentionally
-   untouched, this pass is desktop-only per the brief. Negative
-   tracking because large type at default tracking is the clearest
-   tell nobody adjusted it. Two lines via a literal <br>, not
-   text-wrap:balance: this split is a fixed design decision (always
-   "What's going on" / "at your home?"), not natural wrap that needs
-   rebalancing if it changes width. */
-.symptom-router-head h2 {
-  font-size: clamp(2.75rem, 4.4vw, 3.5rem);
-  letter-spacing: -0.02em;
-}
-
+/* No size/tracking override here any more — a bespoke 56px (itself
+   cut down from an even more bespoke 76px) made this the one heading
+   on the site with its own number, which is exactly the inconsistency
+   that was flagged. It now renders at the plain sitewide h2 clamp
+   (2rem, 4vw, 3rem) and the shared rule's letter-spacing, same as
+   every other section heading — founder, area, contact. Two lines via
+   a literal <br>, not text-wrap:balance: this split is a fixed design
+   decision (always "What's going on" / "at your home?"), not natural
+   wrap that needs rebalancing if it changes width. */
 .symptom-router-head h2 .accent {
   color: var(--signal);
 }
@@ -1574,7 +1572,8 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 .symptom-row:hover .symptom-row-rule,
-.symptom-row:focus-visible .symptom-row-rule {
+.symptom-row:focus-visible .symptom-row-rule,
+.symptom-row.is-active .symptom-row-rule {
   height: 2px;
   background: var(--signal);
 }
@@ -1592,8 +1591,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    :focus-visible are plain CSS pseudo-classes that work with no JS at
    all, so there's no failure mode where this stays permanently hidden
    the way the scroll-reveal states would without script.js running.
-   0.09 alpha (down from 0.12) — at the original strength it read as a
-   highlighter, not a wash. */
+   .is-active (script.js's scroll-linked row) is JS-driven, same as the
+   scroll-reveal states, but it degrades the same safe way: no JS means
+   no .is-active class ever gets added, so the row just never shows the
+   effect rather than getting stuck not-shown. 0.09 alpha (down from
+   0.12) — at the original strength it read as a highlighter, not a
+   wash. */
 .symptom-row-wash {
   position: absolute;
   inset: 0;
@@ -1605,7 +1608,8 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 .symptom-row:hover .symptom-row-wash,
-.symptom-row:focus-visible .symptom-row-wash {
+.symptom-row:focus-visible .symptom-row-wash,
+.symptom-row.is-active .symptom-row-wash {
   transform: scaleX(1);
 }
 
@@ -1642,7 +1646,8 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 .symptom-row:hover .symptom-row-number,
-.symptom-row:focus-visible .symptom-row-number {
+.symptom-row:focus-visible .symptom-row-number,
+.symptom-row.is-active .symptom-row-number {
   color: rgba(255, 130, 0, 0.85);
 }
 
@@ -1657,7 +1662,8 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 .symptom-row:hover .symptom-row-title,
-.symptom-row:focus-visible .symptom-row-title {
+.symptom-row:focus-visible .symptom-row-title,
+.symptom-row.is-active .symptom-row-title {
   transform: translateX(10px);
 }
 
@@ -1702,7 +1708,8 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 .symptom-row:hover .symptom-row-arrow,
-.symptom-row:focus-visible .symptom-row-arrow {
+.symptom-row:focus-visible .symptom-row-arrow,
+.symptom-row.is-active .symptom-row-arrow {
   transform: translateX(14px);
 }
 
@@ -1788,15 +1795,22 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   }
 
   .symptom-row:hover .symptom-row-wash,
-  .symptom-row:focus-visible .symptom-row-wash {
+  .symptom-row:focus-visible .symptom-row-wash,
+  .symptom-row.is-active .symptom-row-wash {
     transform: none;
     opacity: 1;
   }
 
+  /* .is-active included here too, same reasoning as :hover/:focus-
+     visible above: the scroll-linked active row still changes colour
+     (numeral, rule — both set outside this media query, since a
+     colour change isn't motion) but gets no sweep or translate. */
   .symptom-row:hover .symptom-row-title,
   .symptom-row:focus-visible .symptom-row-title,
   .symptom-row:hover .symptom-row-arrow,
-  .symptom-row:focus-visible .symptom-row-arrow {
+  .symptom-row:focus-visible .symptom-row-arrow,
+  .symptom-row.is-active .symptom-row-title,
+  .symptom-row.is-active .symptom-row-arrow {
     transform: none;
   }
 }

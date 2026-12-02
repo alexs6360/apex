@@ -179,6 +179,67 @@
     });
   });
 
+  /* Scroll-linked active row: whichever .symptom-row's centre sits
+     nearest the viewport's centre gets .is-active, which styles.css
+     renders with the exact same rule as :hover (wash, numeral colour,
+     rule, title/arrow translate) so there's one visual language for
+     "this row has your attention," not two. Runs on every pointer
+     type, not just mice-with-hover — touch/trackpad visitors get the
+     same motion as they scroll, since :hover never fires for them at
+     all. Deliberately not branched on prefers-reduced-motion here:
+     styles.css's own reduced-motion override already turns .is-active
+     into a colour-only change the same way it does for :hover, so the
+     class can just always be set correctly and CSS decides what that
+     means. rAF-throttled the same way the nav header and parallax
+     effects above are — one getBoundingClientRect() per row per
+     frame, not per scroll event, and ticking is reset inside the
+     callback so a scroll mid-frame schedules exactly one more. Section
+     bounds checked first so a row isn't left (or shown) "active" while
+     the whole section is off-screen. */
+  (function () {
+    var section = document.querySelector(".symptom-router");
+    var rows = Array.from(document.querySelectorAll(".symptom-row"));
+    if (!section || !rows.length) return;
+
+    var ticking = false;
+
+    function update() {
+      ticking = false;
+      var sectionRect = section.getBoundingClientRect();
+      if (sectionRect.bottom <= 0 || sectionRect.top >= window.innerHeight) {
+        rows.forEach(function (row) {
+          row.classList.remove("is-active");
+        });
+        return;
+      }
+      var viewportCenter = window.innerHeight / 2;
+      var nearest = null;
+      var nearestDist = Infinity;
+      rows.forEach(function (row) {
+        var rect = row.getBoundingClientRect();
+        var dist = Math.abs(rect.top + rect.height / 2 - viewportCenter);
+        if (dist < nearestDist) {
+          nearestDist = dist;
+          nearest = row;
+        }
+      });
+      rows.forEach(function (row) {
+        row.classList.toggle("is-active", row === nearest);
+      });
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    update();
+  })();
+
   /* Town pills hand off to the bottom estimate form (the nearer of the
      two forms to this section) with the address field prefilled to that
      town, rather than linking to a per-town landing page that doesn't
