@@ -154,6 +154,16 @@ h3 {
   line-height: 1.05;
   letter-spacing: -0.01em;
   margin: 0;
+  /* Sitewide, not per-instance: every wrapping h1/h2/h3 found across the
+     site (see chat for the full list, checked at 1180/1440/1920) breaks
+     with a 1-2 word orphan on its own last line — flex-wrap/block text
+     has no balancing on its own, it just fills lines greedily until the
+     last one gets whatever's left. text-wrap:balance fixes the whole
+     class at once rather than hand-tuning each heading's line breaks.
+     No effect on .hero h1 specifically — that one's hand-broken into
+     block-level .ln spans already, so there's no soft-wrap left for
+     balance to act on; harmless, not fighting that mechanism. */
+  text-wrap: balance;
 }
 
 h2 {
