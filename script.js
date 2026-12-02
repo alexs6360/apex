@@ -158,21 +158,22 @@
     });
   }
 
-  /* Each service card hands off to the hero form rather than the bottom
+  /* Each symptom row hands off to the hero form rather than the bottom
      estimate form — it's the one already on screen for anyone who hasn't
-     scrolled yet, and prefilling "What do you need?" turns a card pick
-     into most of the form being done already. The <a> keeps a real href
+     scrolled yet, and prefilling "What do you need?" turns a row pick
+     into most of the form being done already. The row keeps a real href
      so it still works with JS disabled or via keyboard/screen reader;
-     the click handler on the card just adds the prefill + focus on top. */
-  document.querySelectorAll(".service-tile").forEach(function (tile) {
-    var link = tile.querySelector("a[data-need]");
-    if (!link) return;
-    tile.addEventListener("click", function (e) {
+     this just adds the prefill + focus on top of the default navigation.
+     Was a querySelector("a[data-need]") inside a wrapping .service-tile
+     <article> — the row itself is the <a> now, so no inner lookup
+     needed. */
+  document.querySelectorAll(".symptom-row[data-need]").forEach(function (row) {
+    row.addEventListener("click", function (e) {
       e.preventDefault();
       var target = document.getElementById("hero-form");
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
       var select = document.getElementById("hero-need");
-      if (select) select.value = link.dataset.need;
+      if (select) select.value = row.dataset.need;
       var nameField = document.getElementById("hero-name");
       if (nameField) nameField.focus({ preventScroll: true });
     });
