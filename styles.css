@@ -935,6 +935,18 @@ html.past-hero .nav-cta__quote {
   margin-bottom: 0;
 }
 
+/* Four names plus separators at this size can outrun the copy column's
+   width (495px max) — reported live in one environment, not
+   reproduced in another with the real webfont confirmed loaded
+   (Switzer measures narrower than expected here; may come down to
+   font-rendering differences between environments, not investigated
+   further). Either way, balance rather than a <br>: if it ever needs
+   to wrap, this keeps the split even and stays flush with the
+   headline/lede/CTA/chips below it, instead of escaping the column —
+   and does nothing at all when it fits on one line, so it's a safe
+   default regardless of which environment is right. Not a heading, so
+   it needs its own declaration — the h1/h2/h3 rule doesn't reach a
+   <span>. */
 .hero .badge {
   display: block;
   margin: 0 0 16px;
@@ -945,6 +957,7 @@ html.past-hero .nav-cta__quote {
   color: rgba(255, 255, 255, 0.55);
   padding-left: 16px;
   border-left: 3px solid #ff8200;
+  text-wrap: balance;
 }
 
 .hero .badge s {
