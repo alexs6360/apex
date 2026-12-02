@@ -1009,8 +1009,46 @@ html.past-hero .nav-cta__quote {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   min-height: 0;
+}
+
+/* Replaces justify-content:center. With that, .stage's own flex:1 (it
+   absorbs whatever's left over in the 100vh hero) split evenly above
+   and below the panel — at 1080px tall that's ~100px a side, at 1440px
+   tall ~190px a side, all of it below-the-panel reading as dead black
+   space before the form band even starts. .band itself still sits
+   flush with the hero's own bottom either way (.stage's flex:1 is
+   unchanged, still absorbs everything), so the fix has to happen
+   inside .media: two flex-grow spacers instead of one justify-content,
+   only the bottom one capped. Below the cap this is identical to
+   center (both spacers grow equally); past it, flex-grow's own
+   rebalancing sends the rest of the leftover to the top spacer instead
+   once the bottom one hits its max-height — not a fixed gap, a fluid
+   one with a ceiling.
+
+   24px here measures as a 34px real gap (panel's bottom edge to the
+   band's divider line), not 24 — checked live, same at 1080px and
+   1440px tall, confirming the cap holds at both. The other ~10px isn't
+   .stage's own padding-bottom: that's set to 24px right in this file
+   but computes to 0px in the browser, dead — .hero .wrap (0,2,0) beats
+   .stage (0,1,0), and .hero .wrap's own padding shorthand
+   ("padding: 0 var(--hx-pad)") zeroes top/bottom on every element with
+   both classes, .stage included, since .stage is itself a
+   class="wrap stage" element. Same shape of bug as the sticky-pin
+   gating fixed earlier — a higher-specificity rule silently
+   overriding an intended lower-specificity one. Flagged, not fixed:
+   out of scope for this pass, and this cap was tuned against the
+   actual rendered gap, not the dead padding value, so it's correct as
+   shipped regardless of whether that gets fixed later. */
+.media::before {
+  content: "";
+  flex: 1 1 auto;
+}
+
+.media::after {
+  content: "";
+  flex: 1 1 auto;
+  max-height: 24px;
 }
 
 .hero .panel {
