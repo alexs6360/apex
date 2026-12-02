@@ -1500,18 +1500,23 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   text-transform: uppercase;
 }
 
-/* font-weight/line-height/letter-spacing/margin all come from the
-   sitewide h1,h2,h3 rule already — this only overrides size. ~76px at
-   desktop per the brief; the clamp's 6vw mid-term is tuned to just
-   reach that ceiling around 1276px viewport width, which is where this
-   section's own .wrap content box (1180px container + 2×48px gutter)
-   stops growing — same "plateau exactly when the container does"
-   reasoning used elsewhere in this file, not picked by eye. Two lines
-   via a literal <br>, not text-wrap:balance: this split is a fixed
-   design decision (always "What's going on" / "at your home?"), not
-   natural wrap that needs rebalancing if it changes width. */
+/* font-weight/line-height/margin come from the sitewide h1,h2,h3 rule;
+   this overrides size and tracking. 56px at desktop — scaled down from
+   the original 76px, which read as automated against the rest of the
+   section once the row titles/numerals came down too. The clamp's
+   4.4vw mid-term is the same 6vw curve scaled by 56/76, so it still
+   plateaus at the same ~1273px viewport width (where this section's
+   own .wrap content box stops growing) and the min stays 2.75rem —
+   mobile (pinned at that min below ~1000px) is intentionally
+   untouched, this pass is desktop-only per the brief. Negative
+   tracking because large type at default tracking is the clearest
+   tell nobody adjusted it. Two lines via a literal <br>, not
+   text-wrap:balance: this split is a fixed design decision (always
+   "What's going on" / "at your home?"), not natural wrap that needs
+   rebalancing if it changes width. */
 .symptom-router-head h2 {
-  font-size: clamp(2.75rem, 6vw, 4.75rem);
+  font-size: clamp(2.75rem, 4.4vw, 3.5rem);
+  letter-spacing: -0.02em;
 }
 
 .symptom-router-head h2 .accent {
@@ -1541,7 +1546,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .symptom-row {
   position: relative;
   display: block;
-  height: 146px;
+  height: 118px;
   overflow: hidden; /* clips the hover wash to the row's own box */
   color: inherit;
   text-decoration: none;
@@ -1587,12 +1592,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    :focus-visible are plain CSS pseudo-classes that work with no JS at
    all, so there's no failure mode where this stays permanently hidden
    the way the scroll-reveal states would without script.js running.
-   0.12 alpha matches the area-cities pill hover wash elsewhere on this
-   page — same "orange wash" treatment, reused rather than re-tuned. */
+   0.09 alpha (down from 0.12) — at the original strength it read as a
+   highlighter, not a wash. */
 .symptom-row-wash {
   position: absolute;
   inset: 0;
-  background: rgba(255, 130, 0, 0.12);
+  background: rgba(255, 130, 0, 0.09);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -1620,16 +1625,17 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   flex: none;
 }
 
-/* "Oversized ghosted numeral" — 44px against a 146px row reads as a
-   big watermark-style digit without needing to be pulled out of flow;
-   zero-padded (01-04) in the HTML rather than CSS counters, since the
-   four rows aren't a plain semantic list this needs to stay in sync
-   with programmatically. Hover-only color change, so no .js-reveal
-   gating needed — same reasoning as the wash above. */
+/* "Oversized ghosted numeral" — 30px against a 118px row still reads
+   as a watermark-style digit without needing to be pulled out of flow;
+   scaled down with the row (was 44px/146px). Zero-padded (01-04) in
+   the HTML rather than CSS counters, since the four rows aren't a
+   plain semantic list this needs to stay in sync with
+   programmatically. Hover-only color change, so no .js-reveal gating
+   needed — same reasoning as the wash above. */
 .symptom-row-number {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 44px;
+  font-size: 30px;
   line-height: 1;
   color: rgba(255, 255, 255, 0.15);
   transition: color 280ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -1643,8 +1649,9 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .symptom-row-title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 46px;
+  font-size: 34px;
   line-height: 1.05;
+  letter-spacing: -0.01em;
   color: #ffffff;
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1678,7 +1685,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .symptom-row-desc {
   min-width: 0;
   font-family: var(--font-body);
-  font-size: 15.5px;
+  font-size: 17px;
   color: rgba(255, 255, 255, 0.5);
   text-align: right;
   white-space: nowrap;
