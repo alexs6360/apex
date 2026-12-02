@@ -795,6 +795,25 @@ html.past-hero .nav-cta__quote {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Bottom fade, paired with .storm-sky::before. .hero is sticky and the
+   next section scrolls up over it, so depending on scroll position the
+   seam can land across the video panel (bright), the barform (.band,
+   z-index:4 — Name/Phone/Address/submit), or the plain background
+   between them. No explicit z-index here (auto) deliberately — it
+   paints above the base background and the video panel (neither sets
+   its own z-index) but below .band's z-index:4, so the real form stays
+   fully legible and unobscured; the fade only shows through where
+   nothing opaque is already covering it, which is exactly the gap that
+   otherwise reads as a hard line against storm-sky's own black top. */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 120px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, #000 100%);
+}
+
 /* Measurement grid on the site's own 48px module — the same cell and
    the same 6% white as .services, so the hero reads as part of the page
    rather than a section with its own drafting system. This was 148px
@@ -2536,6 +2555,26 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   position: absolute;
   inset: 0;
   z-index: 0;
+}
+
+/* Top scrim, homepage-only (not in storm-weather.css's shared .sh-clouds
+   gradient — that's reused as-is by storm-history.html's completely
+   different header context, so a homepage seam fix doesn't belong
+   there). The hero above is pinned (position:sticky) and this section
+   scrolls up over it, so depending on scroll position this section's own
+   top edge can end up overlapping anything from the hero's bright video
+   panel to its plain dark background — this scrim makes that edge solid
+   black regardless, so whatever it's crossing fades into black instead
+   of cutting straight to the clouds photo's full brightness. Paired with
+   .hero::after fading the hero's own bottom to the same black. */
+.storm-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 200px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, #000 0%, transparent 100%);
 }
 
 .storm-check .wrap {
