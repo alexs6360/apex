@@ -1814,12 +1814,17 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
      checked live, description and arrow as two independent flex
      children (no grouping wrapper) let the arrow drift onto a third
      line by itself once wrapping gave it room to, since nothing tied
-     it to its own description. Row height switches from a fixed 146px
+     it to its own description. Row height switches from a fixed value
      to min-height so a wrapped title or a wrapped description both
-     have real room instead of being clipped by overflow:hidden. */
+     have real room instead of being clipped by overflow:hidden.
+     120px, not the old 146px carried over from before the desktop
+     rescale (146→118): natural content height for a single-line row
+     at the current type sizes measures 137px, so 120 sits below that
+     and just catches edge cases instead of padding every row out to a
+     stale number. */
   .symptom-row {
     height: auto;
-    min-height: 146px;
+    min-height: 120px;
   }
 
   .symptom-row-inner {
@@ -1841,10 +1846,6 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
     align-items: flex-start;
   }
 
-  .symptom-row-number {
-    font-size: 30px;
-  }
-
   /* 29px, wrapping, not a smaller single-line size: shrinking to 22px
      to force one line gave up the size this redesign is actually
      for — the one title long enough to need it ("Just Need An
@@ -1861,7 +1862,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
      default min-width:auto can hold it at its unwrapped content
      width even inside a constrained container, which is exactly what
      was blocking wrap before this (that's also why it was clipping
-     instead of wrapping at 28px). */
+     instead of wrapping at 28px). Deliberately not retuned when
+     desktop's title dropped 46px→34px: this number was never
+     proportional to desktop in the first place, it's the largest size
+     that holds three of four titles on one line at 390px — a viewport
+     constraint, not a desktop ratio — and that constraint didn't move
+     just because desktop's did. */
   .symptom-row-title {
     flex: 1 1 auto;
     min-width: 0;
