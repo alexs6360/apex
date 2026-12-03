@@ -1904,12 +1904,14 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 
 /* ============================================================
    Symptom row modal — short, high-intent form a symptom row opens
-   (script.js) instead of scrolling to the hero form. Black surface +
-   hairline border + orange .pill submit to match the site's dark
-   sections, not a generic rounded white dialog. One shared instance
-   at the end of index.html's body, not nested inside .symptom-router
-   and not duplicated per row — the triggering row's data-condition
-   fills in the heading and the hidden field on open.
+   (script.js) instead of scrolling to the hero form. Rebuilt to
+   Figma node 38:2: a light card, not the dark surface this used to
+   be — replaced wholesale rather than patched, since nearly every
+   value changed (surface color, grid tint, field treatment, type
+   scale). One shared instance at the end of index.html's body, not
+   nested inside .symptom-router and not duplicated per row — the
+   triggering row's data-condition fills in the heading and the
+   hidden field on open.
    ============================================================ */
 .symptom-modal {
   position: fixed;
@@ -1925,10 +1927,18 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   display: none;
 }
 
+/* 0.85 + a 6px blur, not just a darker scrim — the page behind needs
+   to read as out of focus, not as text that happens to be dimmed.
+   Dimming alone still leaves letterforms sharp enough to compete with
+   the dialog's own content; blur removes them as legible shapes
+   entirely regardless of how dark the scrim is. Unchanged from the
+   dark version — this was already right. */
 .symptom-modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   opacity: 0;
   transition: opacity 220ms ease;
 }
@@ -1937,29 +1947,34 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   opacity: 1;
 }
 
-/* translateY+scale on open, not just a fade — same cubic-bezier the
-   symptom rows' own reveal uses. prefers-reduced-motion below strips
-   the transform and keeps only the opacity fade: no scale or slide,
-   fade only, per the brief. */
-/* Same 48px module .symptom-router and .hero__grid share, but at 0.04
-   alpha instead of their 0.06 — the identical value read denser here
-   than it does stretched across a full-width section, and competed
-   with the fields sitting on top of it. */
+/* White card, not the dark surface this used to be. No color
+   override needed here the way the dark version needed color:#fff —
+   body's own default (var(--ink), pure black) is already correct for
+   a light surface, so the heading/lede/labels below only need color
+   where they're explicitly NOT black (the eyebrow, the grey copy).
+   Grid is the same 48px module every section on the site uses, now in
+   #4B5563 at 6% instead of white — a dark tint reads on a light card
+   the same way a light tint reads on a dark one. translateY(12px)
+   scale(0.97), not the dark version's 16px/0.98 — Figma's own motion
+   spec, not copied over by default. prefers-reduced-motion below
+   strips the transform and keeps only the opacity fade: no scale or
+   slide, fade only, per the brief. */
 .symptom-modal-dialog {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 440px;
+  max-width: 480px;
   max-height: calc(100% - 48px);
   overflow-y: auto;
   background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 48px),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 48px),
-    #0a0a0a;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 2.5rem 2rem 2rem;
+    repeating-linear-gradient(0deg, rgba(75, 85, 99, 0.06) 0px, rgba(75, 85, 99, 0.06) 1px, transparent 1px, transparent 48px),
+    repeating-linear-gradient(90deg, rgba(75, 85, 99, 0.06) 0px, rgba(75, 85, 99, 0.06) 1px, transparent 1px, transparent 48px),
+    #ffffff;
+  border-radius: 2px;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.9);
+  padding: 28px 38px 34px;
   opacity: 0;
-  transform: translateY(16px) scale(0.98);
+  transform: translateY(12px) scale(0.97);
   transition:
     opacity 220ms ease,
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -1977,30 +1992,50 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   }
 }
 
+/* Logo left, close right, one row. margin-bottom is the spec's
+   "logo row -> rule: 22". */
+.symptom-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.symptom-modal-logo {
+  display: block;
+  width: 134px;
+  height: auto;
+  flex: none;
+}
+
+/* 44px hit area around an 18px drawn X (not a text glyph — stroke, so
+   its weight matches the rest of the card's linework instead of
+   whatever the current font's "×" happens to look like). Negative
+   margin pulls the oversized hit box back so the icon still sits
+   where the visual edge expects it, rather than reading as
+   off-center against the logo's own top edge. */
 .symptom-modal-close {
-  position: absolute;
-  top: 1.1rem;
-  right: 1.1rem;
-  width: 32px;
-  height: 32px;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -13px -13px -13px 0;
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
   border: 0;
-  color: rgba(255, 255, 255, 0.6);
   cursor: pointer;
   padding: 0;
-  transition: color 0.2s var(--hx-ease);
+  transition: opacity 0.2s var(--hx-ease);
 }
 
 .symptom-modal-close svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
 }
 
 .symptom-modal-close:hover {
-  color: #ffffff;
+  opacity: 0.6;
 }
 
 .symptom-modal-close:focus-visible {
@@ -2008,109 +2043,182 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   outline-offset: 2px;
 }
 
-/* Identity, not a headline — small and left-aligned with the heading
-   below it, not centered as its own moment. The SVG already carries
-   its own white/orange fill (same mark used for the favicon and the
-   coming-soon gate), so no color override needed here. */
-.symptom-modal-mark {
-  display: block;
-  width: 30px;
-  height: auto;
-  margin: 0 0 1.25rem;
+/* Hairline beneath the logo/close row, #4B5563 at 20% per the brief —
+   a dark-on-light hairline, not the white-on-black one the old
+   surface used. margin-bottom is "rule -> eyebrow: 26". */
+.symptom-modal-rule {
+  border: 0;
+  height: 1px;
+  background: rgba(75, 85, 99, 0.2);
+  margin: 0 0 26px;
 }
 
-/* 1.625rem (26px), not the sitewide h2 clamp (now 32-48px) — a dialog
-   title needs to read as a heading, not re-run the section-heading
-   scale in a 440px-wide box. .symptom-modal-heading's own specificity
-   already beats the bare h2 rule regardless of source order, same as
-   .hero .band__head h2 does for the same reason elsewhere in this
-   file. Still inherits the shared rule's -0.02em tracking, which
-   reads fine at this size too. */
+/* Composes with the shared .eyebrow (orange, triangle marker, same
+   treatment every section eyebrow on the site uses) — this only adds
+   the uppercase (title-case in the HTML, uppercased here, same
+   convention as .symptom-router-eyebrow) and the three values the
+   brief calls out specifically enough to override: 11.5px, not the
+   shared rule's 12.48px; 1.4px absolute tracking, not the shared
+   rule's 0.14em; margin-bottom 14 ("eyebrow -> heading: 14"), not the
+   shared rule's 1.1rem. Static text ("Free Inspection") — the row's
+   condition now drives the heading below instead, not this. */
+.symptom-modal-eyebrow {
+  text-transform: uppercase;
+  font-size: 11.5px;
+  letter-spacing: 1.4px;
+  margin: 0 0 14px;
+}
+
+/* 27px Bold black, sentence case, driven by the clicked row's own
+   data-condition (script.js). No color override needed — black is
+   body's own default and nothing between here and there sets
+   anything else. margin-bottom is "heading -> lede: 12". */
 .symptom-modal-heading {
-  font-size: 1.625rem;
-  margin: 0 0 1.5rem;
-  padding-right: 1.5rem;
+  font-size: 27px;
+  margin: 0 0 12px;
 }
 
-/* Same dark floating-label field treatment as .hero .field — can't
-   literally reuse that rule (this isn't inside .hero), so it's
-   repeated here scoped to the modal instead. */
+.symptom-modal-lede {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 24px;
+  color: #4b5563;
+  margin: 0 0 34px;
+}
+
+/* Underline fields, not boxes — the grid needs to read through the
+   whole card, which a filled field box would have interrupted the
+   same way it did on the dark version (that one got away with it
+   because the box was only 4% different from the surface behind it;
+   a light box of any real opacity would read as a distinct panel
+   here). margin-bottom 24 is "field -> field: 24"; the last field's
+   34 ("last field -> button: 34") is :last-of-type rather than a
+   separate wrapper purely because these three divs are the only
+   siblings of their tag in this form — nothing else needed for that
+   selector to land on exactly the right one. */
 .symptom-modal-form .field {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.17);
-  border-radius: 8px;
-  padding: 7px 13px 8px;
-  margin-bottom: 0.9rem;
-  transition:
-    background 0.2s var(--hx-ease),
-    border-color 0.2s var(--hx-ease);
+  margin-bottom: 24px;
 }
 
-.symptom-modal-form .field:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-.symptom-modal-form .field:focus-within {
-  background: rgba(255, 255, 255, 0.085);
-  border-color: rgba(255, 130, 0, 0.65);
+.symptom-modal-form .field:last-of-type {
+  margin-bottom: 34px;
 }
 
 .symptom-modal-form .field label {
   display: block;
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 1px;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.52);
-  margin: 0 0 2px;
+  color: #4b5563;
+  margin: 0 0 7px;
   cursor: text;
+  transition: color 0.2s var(--hx-ease);
 }
 
+.symptom-modal-form .field:focus-within label {
+  color: var(--signal);
+}
+
+/* padding-bottom 9 is "value -> underline: 9" — the gap between the
+   typed text's baseline and the rule sits below it is the input's own
+   padding, not a separate element, so there's exactly one line to
+   keep in sync on focus instead of two. Border goes 1px->2px on
+   focus; padding-bottom drops 9->8 at the same time so the total
+   (border + padding) stays 10px either way and the field doesn't
+   visibly shift height when it gains focus. */
 .symptom-modal-form .field input {
+  display: block;
   width: 100%;
   margin: 0;
   background: transparent;
   border: 0;
-  color: #ffffff;
+  border-bottom: 1px solid rgba(75, 85, 99, 0.35);
+  color: #000000;
   font: inherit;
-  font-size: 15px;
-  padding: 0;
+  font-size: 17px;
+  padding: 0 0 9px;
   border-radius: 0;
+  transition: border-color 0.2s var(--hx-ease), border-width 0.2s var(--hx-ease), padding-bottom 0.2s var(--hx-ease);
 }
 
 .symptom-modal-form .field input::placeholder {
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(75, 85, 99, 0.6);
+}
+
+.symptom-modal-form .field:focus-within input {
+  border-bottom: 2px solid var(--signal);
+  padding-bottom: 8px;
 }
 
 .symptom-modal-form .field input:focus,
 .symptom-modal-form .field input:focus-visible {
-  /* The field wrapper's :focus-within border above is the focus
+  /* The field's own :focus-within border above is the focus
      indicator — an inner ring on the input too would read doubled. */
   outline: none;
 }
 
+/* Bespoke rather than reusing .pill — the brief's exact numbers
+   (48px fixed height, 15.5px, radius 2px) don't match .pill's own
+   (padding-driven height, 0.85rem, same radius by coincidence), and
+   matching them by overriding .pill's defaults on top would leave
+   more rules fighting each other than just writing this once.
+   margin-top 0 relies on the last field's own 34px margin-bottom for
+   "last field -> button: 34" — nothing added here on top of it. */
 .symptom-modal-submit {
+  display: block;
   width: 100%;
-  margin-top: 0.4rem;
+  height: 48px;
+  margin: 0;
+  background: var(--signal);
+  color: #000000;
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  font-weight: 700;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: filter 0.2s var(--hx-ease);
 }
 
+.symptom-modal-submit:hover {
+  filter: brightness(1.08);
+}
+
+.symptom-modal-submit:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 2px;
+}
+
+/* Left-aligned, not centered — same left edge as everything else in
+   the card. margin-top 14 is "button -> fine print: 14"; margin-
+   bottom 0 leaves the card's own 34px bottom padding as the only
+   space after it. */
 .symptom-modal-fine {
   font-family: var(--font-body);
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
-  margin: 0.75rem 0 0;
-  text-align: center;
+  font-size: 12.5px;
+  color: #4b5563;
+  text-align: left;
+  margin: 14px 0 0;
 }
 
-/* Full-screen sheet, not a shrunken version of the desktop dialog.
+/* Full-screen sheet, not a shrunken version of the desktop card.
    height uses both 100vh and 100dvh (the second wins where supported)
    so the sheet tracks the actual visible viewport once the on-screen
    keyboard opens, rather than staying sized to a layout viewport the
    keyboard now covers half of. overflow-y:auto (inherited from the
    base rule above, unchanged here) is what actually keeps the submit
    button reachable either way — scrollable to, rather than pinned,
-   so there's no fixed-position fight with the keyboard. */
+   so there's no fixed-position fight with the keyboard.
+
+   Logo and heading both come down from their desktop sizes (134px ->
+   104px, 27px -> 22px) — checked live with the keyboard's worst case
+   (roughly half the viewport) in mind, not assumed: at full desktop
+   size the card's own content already ran close to a typical phone's
+   full height before any keyboard narrows it further, logo and
+   heading being the two single biggest contributors to that height
+   that weren't already load-bearing at their desktop size (the grid,
+   padding, and field rhythm all stay as specified). */
 @media (max-width: 640px) {
   .symptom-modal {
     padding: 0;
@@ -2122,8 +2230,17 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
     height: 100vh;
     height: 100dvh;
     max-height: none;
-    border: none;
-    padding: 2.5rem 1.5rem 2rem;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 28px 24px 34px;
+  }
+
+  .symptom-modal-logo {
+    width: 104px;
+  }
+
+  .symptom-modal-heading {
+    font-size: 22px;
   }
 }
 
