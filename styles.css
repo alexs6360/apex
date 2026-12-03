@@ -1925,10 +1925,17 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   display: none;
 }
 
+/* 0.85 + a 6px blur, not just a darker scrim — the page behind needs
+   to read as out of focus, not as text that happens to be dimmed.
+   Dimming alone still leaves letterforms sharp enough to compete with
+   the dialog's own content; blur removes them as legible shapes
+   entirely regardless of how dark the scrim is. */
 .symptom-modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   opacity: 0;
   transition: opacity 220ms ease;
 }
@@ -1940,11 +1947,26 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 /* translateY+scale on open, not just a fade — same cubic-bezier the
    symptom rows' own reveal uses. prefers-reduced-motion below strips
    the transform and keeps only the opacity fade: no scale or slide,
-   fade only, per the brief. */
-/* Same 48px module .symptom-router and .hero__grid share, but at 0.04
-   alpha instead of their 0.06 — the identical value read denser here
-   than it does stretched across a full-width section, and competed
-   with the fields sitting on top of it. */
+   fade only, per the brief.
+
+   color:#ffffff set HERE, not on the heading directly — the heading
+   had no color of its own, so it fell through to body{color:var(--ink)}
+   (pure black), the same default every light-background section on
+   the site relies on. Every dark section on this site (.symptom-router,
+   .hero, etc.) fixes that the same way: one color on the section's own
+   container, not a patch on whichever child happened to need it this
+   time — so anything else dropped into this dialog without its own
+   color inherits white correctly too, not just this heading.
+
+   Background is three layers: a flat 6% white wash (the "lift" off the
+   page), the same 48px grid .symptom-router uses at the same 0.04
+   alpha (kept here — see the brief's own note that separation matters
+   more than texture if the two still compete once lifted; check
+   against the lifted result before deciding whether to drop it), over
+   a true black base. Border bumped 0.15 -> 0.18 and a
+   large soft shadow added — both pushing the surface further off the
+   page now that the backdrop is also blurred, so the dialog doesn't
+   just become a legible rectangle in an otherwise-identical fog. */
 .symptom-modal-dialog {
   position: relative;
   z-index: 1;
@@ -1952,12 +1974,15 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   max-width: 440px;
   max-height: calc(100% - 48px);
   overflow-y: auto;
+  color: #ffffff;
   background:
+    linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06)),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 48px),
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 48px),
-    #0a0a0a;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 2.5rem 2rem 2rem;
+    #000000;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.9);
+  padding: 1.75rem 2rem 2rem;
   opacity: 0;
   transform: translateY(16px) scale(0.98);
   transition:
@@ -1977,10 +2002,18 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   }
 }
 
+/* Logo left, close right, one row — a real header instead of the
+   mark just sitting above the heading and the close button floating
+   over it via absolute positioning. */
+.symptom-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
 .symptom-modal-close {
-  position: absolute;
-  top: 1.1rem;
-  right: 1.1rem;
+  flex: none;
   width: 32px;
   height: 32px;
   display: flex;
@@ -2008,15 +2041,26 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   outline-offset: 2px;
 }
 
-/* Identity, not a headline — small and left-aligned with the heading
-   below it, not centered as its own moment. The SVG already carries
-   its own white/orange fill (same mark used for the favicon and the
+/* Identity, not a headline — small, sitting in the header row rather
+   than centered as its own moment. The SVG already carries its own
+   white/orange fill (same mark used for the favicon and the
    coming-soon gate), so no color override needed here. */
 .symptom-modal-mark {
   display: block;
   width: 30px;
   height: auto;
-  margin: 0 0 1.25rem;
+  flex: none;
+}
+
+/* Hairline beneath the logo/close row — same resting value the
+   symptom rows' own rule uses (rgba white 0.15), so the dialog's
+   internal structure reads as part of the same visual language as
+   the section that opened it. */
+.symptom-modal-rule {
+  border: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.15);
+  margin: 0 0 1.5rem;
 }
 
 /* 1.625rem (26px), not the sitewide h2 clamp (now 32-48px) — a dialog
@@ -2025,11 +2069,13 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    already beats the bare h2 rule regardless of source order, same as
    .hero .band__head h2 does for the same reason elsewhere in this
    file. Still inherits the shared rule's -0.02em tracking, which
-   reads fine at this size too. */
+   reads fine at this size too. No padding-right any more — that was
+   clearing space for the close button when it floated absolutely over
+   this heading; now that close lives in its own header row above,
+   there's nothing to clear. */
 .symptom-modal-heading {
   font-size: 1.625rem;
   margin: 0 0 1.5rem;
-  padding-right: 1.5rem;
 }
 
 /* Same dark floating-label field treatment as .hero .field — can't
@@ -2123,7 +2169,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
     height: 100dvh;
     max-height: none;
     border: none;
-    padding: 2.5rem 1.5rem 2rem;
+    padding: 1.75rem 1.5rem 2rem;
   }
 }
 
