@@ -1,4 +1,18 @@
 #!/usr/bin/env bash
+# WARNING: the coming-soon gate near the bottom of this script only
+# appends its catch-all redirect when $CONTEXT equals "production".
+# Netlify sets CONTEXT automatically on builds triggered by its own git
+# integration (push to main, a PR, etc.) — it does NOT set it on a build
+# triggered via the API's createSiteBuild. An API-triggered rebuild of
+# main still deploys successfully and still gets labeled "production" in
+# the deploy's own metadata, but CONTEXT is unset inside the build, so
+# the gate silently never gets appended and the real site goes live,
+# ungated, with no error anywhere. This took the site down for several
+# minutes on 2026-12-03 — root-caused, not a guess. The fix is to never
+# use the API to build main: route production changes through a normal
+# git push (merge preview into main), which Netlify's own integration
+# always builds with CONTEXT=production.
+#
 # Build command for Netlify's GitHub integration. This site has no real
 # build step — this only does what tools/deploy.sh does for manual deploys:
 # copy the site into a clean directory (excluding tools/, .github/, and
