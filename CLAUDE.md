@@ -12,6 +12,29 @@ Why: finished work sitting uncommitted in the working tree means the
 next review is against a stale build, not what was actually done. This
 happened twice in two days before the rule was written.
 
+## Never fast-forward preview into main — always --no-ff
+
+When merging `preview` into `main`, always use `git merge --no-ff`, so
+`main` gets its own distinct commit SHA that `preview` (or any branch
+deploy) has never built before. Never `git merge --ff-only` for this
+merge direction, even though it's been this project's pattern so far.
+
+Why: Netlify's deploy pipeline will reuse already-uploaded files from
+an earlier deploy of the *same commit SHA*, regardless of deploy
+context. This repo's build (tools/netlify-build.sh) is deliberately
+context-dependent — the coming-soon gate's redirect only gets appended
+when `$CONTEXT=production` — so the same commit legitimately produces
+different output on `preview` (branch-deploy, no gate) than on `main`
+(production, gate). A fast-forward merge ships that exact commit SHA
+to `main` unchanged, and Netlify's dedup can reuse the ungated
+`preview` build's output for the "production" deploy instead of
+running a fresh one — no error, no warning, gate silently absent. This
+is what took the site down on 2026-12-03: `86e9750` was fast-forwarded
+from `preview` to `main`, and `main`'s "production" deploy served the
+`preview` branch-deploy's cached, ungated files. `--no-ff` gives `main`
+its own merge-commit SHA that no other branch has ever built, which
+defeats the dedup at the root — Netlify has nothing to reuse.
+
 ## Save screenshots where the user can get to them
 
 Browser-automation screenshots (the `computer`/`zoom` tools' `save_to_disk`
