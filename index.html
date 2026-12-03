@@ -534,11 +534,11 @@
      /thanks, same as the hero form: no JS intercepts it. -->
 <div class="symptom-modal" id="symptom-modal" hidden>
   <div class="symptom-modal-backdrop" data-modal-close aria-hidden="true"></div>
-  <div class="symptom-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="symptom-modal-eyebrow symptom-modal-heading">
+  <div class="symptom-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="symptom-modal-heading">
     <div class="symptom-modal-header">
-      <img class="symptom-modal-mark" src="/images/apex-mark-white-orange.svg" alt="" width="232" height="200">
+      <img class="symptom-modal-logo" src="/images/apex-logo-grey-compact.png" alt="Apex Exteriors" width="701" height="387">
       <button class="symptom-modal-close" type="button" data-modal-close aria-label="Close">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#4B5563" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
       </button>
     </div>
     <hr class="symptom-modal-rule" aria-hidden="true">
@@ -547,8 +547,9 @@
       <input type="hidden" name="form-name" value="apex-estimate">
       <input type="hidden" name="condition" id="symptom-modal-condition" value="">
       <p hidden><label>Don&rsquo;t fill this out: <input name="bot-field"></label></p>
-      <p class="eyebrow symptom-modal-eyebrow" id="symptom-modal-eyebrow">Leaking or damaged roof</p>
-      <h2 class="symptom-modal-heading" id="symptom-modal-heading">Get your free inspection</h2>
+      <p class="eyebrow symptom-modal-eyebrow">Free Inspection</p>
+      <h2 class="symptom-modal-heading" id="symptom-modal-heading">Leaking or damaged roof</h2>
+      <p class="symptom-modal-lede">Tell us where to look and we&rsquo;ll call within one business day.</p>
       <div class="field">
         <label for="symptom-modal-name">Name</label>
         <input id="symptom-modal-name" name="name" type="text" placeholder="Your name" autocomplete="name" required>
@@ -561,8 +562,8 @@
         <label for="symptom-modal-address">Street Address</label>
         <input id="symptom-modal-address" name="address" type="text" placeholder="123 Main St" autocomplete="street-address" required>
       </div>
-      <button class="pill symptom-modal-submit" type="submit">Get My Free Inspection</button>
-      <p class="symptom-modal-fine">We&rsquo;ll call to schedule. No obligation.</p>
+      <button class="symptom-modal-submit" type="submit">Get My Free Inspection</button>
+      <p class="symptom-modal-fine">We never share your details.</p>
     </form>
   </div>
 </div>
