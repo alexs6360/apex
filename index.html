@@ -113,6 +113,12 @@
         <form name="apex-estimate" method="POST" data-netlify="true"
               netlify-honeypot="bot-field" action="/thanks">
           <input type="hidden" name="form-name" value="apex-estimate">
+          <!-- Empty here on purpose — this form has no per-condition entry
+               point of its own, only the symptom-row modal does. Present
+               anyway so Netlify's build-time crawl registers "condition"
+               as part of apex-estimate's field shape; the modal form
+               shares this same form name and actually fills it in. -->
+          <input type="hidden" name="condition" value="">
           <p hidden><label>Don&rsquo;t fill this out: <input name="bot-field"></label></p>
 
           <div class="band__head">
@@ -265,7 +271,7 @@
       </div>
     </div>
     <div class="symptom-rows">
-      <a class="symptom-row" href="#hero-form" data-need="Roof">
+      <a class="symptom-row" href="#hero-form" data-condition="Leaking or damaged roof">
         <span class="symptom-row-rule" aria-hidden="true"></span>
         <span class="symptom-row-inner wrap">
           <span class="symptom-row-wash" aria-hidden="true"></span>
@@ -282,7 +288,7 @@
           </span>
         </span>
       </a>
-      <a class="symptom-row" href="#hero-form" data-need="Roof">
+      <a class="symptom-row" href="#hero-form" data-condition="Old or worn-out roof">
         <span class="symptom-row-rule" aria-hidden="true"></span>
         <span class="symptom-row-inner wrap">
           <span class="symptom-row-wash" aria-hidden="true"></span>
@@ -299,7 +305,7 @@
           </span>
         </span>
       </a>
-      <a class="symptom-row" href="#hero-form" data-need="Storm damage">
+      <a class="symptom-row" href="#hero-form" data-condition="Wind or hail damage">
         <span class="symptom-row-rule" aria-hidden="true"></span>
         <span class="symptom-row-inner wrap">
           <span class="symptom-row-wash" aria-hidden="true"></span>
@@ -316,7 +322,7 @@
           </span>
         </span>
       </a>
-      <a class="symptom-row" href="#hero-form" data-need="Inspection">
+      <a class="symptom-row" href="#hero-form" data-condition="Just need an inspection">
         <span class="symptom-row-rule" aria-hidden="true"></span>
         <span class="symptom-row-inner wrap">
           <span class="symptom-row-wash" aria-hidden="true"></span>
@@ -517,6 +523,45 @@
 </footer>
 
 <a class="mobile-call-bar" href="tel:__PHONE_TEL__">Call __PHONE_DISPLAY__</a>
+
+<!-- Symptom row modal: opened by script.js instead of scrolling to
+     #hero-form. One shared instance, not one per row — the triggering
+     row's data-condition fills in the heading and the hidden field on
+     open. Same form name as the hero form (apex-estimate), not a new
+     one — Netlify merges submissions under one name when the fields
+     match, which is why the hero form above now carries a matching
+     (empty) hidden "condition" field too. Plain native submission to
+     /thanks, same as the hero form: no JS intercepts it. -->
+<div class="symptom-modal" id="symptom-modal" hidden>
+  <div class="symptom-modal-backdrop" data-modal-close aria-hidden="true"></div>
+  <div class="symptom-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="symptom-modal-heading">
+    <button class="symptom-modal-close" type="button" data-modal-close aria-label="Close">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+    </button>
+    <form class="symptom-modal-form" name="apex-estimate" method="POST" data-netlify="true"
+          netlify-honeypot="bot-field" action="/thanks">
+      <input type="hidden" name="form-name" value="apex-estimate">
+      <input type="hidden" name="condition" id="symptom-modal-condition" value="">
+      <p hidden><label>Don&rsquo;t fill this out: <input name="bot-field"></label></p>
+      <img class="symptom-modal-mark" src="/images/apex-mark-white-orange.svg" alt="" width="232" height="200">
+      <h2 class="symptom-modal-heading" id="symptom-modal-heading">Leaking or damaged roof</h2>
+      <div class="field">
+        <label for="symptom-modal-name">Name</label>
+        <input id="symptom-modal-name" name="name" type="text" placeholder="Your name" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="symptom-modal-phone">Phone</label>
+        <input id="symptom-modal-phone" name="phone" type="tel" placeholder="(901) 555-0100" autocomplete="tel" required>
+      </div>
+      <div class="field">
+        <label for="symptom-modal-address">Street Address</label>
+        <input id="symptom-modal-address" name="address" type="text" placeholder="123 Main St" autocomplete="street-address" required>
+      </div>
+      <button class="pill symptom-modal-submit" type="submit">Get My Free Inspection</button>
+      <p class="symptom-modal-fine">We&rsquo;ll call to schedule. No obligation.</p>
+    </form>
+  </div>
+</div>
 
 <script src="/storm-autocomplete.js"></script>
 <script src="/home-storm-search.js"></script>

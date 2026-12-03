@@ -1903,6 +1903,231 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 /* ============================================================
+   Symptom row modal — short, high-intent form a symptom row opens
+   (script.js) instead of scrolling to the hero form. Black surface +
+   hairline border + orange .pill submit to match the site's dark
+   sections, not a generic rounded white dialog. One shared instance
+   at the end of index.html's body, not nested inside .symptom-router
+   and not duplicated per row — the triggering row's data-condition
+   fills in the heading and the hidden field on open.
+   ============================================================ */
+.symptom-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.symptom-modal[hidden] {
+  display: none;
+}
+
+.symptom-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.symptom-modal.is-open .symptom-modal-backdrop {
+  opacity: 1;
+}
+
+/* translateY+scale on open, not just a fade — same cubic-bezier the
+   symptom rows' own reveal uses. prefers-reduced-motion below strips
+   the transform and keeps only the opacity fade: no scale or slide,
+   fade only, per the brief. */
+/* Same 48px module .symptom-router and .hero__grid share, but at 0.04
+   alpha instead of their 0.06 — the identical value read denser here
+   than it does stretched across a full-width section, and competed
+   with the fields sitting on top of it. */
+.symptom-modal-dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100% - 48px);
+  overflow-y: auto;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 48px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 48px),
+    #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 2.5rem 2rem 2rem;
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  transition:
+    opacity 220ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.symptom-modal.is-open .symptom-modal-dialog {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .symptom-modal-dialog {
+    transform: none;
+    transition: opacity 220ms ease;
+  }
+}
+
+.symptom-modal-close {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.2s var(--hx-ease);
+}
+
+.symptom-modal-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.symptom-modal-close:hover {
+  color: #ffffff;
+}
+
+.symptom-modal-close:focus-visible {
+  outline: 2px solid #ff8200;
+  outline-offset: 2px;
+}
+
+/* Identity, not a headline — small and left-aligned with the heading
+   below it, not centered as its own moment. The SVG already carries
+   its own white/orange fill (same mark used for the favicon and the
+   coming-soon gate), so no color override needed here. */
+.symptom-modal-mark {
+  display: block;
+  width: 30px;
+  height: auto;
+  margin: 0 0 1.25rem;
+}
+
+/* 1.625rem (26px), not the sitewide h2 clamp (now 32-48px) — a dialog
+   title needs to read as a heading, not re-run the section-heading
+   scale in a 440px-wide box. .symptom-modal-heading's own specificity
+   already beats the bare h2 rule regardless of source order, same as
+   .hero .band__head h2 does for the same reason elsewhere in this
+   file. Still inherits the shared rule's -0.02em tracking, which
+   reads fine at this size too. */
+.symptom-modal-heading {
+  font-size: 1.625rem;
+  margin: 0 0 1.5rem;
+  padding-right: 1.5rem;
+}
+
+/* Same dark floating-label field treatment as .hero .field — can't
+   literally reuse that rule (this isn't inside .hero), so it's
+   repeated here scoped to the modal instead. */
+.symptom-modal-form .field {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 8px;
+  padding: 7px 13px 8px;
+  margin-bottom: 0.9rem;
+  transition:
+    background 0.2s var(--hx-ease),
+    border-color 0.2s var(--hx-ease);
+}
+
+.symptom-modal-form .field:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.symptom-modal-form .field:focus-within {
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(255, 130, 0, 0.65);
+}
+
+.symptom-modal-form .field label {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.52);
+  margin: 0 0 2px;
+  cursor: text;
+}
+
+.symptom-modal-form .field input {
+  width: 100%;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  font: inherit;
+  font-size: 15px;
+  padding: 0;
+  border-radius: 0;
+}
+
+.symptom-modal-form .field input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.symptom-modal-form .field input:focus,
+.symptom-modal-form .field input:focus-visible {
+  /* The field wrapper's :focus-within border above is the focus
+     indicator — an inner ring on the input too would read doubled. */
+  outline: none;
+}
+
+.symptom-modal-submit {
+  width: 100%;
+  margin-top: 0.4rem;
+}
+
+.symptom-modal-fine {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  margin: 0.75rem 0 0;
+  text-align: center;
+}
+
+/* Full-screen sheet, not a shrunken version of the desktop dialog.
+   height uses both 100vh and 100dvh (the second wins where supported)
+   so the sheet tracks the actual visible viewport once the on-screen
+   keyboard opens, rather than staying sized to a layout viewport the
+   keyboard now covers half of. overflow-y:auto (inherited from the
+   base rule above, unchanged here) is what actually keeps the submit
+   button reachable either way — scrollable to, rather than pinned,
+   so there's no fixed-position fight with the keyboard. */
+@media (max-width: 640px) {
+  .symptom-modal {
+    padding: 0;
+  }
+
+  .symptom-modal-dialog {
+    max-width: none;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    border: none;
+    padding: 2.5rem 1.5rem 2rem;
+  }
+}
+
+/* ============================================================
    Why Us
    ============================================================ */
 .why-us {

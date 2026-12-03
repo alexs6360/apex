@@ -158,27 +158,6 @@
     });
   }
 
-  /* Each symptom row hands off to the hero form rather than the bottom
-     estimate form — it's the one already on screen for anyone who hasn't
-     scrolled yet, and prefilling "What do you need?" turns a row pick
-     into most of the form being done already. The row keeps a real href
-     so it still works with JS disabled or via keyboard/screen reader;
-     this just adds the prefill + focus on top of the default navigation.
-     Was a querySelector("a[data-need]") inside a wrapping .service-tile
-     <article> — the row itself is the <a> now, so no inner lookup
-     needed. */
-  document.querySelectorAll(".symptom-row[data-need]").forEach(function (row) {
-    row.addEventListener("click", function (e) {
-      e.preventDefault();
-      var target = document.getElementById("hero-form");
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-      var select = document.getElementById("hero-need");
-      if (select) select.value = row.dataset.need;
-      var nameField = document.getElementById("hero-name");
-      if (nameField) nameField.focus({ preventScroll: true });
-    });
-  });
-
   /* Scroll-linked active row: whichever .symptom-row's centre sits
      nearest the viewport's centre gets .is-active, which styles.css
      renders with the exact same rule as :hover (wash, numeral colour,
@@ -195,18 +174,28 @@
      frame, not per scroll event, and ticking is reset inside the
      callback so a scroll mid-frame schedules exactly one more. Section
      bounds checked first so a row isn't left (or shown) "active" while
-     the whole section is off-screen. */
+     the whole section is off-screen.
+
+     pointerInside suppresses this entirely while a real cursor is
+     anywhere in the section — without it, scrolling while the mouse
+     happened to rest on a row could light that row via :hover AND a
+     different row via .is-active at the same time, two rows lit at
+     once. mouseenter/mouseleave on the section itself (not per row,
+     and not a pointer-type-agnostic event) since this is specifically
+     about a hovering cursor, not touch — touch has no :hover to
+     conflict with in the first place. */
   (function () {
     var section = document.querySelector(".symptom-router");
     var rows = Array.from(document.querySelectorAll(".symptom-row"));
     if (!section || !rows.length) return;
 
     var ticking = false;
+    var pointerInside = false;
 
     function update() {
       ticking = false;
       var sectionRect = section.getBoundingClientRect();
-      if (sectionRect.bottom <= 0 || sectionRect.top >= window.innerHeight) {
+      if (pointerInside || sectionRect.bottom <= 0 || sectionRect.top >= window.innerHeight) {
         rows.forEach(function (row) {
           row.classList.remove("is-active");
         });
@@ -235,9 +224,119 @@
       }
     }
 
+    section.addEventListener("mouseenter", function () {
+      pointerInside = true;
+      update();
+    });
+    section.addEventListener("mouseleave", function () {
+      pointerInside = false;
+      update();
+    });
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     update();
+  })();
+
+  /* Symptom row modal: a short, high-intent form instead of scrolling
+     to the hero form — three fields, not the full contact form, since
+     someone who just told us what's wrong with their roof shouldn't
+     have to re-answer that in a dropdown. Each row keeps a real href
+     to #hero-form so clicking it still lands somewhere sane with JS
+     disabled (a plain anchor jump, no prefill — prefill was always a
+     JS-only behavior); this intercepts the click and opens the modal
+     instead. Standard dialog behavior: Escape and a backdrop click
+     both close it, focus moves to the first field on open and is
+     trapped inside while open (manual Tab/Shift+Tab wrap — no native
+     <dialog> here, so nothing does this for free), focus returns to
+     the row that opened it on close, body scroll locked the same way
+     the mobile nav menu already does it elsewhere in this file.
+     Submission itself needs no JS: the form posts natively to /thanks,
+     same as the hero form, both now under the apex-estimate name. */
+  (function () {
+    var modal = document.getElementById("symptom-modal");
+    var rows = document.querySelectorAll(".symptom-row[data-condition]");
+    if (!modal || !rows.length) return;
+
+    var dialog = modal.querySelector(".symptom-modal-dialog");
+    var heading = document.getElementById("symptom-modal-heading");
+    var conditionField = document.getElementById("symptom-modal-condition");
+    var nameField = document.getElementById("symptom-modal-name");
+    var closeEls = modal.querySelectorAll("[data-modal-close]");
+    var lastFocused = null;
+    var closeTimer = null;
+
+    function focusableEls() {
+      return Array.prototype.filter.call(
+        dialog.querySelectorAll("button, input, [href], [tabindex]"),
+        function (el) {
+          return !el.disabled && el.tabIndex !== -1 && el.offsetParent !== null;
+        }
+      );
+    }
+
+    function onKeydown(e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeModal();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      var items = focusableEls();
+      if (!items.length) return;
+      var first = items[0],
+        last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    function openModal(row) {
+      if (closeTimer) {
+        window.clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      lastFocused = row;
+      var condition = row.dataset.condition;
+      heading.textContent = condition;
+      conditionField.value = condition;
+      modal.hidden = false;
+      document.body.style.overflow = "hidden";
+      // Force layout before adding .is-open so the opacity/transform
+      // transition actually runs instead of starting from the final
+      // state (same reflow-then-animate need as the mobile menu would
+      // have if it animated open).
+      modal.offsetHeight;
+      modal.classList.add("is-open");
+      document.addEventListener("keydown", onKeydown);
+      nameField.focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove("is-open");
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKeydown);
+      closeTimer = window.setTimeout(function () {
+        modal.hidden = true;
+        closeTimer = null;
+      }, 220);
+      if (lastFocused) lastFocused.focus();
+    }
+
+    rows.forEach(function (row) {
+      row.addEventListener("click", function (e) {
+        e.preventDefault();
+        openModal(row);
+      });
+    });
+
+    closeEls.forEach(function (el) {
+      el.addEventListener("click", closeModal);
+    });
   })();
 
   /* Town pills hand off to the bottom estimate form (the nearer of the
