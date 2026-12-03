@@ -4,3 +4,13 @@
 [build]
   command = "bash tools/netlify-build.sh"
   publish = ".netlify-publish"
+
+# Coming-soon gate, evaluated at the edge per request — see
+# netlify/edge-functions/coming-soon-gate.js for why this replaced the
+# build-time _redirects version. excludedPath keeps Netlify's own
+# reserved paths (its forms-email function, etc.) out of the match
+# entirely, rather than relying on the function's own logic for them.
+[[edge_functions]]
+  path = "/*"
+  excludedPath = ["/.netlify/*"]
+  function = "coming-soon-gate"
