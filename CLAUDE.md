@@ -35,6 +35,28 @@ from `preview` to `main`, and `main`'s "production" deploy served the
 its own merge-commit SHA that no other branch has ever built, which
 defeats the dedup at the root — Netlify has nothing to reuse.
 
+## Turning the coming-soon gate off
+
+The gate is `netlify/edge-functions/coming-soon-gate.js`, declared in
+`netlify.toml`. It only ever affects `context.deploy.context ===
+"production"` — preview and branch deploys are never touched.
+
+To turn it off: open that file, set `GATE_ENABLED` (top of the file)
+to `false`, then commit and push a new commit to `main` — `--no-ff` if
+it's coming from `preview` (see the rule above), a direct commit on
+`main` if it's an emergency and going through preview first isn't
+worth the delay. Either way it must be a commit `main` hasn't built
+before.
+
+This is NOT instant and NOT a dashboard toggle. An environment
+variable would feel more like a quick flip, but Netlify's own docs are
+explicit that edge function env vars are snapshotted at deploy time
+too — changing one still requires a fresh build and deploy to take
+effect, same as this constant. A code constant costs the same redeploy
+and leaves one place to look instead of two, which is why this isn't
+wired through an env var at all. There is no way to drop the gate in
+under the time a deploy takes, full stop.
+
 ## Save screenshots where the user can get to them
 
 Browser-automation screenshots (the `computer`/`zoom` tools' `save_to_disk`

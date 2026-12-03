@@ -41,6 +41,12 @@ PHONE_DISPLAY="(901) 494-7506"
 rm -rf .netlify-publish
 mkdir -p .netlify-publish
 
+# netlify/ (no leading dot — not the same as .netlify above, which is
+# the local CLI's own state dir) holds netlify/edge-functions/ source.
+# Netlify's edge-functions bundler reads that straight from the repo
+# checkout regardless of what's in the publish dir, so excluding it
+# here only stops it from ALSO being copied in as a plain downloadable
+# static file at /netlify/edge-functions/....js.
 rsync -a \
   --exclude='.git' \
   --exclude='.netlify' \
@@ -48,6 +54,7 @@ rsync -a \
   --exclude='.env.local' \
   --exclude='node_modules' \
   --exclude='tools' \
+  --exclude='netlify' \
   ./ .netlify-publish/
 
 if [ -n "${MAPBOX_TOKEN:-}" ]; then
