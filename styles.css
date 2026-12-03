@@ -2063,6 +2063,16 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   margin: 0 0 1.5rem;
 }
 
+/* Composes with the shared .eyebrow (color/spacing/triangle marker) —
+   same uppercase-in-CSS convention every other eyebrow on the site
+   uses (.symptom-router-eyebrow, .storm-check-eyebrow): title-case in
+   the HTML, uppercased here. Carries the clicked row's own condition
+   text (set in script.js), confirming what was heard before the
+   heading below it says what they get. */
+.symptom-modal-eyebrow {
+  text-transform: uppercase;
+}
+
 /* 1.625rem (26px), not the sitewide h2 clamp (now 32-48px) — a dialog
    title needs to read as a heading, not re-run the section-heading
    scale in a 440px-wide box. .symptom-modal-heading's own specificity

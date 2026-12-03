@@ -259,7 +259,7 @@
     if (!modal || !rows.length) return;
 
     var dialog = modal.querySelector(".symptom-modal-dialog");
-    var heading = document.getElementById("symptom-modal-heading");
+    var eyebrow = document.getElementById("symptom-modal-eyebrow");
     var conditionField = document.getElementById("symptom-modal-condition");
     var nameField = document.getElementById("symptom-modal-name");
     var closeEls = modal.querySelectorAll("[data-modal-close]");
@@ -302,7 +302,7 @@
       }
       lastFocused = row;
       var condition = row.dataset.condition;
-      heading.textContent = condition;
+      eyebrow.textContent = condition;
       conditionField.value = condition;
       modal.hidden = false;
       document.body.style.overflow = "hidden";
