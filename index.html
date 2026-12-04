@@ -69,6 +69,24 @@
 
   <div class="hero-pin">
   <section class="hero">
+    <!-- Full-bleed background — replaces the old 16:9 panel in a right-
+         hand column. Same two-video handoff as before (long story clip
+         crossfading into a short finished-house loop), src still set by
+         script.js rather than in markup: that's what keeps a narrow
+         viewport from fetching either file at all now (see script.js),
+         not just the heavy one. preload="metadata", not "auto" — there's
+         no src here for the browser to act on until script.js assigns
+         one, so this is belt-and-braces correctness more than it
+         changes actual network behavior, but it says what's true. -->
+    <div class="hero__video">
+      <video class="hero__media" muted playsinline preload="metadata"
+             poster="/images/apex-hero-poster.jpg" aria-hidden="true" id="bg"
+             data-src="/videos/apex-hero.mp4"></video>
+      <video class="hero__media hero__media--loop" muted loop playsinline preload="none"
+             poster="/images/apex-hero-poster.jpg" aria-hidden="true" id="bgloop"
+             data-src="/videos/apex-hero-loop.mp4"></video>
+    </div>
+    <div class="hero__scrim" aria-hidden="true"></div>
     <div class="hero__grid" aria-hidden="true"></div>
     <div class="hero__mark" aria-hidden="true">
       <svg viewBox="0 0 232 200"><g fill="#fff">
@@ -91,19 +109,6 @@
         </div>
         <div class="chips fx">
           <span>Roofing</span><span>Siding</span><span>Gutters</span>
-        </div>
-      </div>
-
-      <div class="media">
-        <div class="panel fx">
-          <!-- story clip: plays once. src is set by script.js so phones can skip the heavy file. -->
-          <video class="panel__media" muted playsinline preload="auto"
-                 poster="/images/apex-hero-poster.jpg" aria-hidden="true" id="bg"
-                 data-src="/videos/apex-hero.mp4"></video>
-          <!-- finished-house sequence: takes over and loops forever -->
-          <video class="panel__media panel__media--loop" muted loop playsinline preload="none"
-                 poster="/images/apex-hero-poster.jpg" aria-hidden="true" id="bgloop"
-                 data-src="/videos/apex-hero-loop.mp4"></video>
         </div>
       </div>
     </div>

@@ -854,17 +854,105 @@ html.past-hero .nav-cta__quote {
   background: linear-gradient(to bottom, transparent 0%, #000 100%);
 }
 
+/* Full-bleed background — replaces the old boxed 16:9 panel in a
+   right-hand column entirely. z-index:-2, one below .hero__grid/
+   .hero__mark's -1, so the stacking order is explicit (video, then
+   grid, then mark, then the scrim, then real content) rather than
+   relying on DOM order alone once a third -1-adjacent layer is in
+   play. Scale lives on .hero__media itself (object-fit:cover keeps it
+   framed regardless), not on .hero__video — the wrapper stays a plain
+   clipping box so overflow:hidden always has a non-scaling edge to
+   clip against. */
+.hero__video {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 1.0 -> 1.06 across the hero's full scroll range (--p), driven by
+   the same CSS variable script.js already sets for .stage/.band —
+   no separate rAF loop needed, the browser recomputes this calc()
+   automatically whenever --p changes, so it inherits that rAF
+   throttling for free. "Slow, so it reads as depth rather than zoom"
+   is the 0.06 ceiling itself: enough to feel alive, not enough to
+   read as a zoom effect. transform only, nothing that triggers layout
+   or paint beyond compositing. */
+.hero__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 50%;
+  transform: scale(calc(1 + var(--p) * 0.06));
+}
+
+.hero__media--loop {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.hero__media--loop.on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__media {
+    transform: none;
+  }
+}
+
+/* Primary scrim: type now sits directly over moving footage instead
+   of a solid/near-solid background, so this does the legibility work
+   the old solid background used to do for free. Left-to-right, not
+   flat — the copy column is at the left edge, so that's where
+   contrast matters most; holding at 25% past 60% keeps the right
+   side (pure video, no text) from reading as a hard-edged box once
+   the gradient stops. Measured against the video's own brightest
+   sampled frame, not an average one — see the hero verification notes
+   for the actual numbers checked live. */
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Two layers: the left-right read gradient for the headline column, plus
+     a bottom-up layer so the lead-form band stays legible regardless of
+     x-position — the right side of the band (the submit button, the far
+     edge of the address field) sits past the 60% mark where the
+     left-right gradient has already faded to 0.25 and isn't enough on
+     its own against a bright frame. */
+  background:
+    linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.82) 0%,
+      rgba(0, 0, 0, 0.25) 60%,
+      rgba(0, 0, 0, 0.25) 100%
+    ),
+    linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.8) 0%,
+      rgba(0, 0, 0, 0.8) 16%,
+      rgba(0, 0, 0, 0) 38%
+    );
+}
+
 /* Measurement grid on the site's own 48px module — the same cell and
    the same 6% white as .symptom-router, so the hero reads as part of the page
    rather than a section with its own drafting system. This was 148px
    blocks with a 37px tier inside them; two tiers at once read as noise
    across the whole left side, and neither cell matched anything else
-   on the site. */
+   on the site. mix-blend-mode:overlay added now that this draws over
+   moving footage instead of a solid background — the same technique
+   the old boxed panel's own grid overlay used, now doing that job for
+   the whole hero instead of just the panel's own corner of it. */
 .hero__grid {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  mix-blend-mode: overlay;
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
@@ -901,36 +989,42 @@ html.past-hero .nav-cta__quote {
   position: relative;
 }
 
-/* Column 2 (panel + band) is much taller than the copy. Centring the
-   copy in it opened a void under the header, worse the wider the
-   screen — so the copy spans both rows and is centered on its own. */
+/* No more column 2 — the video panel that used to live there is now
+   the full-bleed background behind everything, not a grid sibling of
+   .copy. .stage is a single flex column now; .copy keeps its own
+   max-width below so the headline still reads as a left-aligned
+   column against the open video rather than stretching edge to edge.
+   translateY added to the existing scale+opacity calc() (both still
+   driven by --p, unchanged) — "slightly faster than the video" is
+   this -40px against .hero__media's own +6% scale: the video barely
+   seems to move at all (pure scale, no position change), while the
+   content visibly shifts upward, and that difference IS the parallax
+   — the video doesn't need its own translateY for this to read. */
 .stage {
-  display: grid;
-  /* 495px is not arbitrary: "Home's Exterior" measures ~7.3x the font
-     size, h1 scales at 4.6vw until it caps at 4.05rem around 1409px
-     wide, so at 1512+ the headline needs 475px. Below 495 it clips
-     silently — h1 .ln is overflow:hidden, so a too-narrow column loses
-     the end of the word rather than visibly overflowing. Don't lower
-     this ceiling. */
-  grid-template-columns: minmax(0, clamp(430px, 36vw, 495px)) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  gap: 0 32px;
-  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   padding-top: 24px;
   padding-bottom: 24px;
   flex: 1;
   min-height: 0;
   transform-origin: 0 50%;
-  transform: scale(calc(1 - var(--p) * 0.022));
+  transform: translateY(calc(var(--p) * -40px)) scale(calc(1 - var(--p) * 0.022));
   opacity: calc(1 - var(--p) * 0.72);
 }
 
 .copy {
-  grid-column: 1;
-  grid-row: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  /* 495px is not arbitrary: "Home's Exterior" measures ~7.3x the font
+     size, h1 scales at 4.6vw until it caps at 4.05rem around 1409px
+     wide, so at 1512+ the headline needs 475px. Below 495 it clips
+     silently — h1 .ln is overflow:hidden, so a too-narrow column loses
+     the end of the word rather than visibly overflowing. Don't lower
+     this ceiling. Was the grid's own column-1 width; now a max-width
+     on the flex child instead, same value, same reasoning. */
+  max-width: clamp(430px, 36vw, 495px);
   padding-bottom: 0;
 }
 
@@ -1029,130 +1123,6 @@ html.past-hero .nav-cta__quote {
   padding: 12px 22px;
 }
 
-/* ---------- video panel ----------
-   Bleeds off the right edge. Video and form are one continuous
-   object, not two outlined boxes stacked with a seam — the panel's
-   own edges feather into the page on three sides, and the right side
-   runs off the viewport. */
-.media {
-  grid-column: 2;
-  grid-row: 1;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-/* Replaces justify-content:center. With that, .stage's own flex:1 (it
-   absorbs whatever's left over in the 100vh hero) split evenly above
-   and below the panel — at 1080px tall that's ~100px a side, at 1440px
-   tall ~190px a side, all of it below-the-panel reading as dead black
-   space before the form band even starts. .band itself still sits
-   flush with the hero's own bottom either way (.stage's flex:1 is
-   unchanged, still absorbs everything), so the fix has to happen
-   inside .media: two flex-grow spacers instead of one justify-content,
-   only the bottom one capped. Below the cap this is identical to
-   center (both spacers grow equally); past it, flex-grow's own
-   rebalancing sends the rest of the leftover to the top spacer instead
-   once the bottom one hits its max-height — not a fixed gap, a fluid
-   one with a ceiling.
-
-   24px here measures as a 34px real gap (panel's bottom edge to the
-   band's divider line), not 24 — checked live, same at 1080px and
-   1440px tall, confirming the cap holds at both. The other ~10px isn't
-   .stage's own padding-bottom: that's set to 24px right in this file
-   but computes to 0px in the browser, dead — .hero .wrap (0,2,0) beats
-   .stage (0,1,0), and .hero .wrap's own padding shorthand
-   ("padding: 0 var(--hx-pad)") zeroes top/bottom on every element with
-   both classes, .stage included, since .stage is itself a
-   class="wrap stage" element. Same shape of bug as the sticky-pin
-   gating fixed earlier — a higher-specificity rule silently
-   overriding an intended lower-specificity one. Flagged, not fixed:
-   out of scope for this pass, and this cap was tuned against the
-   actual rendered gap, not the dead padding value, so it's correct as
-   shipped regardless of whether that gets fixed later. */
-.media::before {
-  content: "";
-  flex: 1 1 auto;
-}
-
-.media::after {
-  content: "";
-  flex: 1 1 auto;
-  max-height: 24px;
-}
-
-.hero .panel {
-  position: relative;
-  /* Source footage is 1280x720. At 4/3 the box ran 21% narrower than
-     the frame and object-fit:cover was shaving ~10% off each side. */
-  aspect-ratio: 16 / 9;
-  height: auto;
-  max-height: 100%;
-  overflow: hidden;
-  margin-right: var(--hx-bleed);
-  margin-top: -64px;
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent 0, #000 150px),
-    linear-gradient(180deg, transparent 0, #000 70px),
-    linear-gradient(0deg, transparent 0, #000 80px);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(90deg, transparent 0, #000 150px),
-    linear-gradient(180deg, transparent 0, #000 70px),
-    linear-gradient(0deg, transparent 0, #000 80px);
-  mask-composite: intersect;
-}
-
-/* The page's blueprint grid continues across the footage, tying the
-   two together. */
-.hero .panel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-  /* 144 = 3 x the 48px background module. The coarse scale is what keeps
-     the footage from reading as a pasted-in rectangle; being a clean
-     multiple is what keeps it from reading as a second, unrelated grid. */
-  background-size: 144px 144px;
-  mix-blend-mode: overlay;
-}
-
-/* Pulls the footage toward the page's own black at the edges, where
-   it meets the page — the middle keeps full brightness. */
-.hero .panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.34) 16%, transparent 44%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 16%),
-    linear-gradient(0deg, rgba(0, 0, 0, 0.55), transparent 18%);
-}
-
-.hero .panel__media {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.hero .panel__media--loop {
-  opacity: 0;
-  transition: opacity 1s ease;
-}
-
-.hero .panel__media--loop.on {
-  opacity: 1;
-}
-
 /* ---------- form band ----------
    Architecture, not a widget: a hairline rule across the hero's full
    width, inputs sitting directly on the page. No card, no border, no
@@ -1164,7 +1134,9 @@ html.past-hero .nav-cta__quote {
   padding-top: 15px;
   margin-bottom: 36px;
   transform-origin: 0 50%;
-  transform: scale(calc(1 - var(--p) * 0.022));
+  /* Same translateY as .stage, same reasoning — one "content layer"
+     parallax rate, not two different ones for copy vs. band. */
+  transform: translateY(calc(var(--p) * -40px)) scale(calc(1 - var(--p) * 0.022));
   opacity: calc(1 - var(--p) * 0.72);
 }
 
@@ -1350,7 +1322,6 @@ body.go .hero h1          { animation-name: apexHeadO; }
 body.go .hero .lede       { animation-name: apexLedeY, apexLedeO; }
 body.go .hero .cta        { animation-name: apexCtaY, apexCtaO; }
 body.go .hero .chips      { animation-name: apexChipsY, apexChipsO; }
-body.go .hero .panel      { animation-name: apexPanelS, apexPanelO; }
 body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 
 @keyframes apexEyebrowY{0%,6%{transform:translateY(14px)}
@@ -1372,10 +1343,6 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 @keyframes apexChipsY{0%,35%{transform:translateY(18px)}
   35%{animation-timing-function:ease-out}65%,100%{transform:translateY(0)}}
 @keyframes apexChipsO{0%,35%{opacity:0}35%{animation-timing-function:ease-out}58.4%,100%{opacity:1}}
-
-@keyframes apexPanelS{0%{transform:scale(1.045);animation-timing-function:ease-out}
-  52.5%,100%{transform:scale(1)}}
-@keyframes apexPanelO{0%{opacity:0;animation-timing-function:ease-out}35.1%,100%{opacity:1}}
 
 @keyframes apexCardY{0%,32%{transform:translateY(26px)}
   32%{animation-timing-function:ease-out}69.5%,100%{transform:translateY(0)}}
@@ -1426,7 +1393,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   .hero .barform__in { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 26px; }
 }
 @media (max-width: 1240px) {
-  .stage { grid-template-columns: minmax(0, clamp(400px, 38vw, 440px)) minmax(0, 1fr); gap: 0 28px; padding-top: 36px; }
+  /* No grid-template-columns override here any more — .copy's own
+     max-width clamp(430px, 36vw, 495px) already narrows on its own as
+     the viewport does (446px at exactly 1240px, still well inside the
+     range that doesn't clip the headline), and there's no sibling
+     video column left to make room for by narrowing this further. */
+  .stage { padding-top: 36px; }
   .hero h1 { font-size: clamp(2.2rem, 4.3vw, 3.4rem); }
   .hero .badge { font-size: 11.5px; letter-spacing: 0.08em; }
   .hero .lede { font-size: 16.5px; margin-bottom: 30px; }
@@ -1438,10 +1410,11 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   .hero .cta { display: none; }
 }
 @media (max-width: 1040px) {
-  /* single column: everything back into normal flow, no overhang */
-  .stage { grid-template-columns: 1fr; gap: 40px; padding-top: 40px; }
-  .copy, .media { grid-column: 1; grid-row: auto; }
-  .hero .panel { margin-right: 0; -webkit-mask-image: none; mask-image: none; border-radius: 16px; }
+  /* .stage was already single-column flex at every width (the grid +
+     .media column that needed overriding here are both gone), so this
+     is just the mobile spacing adjustment now, not a layout-mode
+     switch. */
+  .stage { padding-top: 40px; }
   .hero__mark { display: none; }
   .hero .barform__in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
@@ -1467,7 +1440,6 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   }
 }
 @media (max-width: 640px) {
-  .hero .panel { border-radius: 14px; }
   .hero .lede { font-size: 16.5px; margin-bottom: 28px; }
   .hero .cta { gap: 18px; margin-bottom: 28px; }
   .hero .band { padding-top: 24px; margin-bottom: 28px; }

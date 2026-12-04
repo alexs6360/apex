@@ -707,14 +707,32 @@
   /* Hero video handoff: the long "story" clip (inspection through
      finished house) plays once, then crossfades into a short looping
      clip of the finished house. Both <video> elements carry data-src,
-     not src — set here rather than in markup so a phone can skip
-     straight to the light loop instead of fetching the heavy story
-     file it's about to discard anyway. No-ops everywhere but the
-     homepage, since #bg/#bgloop only exist in the hero. */
+     not src — set here rather than in markup, so nothing past the
+     poster image downloads at all until this code decides to. No-ops
+     everywhere but the homepage, since #bg/#bgloop only exist in the
+     hero.
+
+     Narrow viewports get NEITHER video now, poster only — a deliberate
+     change from before this rebuild, where phones still got the short
+     loop clip. Full-bleed changes the math: this used to be a boxed
+     16:9 panel occupying maybe a third of a phone's hero; now it's
+     the entire hero at full device pixel ratio, which is a real
+     download and decode cost for the view it actually buys, not a
+     small one. Same call for reduced-motion, but for a different
+     reason — a still-playing video (camera movement, people walking)
+     is motion regardless of whether this file adds its own scale/
+     parallax on top, so "static" per the brief means no video source
+     at all, not a video that merely holds still on screen. */
   (function () {
     var v = document.getElementById("bg"),
       lv = document.getElementById("bgloop");
     if (!v || !lv) return;
+
+    var skipVideo =
+      window.matchMedia("(max-width:640px)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (skipVideo) return;
 
     var handed = false;
     function startLoop() {
@@ -724,16 +742,6 @@
       var p = lv.play();
       if (p && p.catch) p.catch(function () {});
       lv.classList.add("on");
-    }
-
-    // Phones: skip the long story file and run the short loop only.
-    var light =
-      window.matchMedia("(max-width:640px)").matches ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (light) {
-      startLoop();
-      return;
     }
 
     lv.src = lv.dataset.src; // warm the loop so the handoff never stalls
