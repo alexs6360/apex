@@ -704,35 +704,51 @@
     }, 2200);
   }
 
-  /* Hero video handoff: the long "story" clip (inspection through
-     finished house) plays once, then crossfades into a short looping
-     clip of the finished house. Both <video> elements carry data-src,
-     not src — set here rather than in markup, so nothing past the
-     poster image downloads at all until this code decides to. No-ops
-     everywhere but the homepage, since #bg/#bgloop only exist in the
-     hero.
-
-     Narrow viewports get NEITHER video now, poster only — a deliberate
-     change from before this rebuild, where phones still got the short
-     loop clip. Full-bleed changes the math: this used to be a boxed
-     16:9 panel occupying maybe a third of a phone's hero; now it's
-     the entire hero at full device pixel ratio, which is a real
-     download and decode cost for the view it actually buys, not a
-     small one. Same call for reduced-motion, but for a different
-     reason — a still-playing video (camera movement, people walking)
-     is motion regardless of whether this file adds its own scale/
-     parallax on top, so "static" per the brief means no video source
-     at all, not a video that merely holds still on screen. */
+  /* Hero video. Reduced-motion skips every path below entirely, mobile
+     included — poster only, no src ever assigned. Not because a narrow
+     viewport can't afford the bytes (see the mobile branch below, which
+     now decides it can), but because a still-playing clip (camera
+     movement, people walking) is motion regardless of whether CSS adds
+     its own scale/parallax on top, so "static" per the brief means no
+     video source at all, not one that merely holds still on screen. */
   (function () {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    /* Narrow viewports get their own dedicated element (#bgMobile) and
+       crop, not a smaller source swapped into #bg — see the comment on
+       that markup for why (portrait vs. square framing, not just
+       resolution). It's a single already-loops clip, so no crossfade
+       handoff is needed the way the desktop two-video pair below needs
+       one. <source> children carry data-src, not src, same reasoning
+       as #bg/#bgloop: nothing past the poster downloads until this
+       code actually decides to play it. This reverses the previous
+       poster-only-on-mobile decision from this hero's initial full-
+       bleed rebuild — full-bleed at full device pixel ratio changed
+       the bandwidth math once, and a sub-150KB portrait-cropped loop
+       changes it back: see the hero verification notes for the actual
+       encode sizes checked. */
+    if (window.matchMedia("(max-width:640px)").matches) {
+      var mv = document.getElementById("bgMobile");
+      if (!mv) return;
+      var sources = mv.querySelectorAll("source[data-src]");
+      if (!sources.length) return;
+      sources.forEach(function (s) {
+        s.src = s.dataset.src;
+      });
+      mv.load();
+      var mp = mv.play();
+      if (mp && mp.catch) mp.catch(function () {});
+      return;
+    }
+
+    /* Desktop: the long "story" clip (inspection through finished
+       house) plays once, then crossfades into a short looping clip of
+       the finished house. Both <video> elements carry data-src, not
+       src — set here rather than in markup, so nothing past the
+       poster image downloads at all until this code decides to. */
     var v = document.getElementById("bg"),
       lv = document.getElementById("bgloop");
     if (!v || !lv) return;
-
-    var skipVideo =
-      window.matchMedia("(max-width:640px)").matches ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (skipVideo) return;
 
     var handed = false;
     function startLoop() {

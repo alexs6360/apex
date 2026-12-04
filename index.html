@@ -77,7 +77,21 @@
          not just the heavy one. preload="metadata", not "auto" — there's
          no src here for the browser to act on until script.js assigns
          one, so this is belt-and-braces correctness more than it
-         changes actual network behavior, but it says what's true. -->
+         changes actual network behavior, but it says what's true.
+
+         #bgMobile is a separate, dedicated element rather than just a
+         smaller source swapped into #bg: it's a different crop (portrait,
+         object-fit:cover showing ~87% of its width on a 390-wide viewport
+         vs. ~49% for the square source #bg/#bgloop use), not just a
+         smaller encode of the same frame. <source> children use
+         data-src, not src, same belt-and-braces reasoning as #bg/#bgloop
+         above — script.js moves data-src to src only when it's decided
+         to actually play this element, so reduced-motion visitors on a
+         narrow viewport fetch nothing past the poster, same as before
+         this file existed. WebM listed before MP4: browsers use the
+         first source they support, and VP9/WebM beats H.264/MP4 on size
+         at equivalent quality everywhere except Safari/iOS, which skips
+         it and falls through to the MP4. -->
     <div class="hero__video">
       <video class="hero__media" muted playsinline preload="metadata"
              poster="/images/apex-hero-poster.jpg" aria-hidden="true" id="bg"
@@ -85,6 +99,11 @@
       <video class="hero__media hero__media--loop" muted loop playsinline preload="none"
              poster="/images/apex-hero-poster.jpg" aria-hidden="true" id="bgloop"
              data-src="/videos/apex-hero-loop.mp4"></video>
+      <video class="hero__media hero__media--mobile" muted loop playsinline preload="none"
+             poster="/images/apex-hero-poster.jpg" aria-hidden="true" id="bgMobile">
+        <source data-src="/videos/apex-hero-mobile.webm" type="video/webm">
+        <source data-src="/videos/apex-hero-mobile.mp4" type="video/mp4">
+      </video>
     </div>
     <div class="hero__scrim" aria-hidden="true"></div>
     <div class="hero__grid" aria-hidden="true"></div>

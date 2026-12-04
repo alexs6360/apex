@@ -898,6 +898,24 @@ html.past-hero .nav-cta__quote {
   opacity: 1;
 }
 
+/* #bgMobile is a different crop, not just a smaller encode of #bg/
+   #bgloop, so only one pair is ever in the render tree at a time —
+   both sets sit stacked via the same inset:0, and showing both would
+   just double-paint identical posters until script.js's src swap
+   makes one of them a different picture underneath. */
+.hero__media--mobile {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .hero__media--mobile {
+    display: block;
+  }
+  .hero__media:not(.hero__media--mobile) {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero__media {
     transform: none;
