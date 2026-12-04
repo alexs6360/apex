@@ -189,6 +189,29 @@
     var rows = Array.from(document.querySelectorAll(".symptom-row"));
     if (!section || !rows.length) return;
 
+    /* Photo panel (node 45:3): same active row, same source of truth,
+       just a second thing update() and each row's hover now drive
+       instead of only .is-active. Index-matched to the rows array —
+       photo N shows for row N — rather than a data attribute, since
+       the row order here already is the photo order and a second
+       place to keep them in sync is a second place for them to drift
+       out of it. No caption fallback needed if .symptom-row-desc is
+       ever missing from a row: textContent on null-checked below. */
+    var photos = Array.from(document.querySelectorAll(".symptom-router-photo-img"));
+    var caption = document.querySelector(".symptom-router-photo-caption");
+
+    function setActivePhoto(row) {
+      var idx = rows.indexOf(row);
+      if (idx === -1 || !photos[idx]) return;
+      photos.forEach(function (img, i) {
+        img.classList.toggle("is-active", i === idx);
+      });
+      if (caption) {
+        var desc = row.querySelector(".symptom-row-desc");
+        if (desc) caption.textContent = desc.textContent;
+      }
+    }
+
     var ticking = false;
     var pointerInside = false;
 
@@ -215,6 +238,7 @@
       rows.forEach(function (row) {
         row.classList.toggle("is-active", row === nearest);
       });
+      if (nearest) setActivePhoto(nearest);
     }
 
     function onScroll() {
@@ -231,6 +255,16 @@
     section.addEventListener("mouseleave", function () {
       pointerInside = false;
       update();
+    });
+
+    // Real :hover drives the row's own lit treatment with no JS
+    // involved at all (see the comment above) — this only adds the
+    // photo swap on top, since that's the one part of "this row has
+    // your attention" that CSS alone can't do.
+    rows.forEach(function (row) {
+      row.addEventListener("mouseenter", function () {
+        setActivePhoto(row);
+      });
     });
 
     window.addEventListener("scroll", onScroll, { passive: true });
