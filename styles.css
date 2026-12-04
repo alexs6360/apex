@@ -879,6 +879,20 @@ html.past-hero .nav-cta__quote {
    is the 0.06 ceiling itself: enough to feel alive, not enough to
    read as a zoom effect. transform only, nothing that triggers layout
    or paint beyond compositing. */
+/* Same muted/contrasty direction as the symptom-router condition
+   photos (those are pre-graded in the image files themselves — see
+   that comment — so there's no exact numbers to copy, only the
+   direction: desaturated, a bit more contrast, moody rather than
+   flat). Kept slight here rather than matching those photos' full
+   intensity, since this still needs to read as moving footage, not a
+   near-monochrome still. saturate()/contrast() are cheap per-pixel
+   color-matrix operations the GPU composites in one pass — nothing
+   like a convolution-based sharpen, which is why this doesn't carry
+   the "crawls on moving footage" risk a sharpen filter would. No
+   sharpen here, deliberately: it would fight the scroll-linked scale
+   transform below every frame and amplify the compression artifacts
+   in a 720p source stretched well past its native resolution, not
+   fix them — see the hero verification notes on actual resolution. */
 .hero__media {
   position: absolute;
   inset: 0;
@@ -887,6 +901,7 @@ html.past-hero .nav-cta__quote {
   object-fit: cover;
   transform-origin: 50% 50%;
   transform: scale(calc(1 + var(--p) * 0.06));
+  filter: saturate(75%) contrast(110%);
 }
 
 .hero__media--loop {
@@ -926,11 +941,21 @@ html.past-hero .nav-cta__quote {
    of a solid/near-solid background, so this does the legibility work
    the old solid background used to do for free. Left-to-right, not
    flat — the copy column is at the left edge, so that's where
-   contrast matters most; holding at 25% past 60% keeps the right
-   side (pure video, no text) from reading as a hard-edged box once
-   the gradient stops. Measured against the video's own brightest
-   sampled frame, not an average one — see the hero verification notes
-   for the actual numbers checked live. */
+   contrast matters most.
+
+   Raised substantially from the first full-bleed pass (0.82->0.25 was
+   the original range, floor to peak): the footage is a fixed 1280x720
+   source stretched well past its native resolution on any retina
+   desktop display (measured: ~2.5-2.65x at 1440 width alone, worse on
+   wider monitors — see the hero verification notes), and no re-encode
+   fixes that since there's no higher-resolution master to draw on.
+   Rather than fight the softness, the video is now graded to read as
+   a dark textured backdrop — atmosphere, not subject — so a floor of
+   0.62 (was 0.25) means even the right edge, past all the text, stays
+   substantially darkened rather than holding near-full brightness.
+   Measured against the video's own brightest sampled frame, not an
+   average one — see the hero verification notes for the actual
+   numbers checked live. */
 .hero__scrim {
   position: absolute;
   inset: 0;
@@ -939,21 +964,57 @@ html.past-hero .nav-cta__quote {
      a bottom-up layer so the lead-form band stays legible regardless of
      x-position — the right side of the band (the submit button, the far
      edge of the address field) sits past the 60% mark where the
-     left-right gradient has already faded to 0.25 and isn't enough on
-     its own against a bright frame. */
+     left-right gradient has already faded to its floor and isn't enough
+     on its own against a bright frame. */
   background:
     linear-gradient(
       to right,
-      rgba(0, 0, 0, 0.82) 0%,
-      rgba(0, 0, 0, 0.25) 60%,
-      rgba(0, 0, 0, 0.25) 100%
+      rgba(0, 0, 0, 0.9) 0%,
+      rgba(0, 0, 0, 0.62) 60%,
+      rgba(0, 0, 0, 0.62) 100%
     ),
     linear-gradient(
       to top,
-      rgba(0, 0, 0, 0.8) 0%,
-      rgba(0, 0, 0, 0.8) 16%,
-      rgba(0, 0, 0, 0) 38%
+      rgba(0, 0, 0, 0.85) 0%,
+      rgba(0, 0, 0, 0.85) 16%,
+      rgba(0, 0, 0, 0) 40%
     );
+}
+
+/* Grain: a static tiled feTurbulence texture (grayscaled via
+   feColorMatrix — plain feTurbulence is per-channel noise, which
+   reads as colour confetti, not film grain), blended with overlay at
+   very low opacity. This is what actually earns the "atmosphere, not
+   subject" framing — a flat darker scrim alone still reads as a dim
+   video; grain breaks up the upscale softness into something that
+   reads as texture/film rather than a soft low-res file, the same
+   logic as darkening the scrim rather than fighting the resolution
+   directly.
+
+   Static, not regenerated per frame or animated via JS: a live
+   per-frame noise regeneration (or any filter applied to the moving
+   video element itself) would add real per-frame compositing cost on
+   top of the existing scroll-linked scale/parallax — the exact kind
+   of "crawls on moving footage" risk a sharpen filter would carry.
+   This is one composited layer the GPU blends once per paint, same
+   cost class as the grid overlay beneath it.
+
+   The data URI must be base64, not percent-encoded: a percent-encoded
+   SVG with a <feColorMatrix> chained off a named filter result
+   silently failed to resolve in this environment (rendered as flat
+   black, no error) — rebuilding the same filter graph as base64 fixed
+   it immediately. stitchTiles is dropped too; at this fine a noise
+   frequency the tile seams are imperceptible without it, and it was
+   part of what broke on the first attempt. */
+.hero__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxODAnIGhlaWdodD0nMTgwJz4KICA8ZmlsdGVyIGlkPSduJz4KICAgIDxmZVR1cmJ1bGVuY2UgdHlwZT0nZnJhY3RhbE5vaXNlJyBiYXNlRnJlcXVlbmN5PScwLjknIG51bU9jdGF2ZXM9JzInIHJlc3VsdD0ndCcvPgogICAgPGZlQ29sb3JNYXRyaXggaW49J3QnIHR5cGU9J21hdHJpeCcgdmFsdWVzPScwLjMzIDAuMzMgMC4zMyAwIDAgMC4zMyAwLjMzIDAuMzMgMCAwIDAuMzMgMC4zMyAwLjMzIDAgMCAwIDAgMCAxIDAnLz4KICA8L2ZpbHRlcj4KICA8cmVjdCB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBmaWx0ZXI9J3VybCgjbiknLz4KPC9zdmc+");
+  background-size: 180px 180px;
 }
 
 /* Measurement grid on the site's own 48px module — the same cell and
