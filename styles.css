@@ -2383,45 +2383,6 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 
 
 /* ============================================================
-   Statement band — the one short beat on a page where every other
-   section runs close to a full screen. Sits specifically between
-   #services and #founder, not anywhere else: the top of the page is
-   2.86 screens of continuous dark before founder's white section
-   starts, and this is what turns that handoff into a step instead of
-   a jolt. Moving it elsewhere would still read as "a short orange
-   section" but would stop doing that second job.
-
-   Deliberately plain: no eyebrow, no subhead, no button, no grid —
-   one line, meant to be read in about two seconds and nothing else.
-   .reveal is the plain sitewide fade (0.7s, 18px rise — see "Scroll
-   reveal" below), the same one .founder-copy already uses right after
-   it; not a custom fade-only variant, since the existing pattern is
-   already brief enough not to delay reading this by any meaningful
-   amount.
-   ============================================================ */
-.statement-band {
-  background: #ff8200;
-  padding-block: clamp(4.5rem, 10vw, 6rem);
-}
-
-.statement-band p {
-  margin: 0;
-  color: #000000;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.375rem, 2.1vw, 1.875rem);
-  line-height: 1.3;
-  text-align: center;
-  /* No max-width — this needs to hold one line at desktop; a
-     character-based cap was wrapping it to two and inflating the
-     band past its ~230px target. text-wrap:balance still earns its
-     place for the one case where it DOES wrap — a narrow viewport —
-     so that split reads as deliberate instead of ragged. */
-  text-wrap: balance;
-}
-
-
-/* ============================================================
    Founder
    ============================================================ */
 .founder {
