@@ -1925,13 +1925,11 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 
 @media (max-width: 640px) {
   /* node 45:3's side-by-side (448px list + 660px photo) has nowhere
-     to put 660px on a 390px screen — stacked, full width. The photo
-     panel itself is hidden here FOR NOW: this is "no photos" (one of
-     the three mobile options from the brief), kept as the safe
-     starting state pending which of the three actually gets built —
-     see chat. Nothing below depends on it staying hidden; removing
-     this one rule is the only change needed if a photo-above-the-list
-     treatment gets picked instead. */
+     to put 660px on a 390px screen — stacked, full width, photo
+     above the list (the pick, of the three options shown, that keeps
+     the photo responding to engagement on the device most visitors
+     actually use, rather than dropping the section's whole point or
+     bloating every row with its own static image). */
   .symptom-router-grid {
     flex-direction: column;
     align-items: stretch;
@@ -1941,8 +1939,20 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
     width: 100%;
   }
 
+  /* order:-1, not a DOM move — .symptom-router-photo stays after
+     .symptom-router-list in the markup (that's what keeps it on the
+     RIGHT at desktop, where flex-direction is row and order is left
+     unset there) and only gets pulled visually first once this query
+     switches the grid to a column. Fixed 660x600 drops to fluid
+     width/aspect-ratio since there's no 660px to give it; the panel's
+     own tint, crossfade, and caption are all inherited unchanged —
+     none of that was ever viewport-specific. */
   .symptom-router-photo {
-    display: none;
+    order: -1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 11 / 10;
+    margin-bottom: clamp(2rem, 7vw, 2.5rem);
   }
 
   /* Row height goes back to auto/min-height (not a fixed 92px) since
