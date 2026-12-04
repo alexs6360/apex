@@ -1476,10 +1476,14 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 /* ============================================================
-   Symptom router (Figma node 37:2)
-   Replaces the old four-card .service-tile grid entirely. id="services"
-   is kept on the <section> itself (see index.html) purely so the nav's
-   #services anchor still resolves — every class below is new.
+   Symptom router (Figma node 45:3)
+   List left, photo right — replaces node 37:2's full-bleed-rows
+   layout entirely, not a patch on it: rows now live inside the 1180
+   container alongside the photo panel instead of bleeding to the
+   viewport edge, so nearly every row dimension changes along with the
+   layout (92px, not 118; smaller number/title/desc to match). id=
+   "services" is kept on the <section> itself (see index.html) purely
+   so the nav's #services anchor still resolves.
    ============================================================ */
 .symptom-router {
   /* Same full-bleed black + 48px grid .services used — not asked to
@@ -1494,9 +1498,28 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   padding-top: clamp(6rem, 9vw, 7.5rem);
 }
 
+/* 448px list + 660px photo, explicitly — not fr units — because the
+   brief specifies both as fixed pixel values at the 1180 reference
+   rather than proportions, and justify-content:space-between puts
+   whatever's left (72px at 1180) between them as a gap instead of
+   stretching either column. align-items:center is "vertically centred
+   against the whole left block" for the photo — the list (head + 4
+   rows) measures shorter than the photo's own 600px at this content
+   length, so centering here is what keeps the photo's vertical middle
+   lined up with the list's, not either edge. */
+.symptom-router-grid {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.symptom-router-list {
+  flex: none;
+  width: 448px;
+}
+
 .symptom-router-head {
-  max-width: 40rem;
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  margin-bottom: clamp(2rem, 4vw, 3rem);
 }
 
 /* Composes with the shared .eyebrow (color/spacing/triangle marker) —
@@ -1508,15 +1531,13 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   text-transform: uppercase;
 }
 
-/* No size/tracking override here any more — a bespoke 56px (itself
-   cut down from an even more bespoke 76px) made this the one heading
-   on the site with its own number, which is exactly the inconsistency
-   that was flagged. It now renders at the plain sitewide h2 clamp
-   (2rem, 4vw, 3rem) and the shared rule's letter-spacing, same as
-   every other section heading — founder, area, contact. Two lines via
-   a literal <br>, not text-wrap:balance: this split is a fixed design
-   decision (always "What's going on" / "at your home?"), not natural
-   wrap that needs rebalancing if it changes width. */
+/* Renders at the plain sitewide h2 clamp (2rem, 4vw, 3rem) and the
+   shared rule's letter-spacing, same as every other section heading —
+   founder, area, contact — per the standing fix that gave this
+   heading back its one-off size. Two lines via a literal <br>, not
+   text-wrap:balance: this split is a fixed design decision (always
+   "What's going on" / "at your home?"), not natural wrap that needs
+   rebalancing if it changes width. */
 .symptom-router-head h2 .accent {
   color: var(--signal);
 }
@@ -1536,15 +1557,19 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   position: relative;
 }
 
-/* Full-bleed rows: deliberately NOT inside .wrap — .symptom-router's
-   own box has no horizontal constraint (section-pad only sets vertical
-   padding), so a direct-child block here is already full viewport
-   width for free. Each row's own .symptom-row-inner (below) is what
-   puts the actual content back on the 1180 container. */
+/* Rows live inside .symptom-router-list now (448px), not full-bleed
+   to the viewport the way node 37:2's version was — this layout put
+   a photo panel in the space that full-bleed used to claim, so the
+   hairlines/hover wash below only ever need to span 448px, not 100vw.
+   .symptom-row-inner lost its old nested .wrap for the same reason:
+   that existed purely to re-constrain full-bleed content back onto
+   the 1180 container, which is no longer needed when the row itself
+   is already exactly as wide as the content should be. 92px, not
+   118 — Figma's own measurement for this denser layout. */
 .symptom-row {
   position: relative;
   display: block;
-  height: 118px;
+  height: 92px;
   overflow: hidden; /* clips the hover wash to the row's own box */
   color: inherit;
   text-decoration: none;
@@ -1586,6 +1611,78 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   background: rgba(255, 255, 255, 0.15);
 }
 
+/* Photo panel: fixed 660x600, flush to the container's right edge
+   (it's the second track of .symptom-router-grid's flex row, pushed
+   there by justify-content:space-between — no margin-left:auto or
+   absolute positioning needed). All four photos stack in the same
+   box via position:absolute; which one is visible is purely
+   .is-active, toggled in script.js by the same scroll-linked/hover
+   logic that already drives the rows — this section adds no new
+   interaction model, just another thing that logic updates. */
+.symptom-router-photo {
+  position: relative;
+  flex: none;
+  width: 660px;
+  height: 600px;
+  overflow: hidden;
+}
+
+/* Pre-processed and already graded — do not add CSS filters on top
+   of these. object-fit:cover against a fixed 660x600 box regardless
+   of each source photo's own native resolution (they range from
+   528x480 to 1320x1200 — whatever's on hand per photo, not upscaled
+   past its own source past what cover requires). */
+.symptom-router-photo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+.symptom-router-photo-img.is-active {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Swap instantly — no crossfade — per the brief. */
+  .symptom-router-photo-img {
+    transition: none;
+  }
+}
+
+/* 22% flat tint everywhere, plus a left-to-right gradient (85% black
+   at the inner/left edge fading to nothing by 42% across) layered on
+   top of it — the gradient is additional darkening over the flat
+   tint at the edge nearest the list, not a replacement for it, so the
+   panel's inner edge melts toward the list instead of cutting hard
+   against it. Two background layers, not one: the gradient (topmost)
+   is transparent past 42%, which is where the flat 22% layer beneath
+   it is the only thing still showing. */
+.symptom-router-photo-tint {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 42%),
+    rgba(0, 0, 0, 0.22);
+}
+
+.symptom-router-photo-caption {
+  position: absolute;
+  left: 24px;
+  bottom: 20px;
+  right: 24px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
 /* The orange wash. Always scaleX(0) at rest, unconditionally — not
    .js-reveal-gated, unlike everything else in this section. :hover and
    :focus-visible are plain CSS pseudo-classes that work with no JS at
@@ -1613,33 +1710,56 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   transform: scaleX(1);
 }
 
+/* padding-right 16px, not 0 — the row clips anything past its own box
+   (overflow:hidden, for the hover wash), and the arrow translates
+   +14px on hover/active. Node 37:2's full-bleed rows had inset
+   content with real margin past it for exactly this; a 448px row
+   with content running edge-to-edge doesn't, so without this the
+   arrow's translate silently clipped its own tip off against the
+   row's right edge — caught live, not assumed. */
 .symptom-row-inner {
   position: relative;
   z-index: 1;
   height: 100%;
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.25rem;
+  padding-right: 16px;
 }
 
-.symptom-row-left {
-  display: flex;
+/* Number + title + description now stack as a 2-column grid instead
+   of number+title on one line with description pushed right on the
+   same line (node 37:2's layout) — a 448px column has no room left
+   over for a right-aligned description once number/title sit at this
+   size. grid-template-columns: auto 1fr puts the numeral in its own
+   narrow column and gives title/description a shared second column,
+   so the description's left edge lines up under the TITLE rather than
+   under the numeral, without hand-measuring the numeral's width to
+   fake an indent. align-items:baseline only actually does anything for
+   row 1 (number+title) — row 2 has nothing else in it to align against. */
+.symptom-row-text {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 1rem;
+  row-gap: 2px;
   align-items: baseline;
-  gap: 1rem;
-  flex: none;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-/* "Oversized ghosted numeral" — 30px against a 118px row still reads
+/* "Oversized ghosted numeral" — 26px against a 92px row still reads
    as a watermark-style digit without needing to be pulled out of flow;
-   scaled down with the row (was 44px/146px). Zero-padded (01-04) in
+   scaled down with the row (was 30px/118px). Zero-padded (01-04) in
    the HTML rather than CSS counters, since the four rows aren't a
    plain semantic list this needs to stay in sync with
    programmatically. Hover-only color change, so no .js-reveal gating
    needed — same reasoning as the wash above. */
 .symptom-row-number {
+  grid-column: 1;
+  grid-row: 1;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 30px;
+  font-size: 26px;
   line-height: 1;
   color: rgba(255, 255, 255, 0.15);
   transition: color 280ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -1652,9 +1772,11 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 .symptom-row-title {
+  grid-column: 2;
+  grid-row: 1;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 34px;
+  font-size: 27px;
   line-height: 1.05;
   letter-spacing: -0.01em;
   color: #ffffff;
@@ -1667,33 +1789,19 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   transform: translateX(10px);
 }
 
-/* Groups description+arrow the same way .symptom-row-left groups
-   number+title — mirrors that grouping rather than relying on
-   margin-left:auto to push a lone description right, mainly because
-   mobile needs to move this whole pair to its own line together (see
-   the max-width:640px block below): with two independent flex children
-   instead of one group, the arrow had nothing keeping it with its own
-   description once flex-wrap gave it room to drift onto a third line
-   by itself — checked live, that's exactly what happened before this
-   was a group. flex:1 (not the children) is what lets this side
-   shrink/ellipsize if a description is ever longer than the current
-   four, rather than overflowing the row. */
-.symptom-row-right {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 1.5rem;
-}
-
+/* One line, beneath the title, in the title's own grid column — not
+   right-aligned on the title's line any more (no room for that at
+   448px). white-space:nowrap + ellipsis is a safety net, not the
+   expected case: all four current descriptions fit on one line at
+   this width and size; this just keeps a longer one from wrapping or
+   overflowing the row if it's ever added. */
 .symptom-row-desc {
+  grid-column: 2;
+  grid-row: 2;
   min-width: 0;
   font-family: var(--font-body);
-  font-size: 17px;
+  font-size: 14px;
   color: rgba(255, 255, 255, 0.5);
-  text-align: right;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1816,89 +1924,58 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 @media (max-width: 640px) {
-  /* Title/number side by side still fits most 390px phones at these
-     sizes, but a one-line right-aligned description doesn't — checked
-     live, it either overlaps the title or gets clipped to nothing
-     useful. Moved the whole .symptom-row-right group (description +
-     arrow) under the title instead of staying right-aligned on the
-     same line: flex-wrap plus that group at width:100% drops BOTH to
-     a second line together, left-aligned, with the arrow pushed to the
-     far right of that line via justify-content (set on .symptom-row-
-     right itself, unchanged from desktop) rather than floating alone —
-     checked live, description and arrow as two independent flex
-     children (no grouping wrapper) let the arrow drift onto a third
-     line by itself once wrapping gave it room to, since nothing tied
-     it to its own description. Row height switches from a fixed value
-     to min-height so a wrapped title or a wrapped description both
-     have real room instead of being clipped by overflow:hidden.
-     120px, not the old 146px carried over from before the desktop
-     rescale (146→118): natural content height for a single-line row
-     at the current type sizes measures 137px, so 120 sits below that
-     and just catches edge cases instead of padding every row out to a
-     stale number. */
+  /* node 45:3's side-by-side (448px list + 660px photo) has nowhere
+     to put 660px on a 390px screen — stacked, full width, photo
+     above the list (the pick, of the three options shown, that keeps
+     the photo responding to engagement on the device most visitors
+     actually use, rather than dropping the section's whole point or
+     bloating every row with its own static image). */
+  .symptom-router-grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .symptom-router-list {
+    width: 100%;
+  }
+
+  /* order:-1, not a DOM move — .symptom-router-photo stays after
+     .symptom-router-list in the markup (that's what keeps it on the
+     RIGHT at desktop, where flex-direction is row and order is left
+     unset there) and only gets pulled visually first once this query
+     switches the grid to a column. Fixed 660x600 drops to fluid
+     width/aspect-ratio since there's no 660px to give it; the panel's
+     own tint, crossfade, and caption are all inherited unchanged —
+     none of that was ever viewport-specific. */
+  .symptom-router-photo {
+    order: -1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 11 / 10;
+    margin-bottom: clamp(2rem, 7vw, 2.5rem);
+  }
+
+  /* Row height goes back to auto/min-height (not a fixed 92px) since
+     the grid-based number+title+description stack (see .symptom-row-
+     text above) needs room to breathe at mobile sizes — the type
+     below isn't shrunk enough to guarantee the desktop 92px always
+     fits once real device font rendering is in play. */
   .symptom-row {
     height: auto;
-    min-height: 120px;
+    min-height: 92px;
   }
 
   .symptom-row-inner {
-    flex-wrap: wrap;
-    align-content: center;
-    row-gap: 0.5rem;
-    padding-block: 1.5rem;
+    padding-block: 1rem;
   }
 
-  /* flex-basis:100% so .symptom-row-left's own two children (number,
-     title) have the row's actual available width to work with, not
-     their unwrapped natural width — needed for the title to wrap at
-     all, see below. align-items:flex-start, not the base rule's
-     baseline: baseline against a title that's now sometimes two lines
-     reads as the numeral floating oddly low; top-aligned numeral next
-     to a wrapped title's first line is the more legible pairing here. */
-  .symptom-row-left {
-    flex-basis: 100%;
-    align-items: flex-start;
-  }
-
-  /* 29px, wrapping, not a smaller single-line size: shrinking to 22px
-     to force one line gave up the size this redesign is actually
-     for — the one title long enough to need it ("Just Need An
-     Inspection") wraps to two lines instead; the other three still
-     fit one line at this size, checked live via actual rendered text
-     width against available space, not assumed from Figma geometry
-     alone (mobile wasn't in the node this was built from). 30px was
-     the first number tried and looked right, but "Wind Or Hail
-     Damage" measured 1px wider than the space available at exactly
-     30px — a knife-edge wrap that doesn't show up in a quick visual
-     check. 29px clears it with room to spare while still wrapping
-     the one title meant to wrap. flex:1 + min-width:0 is what lets
-     it wrap in the first place — without min-width:0 a flex item's
-     default min-width:auto can hold it at its unwrapped content
-     width even inside a constrained container, which is exactly what
-     was blocking wrap before this (that's also why it was clipping
-     instead of wrapping at 28px). Deliberately not retuned when
-     desktop's title dropped 46px→34px: this number was never
-     proportional to desktop in the first place, it's the largest size
-     that holds three of four titles on one line at 390px — a viewport
-     constraint, not a desktop ratio — and that constraint didn't move
-     just because desktop's did. */
+  .symptom-row-number,
   .symptom-row-title {
-    flex: 1 1 auto;
-    min-width: 0;
-    font-size: 29px;
-  }
-
-  .symptom-row-right {
-    flex-basis: 100%;
-    margin-left: 0;
-    justify-content: space-between;
+    font-size: 22px;
   }
 
   .symptom-row-desc {
-    text-align: left;
     white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
   }
 }
 
