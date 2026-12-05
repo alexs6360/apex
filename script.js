@@ -745,29 +745,10 @@
        house) plays once, then crossfades into a short looping clip of
        the finished house. Both <video> elements carry data-src, not
        src — set here rather than in markup, so nothing past the
-       poster image downloads at all until this code decides to.
-
-       STORY_START skips the first 24s: water intro, a pretty
-       establishing shot, then tear-off — old material coming off,
-       which reads as damage rather than work out of context. 24s on
-       is the point the clip actually shows building: people on fresh
-       decking, new shingles going in, then the finished roof, which
-       flows straight into the loop clip (also the finished house) —
-       work, progress, result.
-
-       Pre-seeked before play() rather than played from 0 and seeked
-       after, same reasoning as the flight join this hero briefly had:
-       seeking a visible, already-playing video shows the skipped
-       content for a frame first. Here there's only one video, not a
-       second one to hide behind, so the order has to do the same job
-       directly — wait for the seek to land, *then* call play(), so
-       the first frame this video ever actually renders is already at
-       24s. apex-hero-poster.jpg was re-cut to match (see images/). */
+       poster image downloads at all until this code decides to. */
     var v = document.getElementById("bg"),
       lv = document.getElementById("bgloop");
     if (!v || !lv) return;
-
-    var STORY_START = 24;
 
     var handed = false;
     function startLoop() {
@@ -779,21 +760,10 @@
       lv.classList.add("on");
     }
 
-    v.addEventListener("loadedmetadata", function () {
-      v.currentTime = STORY_START;
-    });
-    v.addEventListener(
-      "seeked",
-      function onFirstSeek() {
-        v.removeEventListener("seeked", onFirstSeek);
-        var p = v.play();
-        if (p && p.catch) p.catch(function () { startLoop(); });
-      },
-      { once: true }
-    );
-
     lv.src = lv.dataset.src; // warm the loop so the handoff never stalls
     v.src = v.dataset.src;
+    var p = v.play();
+    if (p && p.catch) p.catch(function () { startLoop(); });
 
     v.addEventListener("timeupdate", function () {
       if (!v.duration) return;
