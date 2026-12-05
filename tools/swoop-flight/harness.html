@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Swoop flight harness</title>
+<!--
+  Not part of the site. A Mapbox-free flyTo built to open the hero on
+  a satellite swoop before cutting into apex-hero.mp4 -- tried, tuned,
+  and ultimately dropped. Kept here, not deleted, because the mechanics
+  (camera() wrapper, flyTo config, reduced-motion jumpTo path, the
+  MARIS raster source) are reusable; it was the specific landing that
+  didn't work, twice, for two different reasons:
+
+  - Landing on the house/pool (this file's current END target, tuned
+    to match apex-hero.mp4's t=4.936 frame): needs zoom 22, a tighter
+    crop than MARIS's 6-inch imagery actually resolves at that
+    distance -- upscale blur by construction, not a tuning problem.
+  - Landing on the lake instead (to dodge the above by cutting at t=0,
+    before any roofline/pool geometry needs matching): the real
+    footage's water is a near-grazing mirror reflection of sky and
+    treeline; orthophotos are shot near-nadir specifically to
+    eliminate that reflection. Flat MARIS water renders as a dead
+    matte green plane. No pitch/altitude fixes a phenomenon the source
+    imagery structurally can't contain.
+
+  Reused assets if picking this up again: maris-source.jpg (wide,
+  ~735m across, for a high/wide start) and maris-tight.jpg (tighter,
+  near-native-resolution crop for the close end of a flight) -- both
+  pulled from Mississippi's MARIS BestAvailable/North_MS_6_inch_2024b
+  ArcGIS service, public domain, no Mapbox ToS exposure. The service
+  endpoint:
+    https://gis.mississippi.edu/server/rest/services/BestAvailable/
+      North_MS_6_inch_2024b/MapServer/export
+      ?bbox={xmin},{ymin},{xmax},{ymax}&bboxSR=4326&imageSR=4326
+      &size={w},{h}&format=png32&f=image
+
+  This harness is interactive (drag/scroll the map) for tuning END by
+  eye; capture.html is the non-interactive, pixelRatio:1 sibling used
+  to actually record a flight once tuned.
+
+  One environment note if testing seeks locally again: this project's
+  tools/dev-server.mjs doesn't support HTTP Range requests, which
+  silently breaks video.currentTime seeking (Chrome reports an empty
+  seekable range). Netlify serves Range requests normally -- this only
+  bites local testing of anything that seeks a <video>.
+-->
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.8.0/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.8.0/dist/maplibre-gl.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; background: #222; }
+  #map { width: 1280px; height: 720px; background: #4a5d4a; }
+  #hud {
+    position: fixed; top: 730px; left: 0; width: 1280px;
+    font: 12px/1.4 monospace; color: #0f0; background: #000;
+    padding: 6px 10px; white-space: pre;
+  }
+  #controls { position: fixed; top: 0; left: 1290px; width: 400px; font: 12px monospace; color: #fff; }
+  #controls button { display: block; margin: 4px 0; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="hud">ready</div>
+<div id="controls">
+  <button id="btnFly">Run flight (flyTo)</button>
+  <button id="btnJump">Jump to end state (reduced-motion path)</button>
+  <button id="btnReset">Reset to wide start</button>
+</div>
+<script>
+// Independently-derived target: US Census geocoder + a MARIS pixel
+// read, cross-checked against each other -- no Mapbox geocode baked
+// in. See the hero verification notes for how this was derived.
+const TARGET = { lon: -89.595618, lat: 34.368383 };
+
+// Image source bounds -- must match the bbox used to fetch the JPEGs.
+const BOUNDS = {
+  xmin: -89.599618, xmax: -89.591618,
+  ymin: 34.365383,  ymax: 34.371383
+};
+const BOUNDS_TIGHT = {
+  xmin: -89.597014, xmax: -89.594614,
+  ymin: 34.36747,   ymax: 34.36927
+};
+
+// Speed knob + easing, ported from the SwoopScope reference file.
+const CONFIG = { speed: 1.3 };
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let skip = reduce;
+
+// camera() wrapper, ported from SwoopScope (pause/resume left behind --
+// that ties into an IntersectionObserver + pause button elsewhere in
+// that file, genuinely separable from the flight itself).
+let camMove = null;
+function camera(kind, opts) {
+  if (opts.duration) opts = { ...opts, duration: opts.duration / (CONFIG.speed || 1) };
+  if (skip) { map.jumpTo(opts); camMove = null; return; }
+  camMove = { kind, opts, t0: performance.now(), dur: opts.duration };
+  map[kind]({ ...opts, essential: true });
+}
+
+// Tuned end-state for the house/pool landing (rejected -- see header).
+// Re-aim POOL/END for a different target; everything else carries over.
+const START = { center: [TARGET.lon, TARGET.lat], zoom: 14.2, pitch: 0, bearing: 0 };
+const POOL = { lon: -89.595894, lat: 34.368370 };
+const END   = { center: [POOL.lon, POOL.lat], zoom: 22.0, pitch: 62, bearing: 90 };
+const FLIGHT_DURATION = 6000;
+const CURVE = 1.6;
+
+const map = new maplibregl.Map({
+  container: 'map',
+  style: {
+    version: 8,
+    sources: {
+      maris: {
+        type: 'image',
+        url: 'maris-source.jpg',
+        coordinates: [
+          [BOUNDS.xmin, BOUNDS.ymax],
+          [BOUNDS.xmax, BOUNDS.ymax],
+          [BOUNDS.xmax, BOUNDS.ymin],
+          [BOUNDS.xmin, BOUNDS.ymin]
+        ]
+      },
+      'maris-tight': {
+        type: 'image',
+        url: 'maris-tight.jpg',
+        coordinates: [
+          [BOUNDS_TIGHT.xmin, BOUNDS_TIGHT.ymax],
+          [BOUNDS_TIGHT.xmax, BOUNDS_TIGHT.ymax],
+          [BOUNDS_TIGHT.xmax, BOUNDS_TIGHT.ymin],
+          [BOUNDS_TIGHT.xmin, BOUNDS_TIGHT.ymin]
+        ]
+      }
+    },
+    layers: [
+      { id: 'maris-layer', type: 'raster', source: 'maris', paint: { 'raster-fade-duration': 0 } },
+      { id: 'maris-tight-layer', type: 'raster', source: 'maris-tight', paint: { 'raster-fade-duration': 0 } }
+    ]
+  },
+  center: START.center, zoom: START.zoom, pitch: START.pitch, bearing: START.bearing,
+  maxPitch: 70,
+  interactive: true, // interactive here in the tuning harness, unlike capture.html
+  attributionControl: false,
+  fadeDuration: 0,
+  antialias: true
+});
+
+function updateHud() {
+  const c = map.getCenter();
+  document.getElementById('hud').textContent =
+    `center: ${c.lng.toFixed(6)}, ${c.lat.toFixed(6)}\n` +
+    `zoom: ${map.getZoom().toFixed(3)}   pitch: ${map.getPitch().toFixed(2)}   bearing: ${map.getBearing().toFixed(2)}`;
+}
+map.on('render', updateHud);
+map.on('load', updateHud);
+
+document.getElementById('btnFly').onclick = () => {
+  map.jumpTo(START);
+  camera('flyTo', { ...END, duration: FLIGHT_DURATION, curve: CURVE });
+};
+document.getElementById('btnJump').onclick = () => {
+  skip = true;
+  camera('flyTo', END);
+  skip = reduce;
+};
+document.getElementById('btnReset').onclick = () => {
+  map.stop();
+  map.jumpTo(START);
+};
+</script>
+</body>
+</html>

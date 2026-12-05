@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Swoop flight capture</title>
+<!--
+  Non-interactive, pixelRatio:1 sibling of harness.html -- see that
+  file's header for why this flight isn't live on the hero. Use this
+  one to actually record a flight once a target is tuned in
+  harness.html; the capture recipe (run in the page's own console or
+  via an automation tool):
+
+    await window.__mapReady;
+    const canvas = window.__getCanvas();
+    const stream = canvas.captureStream(30);
+    const rec = new MediaRecorder(stream, {
+      mimeType: 'video/mp4;codecs=avc1.4d002a', // or 'video/webm;codecs=vp9'
+      videoBitsPerSecond: 1000000 // pick deliberately -- MediaRecorder's
+        // default produced a ~6Mbps file for slow-pan satellite footage
+        // that compresses far better than that; apex-hero-loop.mp4 runs
+        // comparable content at 714kbps. Don't record at the default.
+    });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(r => rec.onstop = r);
+    rec.start();
+    await window.__runFlight();
+    rec.stop();
+    await stopped;
+    const blob = new Blob(chunks, { type: rec.mimeType });
+
+  Two real bugs hit while building this, worth knowing before reusing:
+
+  1. The capture tab must be the browser's actual focused tab, not just
+     a tab an automation tool can target. A backgrounded tab gets its
+     rAF-driven animation throttled by Chrome, which silently truncates
+     the recording mid-flight -- confirmed by checking the capture
+     tab's own last frame against the intended landing frame; they
+     didn't match until the tab was made the sole/active one. Don't
+     trust a capture without visually confirming its last frame.
+
+  2. Don't trust map.once('moveend') to mean "the flyTo finished" --
+     it fired early here (apparently from an internal resize/source-
+     load event, not the camera move itself), also truncating the
+     recording. Use an explicit fixed wait for the flight's own real
+     duration instead (see __runFlight below).
+-->
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.8.0/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.8.0/dist/maplibre-gl.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; }
+  #map { width: 1280px; height: 720px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+const TARGET = { lon: -89.595618, lat: 34.368383 };
+const BOUNDS = { xmin: -89.599618, xmax: -89.591618, ymin: 34.365383, ymax: 34.371383 };
+const BOUNDS_TIGHT = { xmin: -89.597014, xmax: -89.594614, ymin: 34.36747, ymax: 34.36927 };
+
+const CONFIG = { speed: 1.3 };
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let skip = reduce;
+
+let camMove = null;
+function camera(kind, opts) {
+  if (opts.duration) opts = { ...opts, duration: opts.duration / (CONFIG.speed || 1) };
+  if (skip) { map.jumpTo(opts); camMove = null; return; }
+  camMove = { kind, opts, t0: performance.now(), dur: opts.duration };
+  map[kind]({ ...opts, essential: true });
+}
+
+// Tuned end-state for the house/pool landing (rejected -- see harness.html).
+const START = { center: [TARGET.lon, TARGET.lat], zoom: 14.2, pitch: 0, bearing: 0 };
+const POOL = { lon: -89.595894, lat: 34.368370 };
+const END = { center: [POOL.lon, POOL.lat], zoom: 22.0, pitch: 62, bearing: 90 };
+const FLIGHT_DURATION = 6000;
+const CURVE = 1.6;
+
+const map = new maplibregl.Map({
+  container: 'map',
+  style: {
+    version: 8,
+    sources: {
+      maris: { type: 'image', url: 'maris-source.jpg',
+        coordinates: [[BOUNDS.xmin, BOUNDS.ymax],[BOUNDS.xmax, BOUNDS.ymax],[BOUNDS.xmax, BOUNDS.ymin],[BOUNDS.xmin, BOUNDS.ymin]] },
+      'maris-tight': { type: 'image', url: 'maris-tight.jpg',
+        coordinates: [[BOUNDS_TIGHT.xmin, BOUNDS_TIGHT.ymax],[BOUNDS_TIGHT.xmax, BOUNDS_TIGHT.ymax],[BOUNDS_TIGHT.xmax, BOUNDS_TIGHT.ymin],[BOUNDS_TIGHT.xmin, BOUNDS_TIGHT.ymin]] }
+    },
+    layers: [
+      { id: 'maris-layer', type: 'raster', source: 'maris', paint: { 'raster-fade-duration': 0 } },
+      { id: 'maris-tight-layer', type: 'raster', source: 'maris-tight', paint: { 'raster-fade-duration': 0 } }
+    ]
+  },
+  center: START.center, zoom: START.zoom, pitch: START.pitch, bearing: START.bearing,
+  maxPitch: 70,
+  pixelRatio: 1, // exact 1280x720 drawing buffer, matching the footage pixel-for-pixel
+  interactive: false,
+  attributionControl: false,
+  fadeDuration: 0,
+  antialias: true
+});
+
+window.__mapReady = new Promise(res => map.on('load', res));
+
+window.__runFlight = async function () {
+  map.jumpTo(START);
+  await new Promise(r => setTimeout(r, 50));
+  const realDuration = FLIGHT_DURATION / (CONFIG.speed || 1);
+  camera('flyTo', { ...END, duration: FLIGHT_DURATION, curve: CURVE });
+  // Explicit fixed wait, not moveend -- see header note.
+  await new Promise(r => setTimeout(r, realDuration + 150));
+};
+
+window.__getCanvas = function () { return map.getCanvas(); };
+</script>
+</body>
+</html>

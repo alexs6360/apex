@@ -741,34 +741,14 @@
       return;
     }
 
-    /* Desktop: three stages now, not two. A Mapbox-free MapLibre flyTo
-       (recorded once, played back as a plain video — see the hero
-       verification notes for why this is a captured clip and not a
-       live map) swoops in and lands on the same frame the "story" clip
-       (inspection through finished house) picks up at — t=4.936s into
-       apex-hero.mp4, not its own t=0 — then that plays out and
-       crossfades into the short looping clip exactly as before.
-
-       The flight->story cut is a hard cut, not a fade, and it has to
-       be instant: v (#bg) is given its src and seeked to 4.936 right
-       now, in parallel with the flight playing, not after the flight
-       ends. It stays invisible the whole time regardless — #bgFlight
-       sits after it in markup with no opacity of its own (opaque by
-       default, same as #bg always was), so it fully occludes #bg
-       until the instant script sets display:none on it. That's what
-       makes the swap instant rather than a buffering pause: a frame
-       of black (or the poster) at the cut is the one thing that would
-       actually expose the join, more than any framing mismatch would.
-
-       All <source>/data-src wiring below follows the same belt-and-
-       braces reasoning as the rest of this file: nothing downloads
-       until this code decides to play it. */
-    var flight = document.getElementById("bgFlight"),
-      v = document.getElementById("bg"),
+    /* Desktop: the long "story" clip (inspection through finished
+       house) plays once, then crossfades into a short looping clip of
+       the finished house. Both <video> elements carry data-src, not
+       src — set here rather than in markup, so nothing past the
+       poster image downloads at all until this code decides to. */
+    var v = document.getElementById("bg"),
       lv = document.getElementById("bgloop");
-    if (!flight || !v || !lv) return;
-
-    var HANDOFF_T = 4.936;
+    if (!v || !lv) return;
 
     var handed = false;
     function startLoop() {
@@ -780,50 +760,14 @@
       lv.classList.add("on");
     }
 
-    // Preload + seek the story clip to the handoff point now, not on
-    // flight's "ended" — storyReady flips once that seek actually
-    // lands, so the cut can wait on it in the (unlikely) case the
-    // flight finishes first.
-    var storyReady = false;
-    v.addEventListener("loadedmetadata", function () {
-      v.currentTime = HANDOFF_T;
-    });
-    v.addEventListener(
-      "seeked",
-      function () {
-        storyReady = true;
-      },
-      { once: true }
-    );
+    lv.src = lv.dataset.src; // warm the loop so the handoff never stalls
     v.src = v.dataset.src;
-
-    var cut = false;
-    function cutToStory() {
-      if (cut) return;
-      cut = true;
-      flight.style.display = "none"; // hard cut — no transition, no fade
-      var p = v.play();
-      if (p && p.catch) p.catch(function () { startLoop(); });
-    }
-    function onFlightEnded() {
-      if (storyReady) cutToStory();
-      else v.addEventListener("seeked", cutToStory, { once: true }); // holds the flight's last frame rather than cutting to a not-yet-seeked frame
-    }
-
-    var flightSources = flight.querySelectorAll("source[data-src]");
-    flightSources.forEach(function (s) {
-      s.src = s.dataset.src;
-    });
-    flight.load();
-    var fp = flight.play();
-    if (fp && fp.catch) fp.catch(cutToStory); // flight couldn't play at all — skip straight to the story clip
-
-    flight.addEventListener("ended", onFlightEnded);
-    flight.addEventListener("error", cutToStory);
+    var p = v.play();
+    if (p && p.catch) p.catch(function () { startLoop(); });
 
     v.addEventListener("timeupdate", function () {
       if (!v.duration) return;
-      // begin the crossfade just before the story clip ends
+      // begin the crossfade just before the story ends
       if (v.currentTime > v.duration - 1.1) startLoop();
     });
     v.addEventListener("ended", startLoop);

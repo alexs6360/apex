@@ -104,20 +104,6 @@
         <source data-src="/videos/apex-hero-mobile.webm" type="video/webm">
         <source data-src="/videos/apex-hero-mobile.mp4" type="video/mp4">
       </video>
-      <!-- Recorded flyTo (MapLibre + Mississippi state orthoimagery,
-           captured once as a plain video — see the hero verification
-           notes on why this isn't a live map embed) that lands on the
-           same frame apex-hero.mp4 picks up at, t=4.936s into that
-           file. Last in markup on purpose: with no z-index of its own
-           it paints over #bg by DOM order alone, fully hiding it while
-           script.js preloads and seeks #bg underneath — see script.js
-           for the handoff itself. Same data-src belt-and-braces as
-           everything else here. -->
-      <video class="hero__media hero__media--flight" muted playsinline preload="metadata"
-             poster="/images/apex-hero-poster.jpg" aria-hidden="true" id="bgFlight">
-        <source data-src="/videos/apex-hero-flight.webm" type="video/webm">
-        <source data-src="/videos/apex-hero-flight.mp4" type="video/mp4">
-      </video>
     </div>
     <div class="hero__scrim" aria-hidden="true"></div>
     <div class="hero__grain" aria-hidden="true"></div>
