@@ -57,10 +57,22 @@
      fixed nav's real height, used to clear it before counting off a gap. */
   --nav-height: 111px;
 
-  /* Shared easing for the fixed header's glass/retreat transitions — a
+  /* Shared easing for the fixed header's glass/retreat transitions and
+     the homepage hero's own entrance/exit motion (sticky-hero port) — a
      distinct name since nothing else on the site uses this curve. */
   --hx-ease: cubic-bezier(0.22, 0.9, 0.3, 1);
+
+  /* The hero's wide grid. Lifted out of .hero so .nav--wide can share the
+     exact same track: the logo has to land on the same x as the headline,
+     and two hardcoded copies of these numbers would drift apart the first
+     time one of them was tuned. */
+  --hx-container: 1560px;
+  --hx-pad: 56px;
+  --hx-bleed: calc((min(var(--hx-container), 100vw) - var(--hx-pad) * 2) / 2 - 50vw);
 }
+
+@media (max-width: 1240px) { :root { --hx-pad: 36px; } }
+@media (max-width: 640px)  { :root { --hx-pad: 22px; } }
 
 * {
   box-sizing: border-box;
@@ -349,6 +361,18 @@ section {
   display: block;
   height: 60px;
   width: auto;
+}
+
+/* index.html only. The nav's shared .wrap is the site's 1180px spine,
+   but the homepage hero runs on the wider 1560px track — which put the
+   logo 166px inboard of the headline directly beneath it, reading as a
+   header bolted on rather than part of the page. Sharing the hero's
+   tokens (not a second copy of the numbers) lands the logo on the
+   headline's own x. Other pages have no 1560px section, so their nav
+   keeps the 1180px spine. */
+.nav--wide .wrap {
+  max-width: var(--hx-container);
+  padding-inline: var(--hx-pad);
 }
 
 /* Seven labels, five of them two words. Without this the flex row breaks
@@ -746,43 +770,55 @@ html.past-hero .nav-cta__quote {
 
 
 /* ============================================================
-   Hero — inset video banner (sticky-hero port, retired — see below)
+   Hero — sticky reveal (sticky-hero port)
 
-   Type is the site's own pair — var(--font-display)/var(--font-body) —
-   not the Montserrat/Inter this section loaded for itself at port time;
-   that extra pairing never earned its keep next to the rest of the
-   page. Colors are literal, not the shared --ink/--signal/--slate
-   tokens above: this block is held to exactly the 4 brand hex values
-   (#000000 / #FF8200 / #4B5563 / #FFFFFF), which don't all line up
-   with those tokens' own shades.
+   Pins (position: sticky) while the next section slides up over it;
+   --p (0 at rest, 1 once fully covered) is set by script.js from
+   scroll position and eases the copy/panel/band back so they recede
+   under the incoming section instead of fighting it. Type is the
+   site's own pair — var(--font-display)/var(--font-body) — not the
+   Montserrat/Inter this section loaded for itself at port time; that
+   extra pairing never earned its keep next to the rest of the page.
+   Colors are literal, not the shared
+   --ink/--signal/--slate tokens above: this block is held to exactly
+   the 4 brand hex values (#000000 / #FF8200 / #4B5563 / #FFFFFF),
+   which don't all line up with those tokens' own shades.
    ============================================================ */
-/* .hero-pin no longer does anything load-bearing — it was the sticky
-   containing block for the old full-bleed hero's pin-and-reveal (see
-   git history before the inset-video rework if that effect is ever
-   wanted back). Left in the markup rather than stripped out: harmless
-   as a plain wrapper, and removing it is a markup change with no
-   corresponding visual difference. */
+/* .hero's sticky containing block, on purpose: without this, .hero's
+   nearest block ancestor was <main>, which wraps every section on the
+   page — .hero stayed pinned (sticky's hold range is bounded by its
+   containing block's remaining height) all the way to the footer,
+   confirmed by checking its rect at scrollY 2500. Invisible everywhere
+   past storm-check, since every later section is opaque and paints over
+   it regardless, but not a real bound either way.
+
+   Wrapping just .hero + .storm-check here makes THIS the containing
+   block instead, so the hold range becomes exactly storm-check's own
+   height — long enough to cover the full reveal sweep (storm-check's
+   own top edge sweeping up from the bottom of the viewport to the top,
+   one viewport-height of scroll), and no longer. No explicit height set
+   here: it's the sum of the two sections' own heights automatically,
+   same total page length as before, no gap introduced. */
 .hero-pin {
   position: relative;
 }
 
 .hero {
   --p: 0;
+  /* Not sticky here — see "Sticky hero reveal" near the end of this file.
+     position:relative (not static) on purpose: hero__grid/hero__mark and
+     the panel's own pseudo-elements are all position:absolute against
+     this box regardless of whether the pin itself is active. */
   position: relative;
   z-index: 0;
-  /* Normal block, not the old sticky/100vh/overflow:hidden box: that
-     only ever made sense pinned behind a full-bleed video, so the next
-     section could slide up and visibly cover it. The video is now an
-     inset banner with real content (lede, chips, the lead form)
-     flowing below it, routinely taller than one viewport — the same
-     combination this file already special-cased below 1040px ("the
-     sticky pin + fixed 100vh box is a desktop-only flourish"), now true
-     at every width, so that fallback is generalized here instead of
-     staying conditional. --p is still set by script.js from scroll
-     position (see script.js) and still drives .hero__media's own small
-     scale-up as you scroll past it — harmless, the one piece of the old
-     parallax that didn't depend on the pin. */
+  overflow: hidden;
+  isolation: isolate;
+  height: 100vh;
+  height: 100svh;
+  min-height: 660px;
   padding-top: var(--nav-height);
+  display: flex;
+  flex-direction: column;
   /* White-alpha-over-black stands in for the reference's near-black
      gradient stops (#16181B/#0D0E10/#090A0B) — luminance-matched to
      within 3/255 by pixel sampling, not just eyeballed, so the same
@@ -818,195 +854,17 @@ html.past-hero .nav-cta__quote {
   background: linear-gradient(to bottom, transparent 0%, #000 100%);
 }
 
-/* Inset video banner — see the markup comment in index.html for why
-   this is no longer full-bleed. DPR-aware width: 900px is only a 2x
-   constraint (the ceiling where a 1280-wide source stops being
-   upscaled on a 2x display); at <=1.5dppx the same source is sharp out
-   to 1280, so the stage widens to fill its wrap's content box (which
-   is already the sitewide 1180px container, minus the shared gutter)
-   instead of staying pinned to the narrower width it doesn't need.
-   Default is the narrow/safe 900px, widened only once a <=1.5dppx
-   display is confirmed — a display reporting something in between (a
-   175% Windows scale, say) matches neither query and falls through to
-   the safe default, which is the right failure direction: a video
-   that's narrower than it could be costs some margin, one that's wider
-   than it should be costs the sharpness this whole rework exists for.
-
-   margin-left:0/margin-right:auto, not margin:auto — left-aligned to
-   the wrap's own content edge rather than centered, so at 2x the stage
-   shares a left edge with the lede/chips/form below instead of
-   floating as an independently-centered box (confirmed in the hero
-   verification notes: a centered narrower box reads as a mistake,
-   a shared left edge reads as a deliberate shorter measure). At 1x,
-   max-width:100% means both margins resolve to the same value as the
-   content below regardless — nothing to left-align, it's already
-   flush on both sides.
-
-   isolation:isolate + the explicit z-indices below, not DOM order
-   alone, now that a third absolutely-positioned layer (scrim) shares
-   this box with the grain/grid textures. */
-.hero__stage {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  aspect-ratio: 16 / 9;
-  border-radius: 0 0 14px 14px;
-  max-width: 900px;
-  margin-left: 0;
-  margin-right: auto;
-}
-@media (min-resolution: 2dppx) { .hero__stage { max-width: 900px; } }
-@media (max-resolution: 1.5dppx) { .hero__stage { max-width: 100%; } }
-
-/* 1.0 -> 1.06 across the hero's full scroll range (--p), driven by
-   the same CSS variable script.js already sets for .stage/.band —
-   no separate rAF loop needed, the browser recomputes this calc()
-   automatically whenever --p changes, so it inherits that rAF
-   throttling for free. "Slow, so it reads as depth rather than zoom"
-   is the 0.06 ceiling itself: enough to feel alive, not enough to
-   read as a zoom effect. transform only, nothing that triggers layout
-   or paint beyond compositing. */
-/* Same muted/contrasty direction as the symptom-router condition
-   photos (those are pre-graded in the image files themselves — see
-   that comment — so there's no exact numbers to copy, only the
-   direction: desaturated, a bit more contrast, moody rather than
-   flat). Kept slight here rather than matching those photos' full
-   intensity, since this still needs to read as moving footage, not a
-   near-monochrome still. saturate()/contrast() are cheap per-pixel
-   color-matrix operations the GPU composites in one pass — nothing
-   like a convolution-based sharpen, which is why this doesn't carry
-   the "crawls on moving footage" risk a sharpen filter would. No
-   sharpen here, deliberately: it would fight the scroll-linked scale
-   transform below every frame and amplify the compression artifacts
-   in a 720p source stretched well past its native resolution, not
-   fix them — see the hero verification notes on actual resolution. */
-.hero__media {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform-origin: 50% 50%;
-  transform: scale(calc(1 + var(--p) * 0.06));
-  filter: saturate(75%) contrast(110%);
-}
-
-.hero__media--loop {
-  opacity: 0;
-  transition: opacity 1s ease;
-}
-
-.hero__media--loop.on {
-  opacity: 1;
-}
-
-/* #bgMobile is a different crop, not just a smaller encode of #bg/
-   #bgloop, so only one pair is ever in the render tree at a time —
-   both sets sit stacked via the same inset:0, and showing both would
-   just double-paint identical posters until script.js's src swap
-   makes one of them a different picture underneath. */
-.hero__media--mobile {
-  display: none;
-}
-
-@media (max-width: 640px) {
-  .hero__media--mobile {
-    display: block;
-  }
-  .hero__media:not(.hero__media--mobile) {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero__media {
-    transform: none;
-  }
-}
-
-/* Scrim: bottom-up only now, not the old two-layer left-right-plus-
-   bottom-up treatment — the lede/chips/form moved out of the video
-   entirely (see index.html), so the only thing left to protect is the
-   badge+headline sitting at the bottom-left corner of the stage. And
-   it only has to do real legibility work now, not also hide upscale
-   softness: the video is sharp at this size (see .hero__stage), so
-   there's nothing left to bury under heavy darkening. Values are
-   ~35% lighter than the old floor/peak (0.85/0.4 -> 0.55/0.22),
-   checked live against this exact frame (the lake-reflection opening,
-   its brightest moment) — legible everywhere including the bright
-   sky/tree reflection the headline's right edge sits over, with the
-   next lighter step tested (0.35/0.12) and rejected: it was legible
-   here but left no margin for a brighter moment elsewhere in the loop. */
-.hero__scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.55) 0%,
-    rgba(0, 0, 0, 0.22) 38%,
-    rgba(0, 0, 0, 0) 62%
-  );
-}
-
-/* Grain: a static tiled feTurbulence texture (grayscaled via
-   feColorMatrix — plain feTurbulence is per-channel noise, which
-   reads as colour confetti, not film grain), blended with overlay at
-   very low opacity. This is what actually earns the "atmosphere, not
-   subject" framing — a flat darker scrim alone still reads as a dim
-   video; grain breaks up the upscale softness into something that
-   reads as texture/film rather than a soft low-res file, the same
-   logic as darkening the scrim rather than fighting the resolution
-   directly.
-
-   Static, not regenerated per frame or animated via JS: a live
-   per-frame noise regeneration (or any filter applied to the moving
-   video element itself) would add real per-frame compositing cost on
-   top of the existing scroll-linked scale/parallax — the exact kind
-   of "crawls on moving footage" risk a sharpen filter would carry.
-   This is one composited layer the GPU blends once per paint, same
-   cost class as the grid overlay beneath it.
-
-   The data URI must be base64, not percent-encoded: a percent-encoded
-   SVG with a <feColorMatrix> chained off a named filter result
-   silently failed to resolve in this environment (rendered as flat
-   black, no error) — rebuilding the same filter graph as base64 fixed
-   it immediately. stitchTiles is dropped too; at this fine a noise
-   frequency the tile seams are imperceptible without it, and it was
-   part of what broke on the first attempt. */
-.hero__grain {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 4;
-  opacity: 0.05;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxODAnIGhlaWdodD0nMTgwJz4KICA8ZmlsdGVyIGlkPSduJz4KICAgIDxmZVR1cmJ1bGVuY2UgdHlwZT0nZnJhY3RhbE5vaXNlJyBiYXNlRnJlcXVlbmN5PScwLjknIG51bU9jdGF2ZXM9JzInIHJlc3VsdD0ndCcvPgogICAgPGZlQ29sb3JNYXRyaXggaW49J3QnIHR5cGU9J21hdHJpeCcgdmFsdWVzPScwLjMzIDAuMzMgMC4zMyAwIDAgMC4zMyAwLjMzIDAuMzMgMCAwIDAuMzMgMC4zMyAwLjMzIDAgMCAwIDAgMCAxIDAnLz4KICA8L2ZpbHRlcj4KICA8cmVjdCB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBmaWx0ZXI9J3VybCgjbiknLz4KPC9zdmc+");
-  background-size: 180px 180px;
-}
-
 /* Measurement grid on the site's own 48px module — the same cell and
    the same 6% white as .symptom-router, so the hero reads as part of the page
    rather than a section with its own drafting system. This was 148px
    blocks with a 37px tier inside them; two tiers at once read as noise
    across the whole left side, and neither cell matched anything else
-   on the site. mix-blend-mode:overlay so this reads against moving
-   footage instead of a solid background.
-
-   z-index 1, not the old -1: this now shares an isolated stacking
-   context with just the video + scrim + badge/headline (see
-   .hero__stage), not the whole hero, and needs to paint above the
-   video rather than below it — the old -1 only worked because the
-   video's own wrapper was pushed to -2 to match, which no longer
-   exists now that the video sits in its own small box rather than
-   full-bleed behind everything. */
+   on the site. */
 .hero__grid {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: -1;
   pointer-events: none;
-  mix-blend-mode: overlay;
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
@@ -1015,40 +873,74 @@ html.past-hero .nav-cta__quote {
   mask-image: radial-gradient(88% 82% at 25% 46%, #000 0%, rgba(0, 0, 0, 0.5) 58%, transparent 100%);
 }
 
-/* .stage's old meaning (the flex column centering .copy beside the
-   full-bleed video) is gone along with the video column it was built
-   against — the name now belongs to .hero__stage (the video box
-   itself, above). .copy is just the badge+h1 overlay sitting at the
-   bottom-left corner of that box now, not a flex-centered column with
-   its own width ceiling: the stage is 900-1180px wide depending on
-   DPR (see .hero__stage), comfortably past the 495px a line of this
-   headline ever needed, so there's no column width left to clip
-   against and nothing left to center — position follows directly from
-   the box it's pinned to. */
-.copy {
+/* Watermark mark, bottom-left of the copy column. */
+.hero__mark {
   position: absolute;
-  z-index: 3;
-  left: var(--gutter);
-  right: var(--gutter);
-  bottom: 28px;
+  inset: auto auto -60px -70px;
+  width: 460px;
+  height: 397px;
+  z-index: -1;
+  opacity: 0.075;
+  pointer-events: none;
 }
 
-/* The lede/chips/form wrap, below the stage instead of beside/over it.
-   Plain .wrap already gives it the shared 1180px container + gutter
-   padding — same left edge as .hero__stage's own content box, which is
-   what keeps the two reading as one composition rather than a seam
-   (see .hero__stage). Just needs its own vertical rhythm on top of
-   that shared base. */
-.hero__below {
-  padding-top: 40px;
-  padding-bottom: 8px;
+.hero__mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
-/* Breathing room between the fixed nav's clearance (.hero's own
-   padding-top:var(--nav-height)) and the stage's top edge — without
-   this the video butts directly against that line. */
-.hero__stagewrap {
-  padding-top: 28px;
+/* Scoped to .hero, not the bare .wrap the rest of the site shares —
+   the hero's own wrap runs wider (1560px) than the site's normal
+   1180px container. */
+.hero .wrap {
+  width: 100%;
+  max-width: var(--hx-container);
+  margin: 0 auto;
+  padding: 0 var(--hx-pad);
+  position: relative;
+}
+
+/* Column 2 (panel + band) is much taller than the copy. Centring the
+   copy in it opened a void under the header, worse the wider the
+   screen — so the copy spans both rows and is centered on its own. */
+.stage {
+  display: grid;
+  /* 495px is not arbitrary: "Home's Exterior" measures ~7.3x the font
+     size, h1 scales at 4.6vw until it caps at 4.05rem around 1409px
+     wide, so at 1512+ the headline needs 475px. Below 495 it clips
+     silently — h1 .ln is overflow:hidden, so a too-narrow column loses
+     the end of the word rather than visibly overflowing. Don't lower
+     this ceiling. */
+  grid-template-columns: minmax(0, clamp(430px, 36vw, 495px)) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0 32px;
+  align-items: stretch;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  flex: 1;
+  min-height: 0;
+  transform-origin: 0 50%;
+  transform: scale(calc(1 - var(--p) * 0.022));
+  opacity: calc(1 - var(--p) * 0.72);
+}
+
+.copy {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 0;
+}
+
+/* Required, not cosmetic: justify-content:center counts a trailing
+   bottom margin as part of the block's own height and shifts the
+   whole thing upward — without this, whichever element ends up last
+   (.chips normally, .cta when .chips hides on short viewports) throws
+   the vertical centering off by its own margin-bottom. */
+.hero .copy > *:last-child {
+  margin-bottom: 0;
 }
 
 /* Four names plus separators at this size can outrun the copy column's
@@ -1137,25 +1029,150 @@ html.past-hero .nav-cta__quote {
   padding: 12px 22px;
 }
 
+/* ---------- video panel ----------
+   Bleeds off the right edge. Video and form are one continuous
+   object, not two outlined boxes stacked with a seam — the panel's
+   own edges feather into the page on three sides, and the right side
+   runs off the viewport. */
+.media {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Replaces justify-content:center. With that, .stage's own flex:1 (it
+   absorbs whatever's left over in the 100vh hero) split evenly above
+   and below the panel — at 1080px tall that's ~100px a side, at 1440px
+   tall ~190px a side, all of it below-the-panel reading as dead black
+   space before the form band even starts. .band itself still sits
+   flush with the hero's own bottom either way (.stage's flex:1 is
+   unchanged, still absorbs everything), so the fix has to happen
+   inside .media: two flex-grow spacers instead of one justify-content,
+   only the bottom one capped. Below the cap this is identical to
+   center (both spacers grow equally); past it, flex-grow's own
+   rebalancing sends the rest of the leftover to the top spacer instead
+   once the bottom one hits its max-height — not a fixed gap, a fluid
+   one with a ceiling.
+
+   24px here measures as a 34px real gap (panel's bottom edge to the
+   band's divider line), not 24 — checked live, same at 1080px and
+   1440px tall, confirming the cap holds at both. The other ~10px isn't
+   .stage's own padding-bottom: that's set to 24px right in this file
+   but computes to 0px in the browser, dead — .hero .wrap (0,2,0) beats
+   .stage (0,1,0), and .hero .wrap's own padding shorthand
+   ("padding: 0 var(--hx-pad)") zeroes top/bottom on every element with
+   both classes, .stage included, since .stage is itself a
+   class="wrap stage" element. Same shape of bug as the sticky-pin
+   gating fixed earlier — a higher-specificity rule silently
+   overriding an intended lower-specificity one. Flagged, not fixed:
+   out of scope for this pass, and this cap was tuned against the
+   actual rendered gap, not the dead padding value, so it's correct as
+   shipped regardless of whether that gets fixed later. */
+.media::before {
+  content: "";
+  flex: 1 1 auto;
+}
+
+.media::after {
+  content: "";
+  flex: 1 1 auto;
+  max-height: 24px;
+}
+
+.hero .panel {
+  position: relative;
+  /* Source footage is 1280x720. At 4/3 the box ran 21% narrower than
+     the frame and object-fit:cover was shaving ~10% off each side. */
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: 100%;
+  overflow: hidden;
+  margin-right: var(--hx-bleed);
+  margin-top: -64px;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0, #000 150px),
+    linear-gradient(180deg, transparent 0, #000 70px),
+    linear-gradient(0deg, transparent 0, #000 80px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0, #000 150px),
+    linear-gradient(180deg, transparent 0, #000 70px),
+    linear-gradient(0deg, transparent 0, #000 80px);
+  mask-composite: intersect;
+}
+
+/* The page's blueprint grid continues across the footage, tying the
+   two together. */
+.hero .panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  /* 144 = 3 x the 48px background module. The coarse scale is what keeps
+     the footage from reading as a pasted-in rectangle; being a clean
+     multiple is what keeps it from reading as a second, unrelated grid. */
+  background-size: 144px 144px;
+  mix-blend-mode: overlay;
+}
+
+/* Pulls the footage toward the page's own black at the edges, where
+   it meets the page — the middle keeps full brightness. */
+.hero .panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.34) 16%, transparent 44%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 16%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.55), transparent 18%);
+}
+
+.hero .panel__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero .panel__media--loop {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.hero .panel__media--loop.on {
+  opacity: 1;
+}
+
 /* ---------- form band ----------
    Architecture, not a widget: a hairline rule across the hero's full
    width, inputs sitting directly on the page. No card, no border, no
-   blur — nothing left to float. The old scroll-linked parallax
-   (translateY/scale/opacity driven by --p) is gone along with the
-   pin-and-reveal it was built for — see .hero — rather than left
-   running toward nothing. */
+   blur — nothing left to float. Overhangs the panel's own feathered
+   bottom edge, so there's footage behind it to read through. */
 .hero .band {
   position: relative;
   z-index: 4;
   padding-top: 15px;
   margin-bottom: 36px;
+  transform-origin: 0 50%;
+  transform: scale(calc(1 - var(--p) * 0.022));
+  opacity: calc(1 - var(--p) * 0.72);
 }
 
 .hero .band::after {
   content: "";
   position: absolute;
-  left: var(--gutter);
-  right: var(--gutter);
+  left: var(--hx-pad);
+  right: var(--hx-pad);
   top: 0;
   height: 1px;
   background: rgba(255, 255, 255, 0.15);
@@ -1333,6 +1350,7 @@ body.go .hero h1          { animation-name: apexHeadO; }
 body.go .hero .lede       { animation-name: apexLedeY, apexLedeO; }
 body.go .hero .cta        { animation-name: apexCtaY, apexCtaO; }
 body.go .hero .chips      { animation-name: apexChipsY, apexChipsO; }
+body.go .hero .panel      { animation-name: apexPanelS, apexPanelO; }
 body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 
 @keyframes apexEyebrowY{0%,6%{transform:translateY(14px)}
@@ -1355,6 +1373,10 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   35%{animation-timing-function:ease-out}65%,100%{transform:translateY(0)}}
 @keyframes apexChipsO{0%,35%{opacity:0}35%{animation-timing-function:ease-out}58.4%,100%{opacity:1}}
 
+@keyframes apexPanelS{0%{transform:scale(1.045);animation-timing-function:ease-out}
+  52.5%,100%{transform:scale(1)}}
+@keyframes apexPanelO{0%{opacity:0;animation-timing-function:ease-out}35.1%,100%{opacity:1}}
+
 @keyframes apexCardY{0%,32%{transform:translateY(26px)}
   32%{animation-timing-function:ease-out}69.5%,100%{transform:translateY(0)}}
 @keyframes apexCardO{0%,32%{opacity:0}32%{animation-timing-function:ease-out}61.25%,100%{opacity:1}}
@@ -1367,19 +1389,85 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   body.anim .hero .fx { opacity: 1; }
   body.go .hero .fx,
   body.go .hero h1 .ln span { animation: none; }
+  .stage, .hero .band { transform: none; opacity: 1; }
 }
 
 /* ---------- responsive ----------
-   The old height-based compression queries (max-height: 830/900/700/
-   880px) are gone: they existed to cram badge+h1+lede+cta+chips+video+
-   band into a fixed height:100vh/overflow:hidden box without clipping.
-   That box doesn't exist any more — the hero is a normal block at
-   every width now (see .hero) — so there's nothing left for them to
-   protect against. */
+   Short screens: trim the copy column so it stops overflowing its
+   row. The services chips go first — least load-bearing thing here. */
+@media (min-width: 1041px) and (max-height: 830px) {
+  .hero h1 { font-size: clamp(2rem, 3.4vw, 2.9rem); }
+  .hero .lede { font-size: 16px; line-height: 1.55; margin-bottom: 24px; }
+  .hero .cta { margin-bottom: 0; }
+  .hero .badge { margin-bottom: 14px; }
+  .hero .band__head { margin-bottom: 8px; }
+  .hero .band { padding-top: 15px; margin-bottom: 28px; }
+}
+/* narrow + mid-height: the lede wraps longer, so the copy still overruns */
+@media (min-width: 1041px) and (max-width: 1300px) and (max-height: 900px) {
+  .hero .lede { font-size: 16px; margin-bottom: 24px; }
+  .hero .cta { margin-bottom: 0; }
+}
+/* Below ~700px the tightened rhythm and slimmer band still aren't enough
+   room for the chips row — drop it, and recover the ~12px clip that
+   shows up once it's gone by trimming the three margins above it. */
+@media (min-width: 1041px) and (max-height: 700px) {
+  .hero .chips { display: none; }
+  .hero .badge { margin-bottom: 10px; }
+  .hero h1 { margin-bottom: 12px; }
+  .hero .lede { margin-bottom: 16px; }
+}
+@media (min-width: 1041px) and (max-height: 880px) {
+  .stage { padding-top: 20px; padding-bottom: 28px; }
+  .hero .lede { margin-bottom: 26px; }
+  .hero .chips { padding-top: 22px; }
+}
 @media (max-width: 1180px) {
   .hero .barform__in { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 26px; }
 }
+@media (max-width: 1240px) {
+  .stage { grid-template-columns: minmax(0, clamp(400px, 38vw, 440px)) minmax(0, 1fr); gap: 0 28px; padding-top: 36px; }
+  .hero h1 { font-size: clamp(2.2rem, 4.3vw, 3.4rem); }
+  .hero .badge { font-size: 11.5px; letter-spacing: 0.08em; }
+  .hero .lede { font-size: 16.5px; margin-bottom: 30px; }
+}
+/* On desktop the form band is already on screen, so this button scrolls
+   you to something you can see — it does nothing. Below 1040 the band is
+   several scrolls down and this is the only route to it, so it stays. */
+@media (min-width: 1040px) {
+  .hero .cta { display: none; }
+}
+@media (max-width: 1040px) {
+  /* single column: everything back into normal flow, no overhang */
+  .stage { grid-template-columns: 1fr; gap: 40px; padding-top: 40px; }
+  .copy, .media { grid-column: 1; grid-row: auto; }
+  .hero .panel { margin-right: 0; -webkit-mask-image: none; mask-image: none; border-radius: 16px; }
+  .hero__mark { display: none; }
+  .hero .barform__in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* The sticky pin + fixed 100vh/overflow:hidden box is a desktop-only
+     flourish: badge + headline + lede + cta + chips + video panel +
+     form band, stacked in one column, is taller content than most
+     phone viewports have room for once the fixed header's own height
+     is subtracted — and overflow:hidden would silently crop whatever
+     doesn't fit, with no way to scroll and see it. Below this
+     breakpoint the hero just goes back to being a normal block: it
+     takes whatever height its content needs and the page scrolls
+     under the fixed header like any other section, same as before
+     this port. --p still gets set by script.js and still drives the
+     .stage/.band scale+fade as the (now much taller) hero scrolls by
+     — harmless, just no longer a "pin and reveal," which only made
+     sense against the sticky box this disables. */
+  .hero {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+}
 @media (max-width: 640px) {
+  .hero .panel { border-radius: 14px; }
   .hero .lede { font-size: 16.5px; margin-bottom: 28px; }
   .hero .cta { gap: 18px; margin-bottom: 28px; }
   .hero .band { padding-top: 24px; margin-bottom: 28px; }
@@ -3125,13 +3213,19 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 /* Same module as .hero__grid (identical line color/opacity, identical
-   48px cell) so the two read as a shared texture across the site, not
-   two separate ones that happen to be similar. No seam phase-alignment
-   hack any more: .hero__grid is scoped to the small inset video stage
-   now (see .hero__stage), not the full 100vh-tall hero, so there's no
-   continuous grid surface running up to this section's own top edge
-   for it to line up against — this one just anchors to its own box
-   like any other independent texture. */
+   48px cell) so the two read as one continuous surface, not two
+   textures that happen to be similar. Phase-aligned across the seam via
+   background-position-y: .hero is 100vh tall, which is essentially never
+   an exact multiple of 48px, so anchoring this grid to its own box's
+   top (the naive approach — background-position defaults to 0 0) would
+   put it out of phase with .hero__grid by whatever .hero's height
+   overshoots the nearest 48px by, at literally any viewport height.
+   mod(100vh, 48px) is exactly that overshoot; shifting this grid up by
+   it cancels it out, so the lines land on the same 48px grid .hero__grid
+   does regardless of viewport height — confirmed by checking the seam
+   at 1440 and at a couple of other heights, not just one. No fallback
+   for browsers without CSS mod(): the grid still renders, just
+   unaligned at the seam, same as if this rule didn't exist. */
 .storm-check__grid {
   position: absolute;
   inset: 0;
@@ -3141,14 +3235,18 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
     linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
   background-size: 48px 48px;
+  background-position-y: calc(-1 * mod(100vh, 48px));
 }
 
 /* Top scrim, homepage-only (not in storm-weather.css's shared .sh-clouds
    gradient — that's reused as-is by storm-history.html's completely
    different header context, so a homepage seam fix doesn't belong
-   there). Softens this section's own top edge into solid black
-   regardless of exactly where the hero above it ends, rather than
-   cutting straight to the clouds photo's full brightness. Paired with
+   there). The hero above is pinned (position:sticky) and this section
+   scrolls up over it, so depending on scroll position this section's own
+   top edge can end up overlapping anything from the hero's bright video
+   panel to its plain dark background — this scrim makes that edge solid
+   black regardless, so whatever it's crossing fades into black instead
+   of cutting straight to the clouds photo's full brightness. Paired with
    .hero::after fading the hero's own bottom to the same black. */
 .storm-sky::before {
   content: "";
@@ -3797,18 +3895,93 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 /* ============================================================
-   Sticky hero reveal — retired
-   This section used to pin .hero (position:sticky, via .hero-pin as
-   its containing block) while storm-check slid up to cover it, a
-   full-viewport-height trick that only made sense against the old
-   full-bleed video background. The video is an inset banner with real
-   content flowing below it now — routinely taller than one viewport —
-   so there's nothing left to pin it against; see .hero and .hero-pin
-   for the current (plain, non-sticky) story. The git history before
-   the inset-video rework has the sticky version, including the
-   reasoning for its specific numbers, if this effect is ever wanted
-   back for some other section.
-   ============================================================ */
+   Sticky hero reveal
+   Hero's containing block for sticky purposes is .hero-pin (see below),
+   not <main>. It used to be <main> — which wraps every section on the
+   page — so hero stayed pinned for the entire rest of the scroll,
+   confirmed by checking its rect at scrollY 2500, still stuck behind
+   the footer. Harmless in that it was already fully covered by then
+   (every later section is opaque and paints over it regardless of
+   whether it's technically still sticky underneath), but not a real
+   bound either way — a missing wrapper, not a decision.
+
+   .hero-pin has no explicit height: it's hero's own height plus
+   storm-check's own height, automatically, which is what actually
+   matters here. Hero's hold range (how long it stays pinned) comes out
+   to exactly storm-check's height — long enough that the full reveal
+   (storm-check's own top edge sweeping from the bottom of the viewport
+   to the top, one full viewport of scroll, hero sitting visually still
+   underneath the whole time) completes before hero starts releasing,
+   confirmed by checking hero's and storm-check's rects through that
+   whole range, not just the endpoints. Whatever hold range is left over
+   after that sweep completes is spent with hero already 100% covered,
+   so hero quietly finishing its release in there is invisible — no
+   second visible motion, no gap.
+
+   An earlier version tried bounding hero's pin with a wrapper sized by
+   hand ("just past storm-check's arrival") and got the sizing wrong,
+   collapsing the release and storm's arrival into nearly the same
+   scroll position — no window where you could see storm slide over a
+   frozen hero at all. The difference here is the wrapper has no
+   explicit height of its own to get wrong; it's just the sum of the two
+   sections' real heights, so the hold range is automatically correct
+   for whatever those heights actually are, not a guessed number.
+
+   storm-check itself must stay non-sticky: giving it position: sticky
+   too (tried and rejected) made it pin in place for its own full
+   height before releasing, reading as a second, unwanted "stuck"
+   section rather than a normal section passing over the hero.
+
+   Desktop only, meaning specifically >=1041px: mobile/tablet browsers
+   resize the viewport as chrome shows and hides, which makes
+   sticky/100vh math unreliable, and the effect matters least on a
+   screen already scrolling through content fast. Also off under
+   reduced motion — a full-viewport pin-and-cover is a bigger
+   vestibular ask than the fades it sits alongside.
+
+   1041px, not a round number: it's one more than the mobile rule's own
+   @media (max-width: 1040px) below, which forces .hero back to
+   position:relative (plus height:auto, overflow:visible — content
+   doesn't fit a 100vh box at that width) for a real, measured layout
+   reason. This query used to say min-width:768px, a number that came
+   from this section's own stated intent ("desktop only") rather than
+   from where the layout actually breaks — that left 768-1040px
+   satisfying both queries at once, and this one winning the cascade by
+   being later in the file: sticky positioning combined with the mobile
+   rule's height:auto/overflow:visible, a hybrid neither rule intends
+   (confirmed at 896px before this change: position:sticky, height
+   1181px, overflow:visible). 1041px and 1040px now partition the same
+   breakpoint instead of overlapping it, so there's no width left where
+   both queries can apply — confirmed after this change, same 896px
+   test: position:relative, height:auto, overflow:visible, no hybrid.
+
+   Also actually enforced now, not just documented, independent of the
+   breakpoint number: the base .hero rule used to set position:sticky
+   unconditionally, which made this query's own position:sticky
+   dead/redundant and meant nothing ever turned the pin off for
+   reduced motion at any width. The base rule is position:relative now;
+   this media query is the only place that turns sticky on, and
+   grepping the file confirms it's the only "position: sticky" left for
+   .hero. Couldn't toggle real OS-level reduced-motion in the
+   environment this was checked in (that's a system accessibility
+   setting, not something to flip for a CSS test), so that half is
+   checked by inspection rather than seen live: prefers-reduced-motion:
+   reduce and :no-preference are mutually exclusive, so if reduce is
+   set, this query's condition is false, .hero falls through to the
+   base rule's position:relative, and nothing else in the cascade can
+   set it back to sticky. The width part of the gate is confirmed live
+   at 1200px (sticky) and 896px (relative, see above). */
+@media (min-width: 1041px) and (prefers-reduced-motion: no-preference) {
+  .hero {
+    position: sticky;
+    top: 0;
+  }
+
+  .storm-check {
+    position: relative;
+    z-index: 1;
+  }
+}
 
 /* ============================================================
    Scroll reveal

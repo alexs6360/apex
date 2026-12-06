@@ -27,7 +27,7 @@
 </head>
 <body class="anim">
 
-<nav class="nav" id="nav">
+<nav class="nav nav--wide" id="nav">
   <div class="wrap">
     <a class="nav-brand" href="#top">
       <img class="logo-lockup" src="/images/apex-logo-white-compact.png" alt="Apex Exteriors">
@@ -69,126 +69,79 @@
 
   <div class="hero-pin">
   <section class="hero">
-    <!-- Inset video banner, not full-bleed — see the hero verification
-         notes for why: the source is a fixed 1280x720 clip, and full-
-         bleed meant stretching it 2-3x past native resolution on any
-         retina desktop, hidden only by heavy darkening. Sizing is DPR-
-         aware for exactly that reason (see .hero__stage below): the
-         900px ceiling is a 2x-only constraint, because that's the
-         width where a 1280-wide source stops being upscaled on a 2x
-         display. On a 1x display the same source is sharp clear out to
-         1280, so the stage widens to the sitewide 1180px container
-         instead of staying pinned to the narrower, 2x-safe width where
-         it isn't needed. Left-aligned to that same 1180px container
-         (not centered) so it shares an edge with the lede/chips/form
-         below rather than floating as an independently-centered box —
-         confirmed in the hero verification notes that a centered 900px
-         banner reads as a layout mistake once the content below it
-         doesn't match width, while a shared left edge reads as a
-         deliberate shorter measure instead. The copy that used to run
-         beside the video (lede, chips, the lead form) now sits below it
-         in normal flow instead, for the same resolution reason: there's
-         no room left to protect that much text against moving footage
-         once the footage can't be scrimmed dark enough to hide its own
-         softness without also hiding the footage.
+    <div class="hero__grid" aria-hidden="true"></div>
+    <div class="hero__mark" aria-hidden="true">
+      <svg viewBox="0 0 232 200"><g fill="#fff">
+        <path d="M115.47 0 L137.99 39 L45.05 200 L0 200 Z"/>
+        <path d="M154 66 L231.36 200 L184 200 L130.33 107 Z"/>
+        <path d="M115.47 134 L153.57 200 L77.37 200 Z"/>
+      </g></svg>
+    </div>
 
-         Same two-video handoff as before (long story clip crossfading
-         into a short finished-house loop), src still set by script.js
-         rather than in markup: that's what keeps a narrow viewport from
-         fetching either file at all now (see script.js), not just the
-         heavy one. preload="metadata", not "auto" — there's no src here
-         for the browser to act on until script.js assigns one, so this
-         is belt-and-braces correctness more than it changes actual
-         network behavior, but it says what's true.
+    <div class="wrap stage">
+      <div class="copy">
+        <span class="badge fx"><s></s>Memphis &middot; Germantown &middot; Collierville &middot; Southaven</span>
+        <h1 class="fx">
+          <span class="ln"><span>Elevating Your</span></span>
+          <span class="ln"><span class="accent">Home&rsquo;s Exterior</span></span>
+        </h1>
+        <p class="lede fx">Every project starts with an honest assessment. Whether your roof needs a full replacement, a targeted repair, or simply a few more years before you do anything at all, we give you straightforward answers&mdash;never a sales pitch.</p>
+        <div class="cta fx">
+          <a class="pill pill--lg pill--ghost" href="#hero-form">Get A Free Inspection</a>
+        </div>
+        <div class="chips fx">
+          <span>Roofing</span><span>Siding</span><span>Gutters</span>
+        </div>
+      </div>
 
-         #bgMobile is a separate, dedicated element rather than just a
-         smaller source swapped into #bg: it's a different crop (portrait,
-         object-fit:cover showing ~87% of its width on a 390-wide viewport
-         vs. ~49% for the square source #bg/#bgloop use), not just a
-         smaller encode of the same frame. <source> children use
-         data-src, not src, same belt-and-braces reasoning as #bg/#bgloop
-         above — script.js moves data-src to src only when it's decided
-         to actually play this element, so reduced-motion visitors on a
-         narrow viewport fetch nothing past the poster, same as before
-         this file existed. WebM listed before MP4: browsers use the
-         first source they support, and VP9/WebM beats H.264/MP4 on size
-         at equivalent quality everywhere except Safari/iOS, which skips
-         it and falls through to the MP4. -->
-    <div class="wrap hero__stagewrap">
-      <div class="hero__stage">
-        <video class="hero__media" muted playsinline preload="metadata"
-               poster="/images/apex-hero-poster.jpg" aria-hidden="true" id="bg"
-               data-src="/videos/apex-hero.mp4"></video>
-        <video class="hero__media hero__media--loop" muted loop playsinline preload="none"
-               poster="/images/apex-hero-poster.jpg" aria-hidden="true" id="bgloop"
-               data-src="/videos/apex-hero-loop.mp4"></video>
-        <video class="hero__media hero__media--mobile" muted loop playsinline preload="none"
-               poster="/images/apex-hero-poster.jpg" aria-hidden="true" id="bgMobile">
-          <source data-src="/videos/apex-hero-mobile.webm" type="video/webm">
-          <source data-src="/videos/apex-hero-mobile.mp4" type="video/mp4">
-        </video>
-        <div class="hero__grain" aria-hidden="true"></div>
-        <div class="hero__grid" aria-hidden="true"></div>
-        <div class="hero__scrim" aria-hidden="true"></div>
-        <div class="copy">
-          <span class="badge fx"><s></s>Memphis &middot; Germantown &middot; Collierville &middot; Southaven</span>
-          <h1 class="fx">
-            <span class="ln"><span>Elevating Your</span></span>
-            <span class="ln"><span class="accent">Home&rsquo;s Exterior</span></span>
-          </h1>
+      <div class="media">
+        <div class="panel fx">
+          <!-- story clip: plays once. src is set by script.js so phones can skip the heavy file. -->
+          <video class="panel__media" muted playsinline preload="auto"
+                 poster="/images/apex-hero-poster.jpg" aria-hidden="true" id="bg"
+                 data-src="/videos/apex-hero.mp4"></video>
+          <!-- finished-house sequence: takes over and loops forever -->
+          <video class="panel__media panel__media--loop" muted loop playsinline preload="none"
+                 poster="/images/apex-hero-poster.jpg" aria-hidden="true" id="bgloop"
+                 data-src="/videos/apex-hero-loop.mp4"></video>
         </div>
       </div>
     </div>
 
-    <div class="wrap hero__below">
-      <p class="lede fx">Every project starts with an honest assessment. Whether your roof needs a full replacement, a targeted repair, or simply a few more years before you do anything at all, we give you straightforward answers&mdash;never a sales pitch.</p>
-      <!-- No longer desktop-only (see styles.css): the video no longer
-           fills the viewport behind the form, so the form isn't
-           reliably already on screen just because the viewport is
-           wide — this is a real jump link at every width now, not a
-           mobile-only convenience. -->
-      <div class="cta fx">
-        <a class="pill pill--lg pill--ghost" href="#hero-form">Get A Free Inspection</a>
-      </div>
-      <div class="chips fx">
-        <span>Roofing</span><span>Siding</span><span>Gutters</span>
-      </div>
+    <div class="wrap band fx">
+      <div class="barform" id="hero-form">
+        <form name="apex-estimate" method="POST" data-netlify="true"
+              netlify-honeypot="bot-field" action="/thanks">
+          <input type="hidden" name="form-name" value="apex-estimate">
+          <!-- Empty here on purpose — this form has no per-condition entry
+               point of its own, only the symptom-row modal does. Present
+               anyway so Netlify's build-time crawl registers "condition"
+               as part of apex-estimate's field shape; the modal form
+               shares this same form name and actually fills it in. -->
+          <input type="hidden" name="condition" value="">
+          <p hidden><label>Don&rsquo;t fill this out: <input name="bot-field"></label></p>
 
-      <div class="band fx">
-        <div class="barform" id="hero-form">
-          <form name="apex-estimate" method="POST" data-netlify="true"
-                netlify-honeypot="bot-field" action="/thanks">
-            <input type="hidden" name="form-name" value="apex-estimate">
-            <!-- Empty here on purpose — this form has no per-condition entry
-                 point of its own, only the symptom-row modal does. Present
-                 anyway so Netlify's build-time crawl registers "condition"
-                 as part of apex-estimate's field shape; the modal form
-                 shares this same form name and actually fills it in. -->
-            <input type="hidden" name="condition" value="">
-            <p hidden><label>Don&rsquo;t fill this out: <input name="bot-field"></label></p>
+          <div class="band__head">
+            <h2><s></s>Start with a free inspection</h2>
+          </div>
 
-            <div class="band__head">
-              <h2><s></s>Start with a free inspection</h2>
+          <div class="barform__in">
+            <div class="field">
+              <label for="hero-name">Name</label>
+              <input id="hero-name" name="name" type="text" placeholder="Your name" autocomplete="name" required>
             </div>
-
-            <div class="barform__in">
-              <div class="field">
-                <label for="hero-name">Name</label>
-                <input id="hero-name" name="name" type="text" placeholder="Your name" autocomplete="name" required>
-              </div>
-              <div class="field">
-                <label for="hero-phone">Phone</label>
-                <input id="hero-phone" name="phone" type="tel" placeholder="(901) 555-0100" autocomplete="tel" required>
-              </div>
-              <div class="field">
-                <label for="hero-address">Street Address</label>
-                <input id="hero-address" name="address" type="text" placeholder="123 Main St" autocomplete="street-address" required>
-              </div>
-              <button class="pill" type="submit">Get My Free Inspection</button>
+            <div class="field">
+              <label for="hero-phone">Phone</label>
+              <input id="hero-phone" name="phone" type="tel" placeholder="(901) 555-0100" autocomplete="tel" required>
             </div>
-            <p class="fine">We&rsquo;ll call to schedule. No obligation, no pressure.</p>
-          </form>
-        </div>
+            <div class="field">
+              <label for="hero-address">Street Address</label>
+              <input id="hero-address" name="address" type="text" placeholder="123 Main St" autocomplete="street-address" required>
+            </div>
+            <button class="pill" type="submit">Get My Free Inspection</button>
+          </div>
+          <p class="fine">We&rsquo;ll call to schedule. No obligation, no pressure.</p>
+        </form>
       </div>
     </div>
   </section>
