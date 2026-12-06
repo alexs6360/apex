@@ -68,7 +68,6 @@
      time one of them was tuned. */
   --hx-container: 1560px;
   --hx-pad: 56px;
-  --hx-bleed: calc((min(var(--hx-container), 100vw) - var(--hx-pad) * 2) / 2 - 50vw);
 }
 
 @media (max-width: 1240px) { :root { --hx-pad: 36px; } }
@@ -1090,7 +1089,25 @@ html.past-hero .nav-cta__quote {
   height: auto;
   max-height: 100%;
   overflow: hidden;
-  margin-right: var(--hx-bleed);
+  /* DPR-aware width, same technique as the hero sizing investigation:
+     the 1280-wide source stops being worth upscaling past ~880px CSS
+     width at 2x DPR (confirmed by direct comparison — softening was
+     already visible by 1000px), ~1180px at 1x. An explicit width, not
+     just max-width: this panel's own grid column (minmax(0,1fr)) is
+     narrower than 880px on its own at common desktop widths, so a
+     plain max-width would never become the binding constraint — this
+     box is meant to overflow its column and bleed past it regardless,
+     same as the margin-right bleed this replaces did, just driven by
+     a deliberate target size instead of an emergent one. Default is
+     the 2x-safe 880px; widened only once a <=1.5dppx display is
+     confirmed, so the ambiguous DPR range in between falls through to
+     the narrower/sharper side rather than the wider/softer one.
+     align-items:stretch on .media (the flex parent) no longer
+     stretches this box now that it has its own definite width, so it
+     left-aligns to the column's own start by default — same left edge
+     as before, only the already-bleeding right edge moves further. */
+  width: 880px;
+  max-width: 880px;
   margin-top: -64px;
   -webkit-mask-image:
     linear-gradient(90deg, transparent 0, #000 150px),
@@ -1102,6 +1119,9 @@ html.past-hero .nav-cta__quote {
     linear-gradient(180deg, transparent 0, #000 70px),
     linear-gradient(0deg, transparent 0, #000 80px);
   mask-composite: intersect;
+}
+@media (max-resolution: 1.5dppx) {
+  .hero .panel { width: 1180px; max-width: 1180px; }
 }
 
 /* The page's blueprint grid continues across the footage, tying the
@@ -1441,7 +1461,11 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   /* single column: everything back into normal flow, no overhang */
   .stage { grid-template-columns: 1fr; gap: 40px; padding-top: 40px; }
   .copy, .media { grid-column: 1; grid-row: auto; }
-  .hero .panel { margin-right: 0; -webkit-mask-image: none; mask-image: none; border-radius: 16px; }
+  /* width:100% overrides the desktop DPR-aware fixed width (880/1180px)
+     above — single column here has no grid cell to bleed out of, so
+     the panel should fill whatever width it's actually given instead
+     of forcing a desktop-sized box onto a phone viewport. */
+  .hero .panel { width: 100%; max-width: 100%; margin-right: 0; -webkit-mask-image: none; mask-image: none; border-radius: 16px; }
   .hero__mark { display: none; }
   .hero .barform__in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
