@@ -931,6 +931,14 @@ html.past-hero .nav-cta__quote {
   flex-direction: column;
   justify-content: center;
   padding-bottom: 0;
+  /* Needed now that .hero .panel's left edge is pulled in close enough
+     to overlap this column at narrower widths (see its margin-left):
+     without this, .media (DOM-later, no z-index of its own) paints
+     over .copy by source order alone, putting footage on top of text
+     instead of behind it. Confirmed live — text was visibly washed
+     out by the video before this was added. */
+  position: relative;
+  z-index: 2;
 }
 
 /* Required, not cosmetic: justify-content:center counts a trailing
@@ -1089,25 +1097,36 @@ html.past-hero .nav-cta__quote {
   height: auto;
   max-height: 100%;
   overflow: hidden;
-  /* DPR-aware width, same technique as the hero sizing investigation:
-     the 1280-wide source stops being worth upscaling past ~880px CSS
-     width at 2x DPR (confirmed by direct comparison — softening was
-     already visible by 1000px), ~1180px at 1x. An explicit width, not
-     just max-width: this panel's own grid column (minmax(0,1fr)) is
-     narrower than 880px on its own at common desktop widths, so a
-     plain max-width would never become the binding constraint — this
-     box is meant to overflow its column and bleed past it regardless,
-     same as the margin-right bleed this replaces did, just driven by
-     a deliberate target size instead of an emergent one. Default is
-     the 2x-safe 880px; widened only once a <=1.5dppx display is
-     confirmed, so the ambiguous DPR range in between falls through to
-     the narrower/sharper side rather than the wider/softer one.
-     align-items:stretch on .media (the flex parent) no longer
-     stretches this box now that it has its own definite width, so it
-     left-aligns to the column's own start by default — same left edge
-     as before, only the already-bleeding right edge moves further. */
-  width: 880px;
+  /* DPR-aware CEILING, not a fixed size: the 1280-wide source stops
+     being worth upscaling past ~880px CSS width at 2x DPR (confirmed
+     by direct comparison — softening was already visible by 1000px),
+     ~1180px at 1x (see the @media below). width:auto, not a px value —
+     left/right are both pinned (margin-left pulls the panel in from
+     its grid column's own start, margin-right cancels the wrap's own
+     padding so the right edge reaches the actual viewport edge, not
+     just the padded content box), so the box model solves width as
+     whatever's left between them, with max-width stepping in as the
+     ceiling once that would exceed the DPR-safe size. Confirmed live
+     at 1045 and 1440 — flush to the viewport at 1045 (765px, under the
+     cap), capped-and-flush at 1440 (880px, right edge exactly at the
+     viewport edge, zero overflow) — see the hero verification notes.
+
+     margin-right: calc(-1 * var(--hx-pad)) tracks whatever --hx-pad
+     actually is at each breakpoint automatically, rather than
+     hardcoding a value that would be wrong on one side of 1240px.
+
+     margin-left here (-23px) is the >1240px case: the grid's own
+     column1+gap already keeps text clear of the panel by a wide
+     margin at this width, so only a token pull is needed to close the
+     last few px of avoidable dead space and land the right edge
+     exactly flush (was overflowing the viewport by 23px before this).
+     The real pull lives in the <=1240px override below, where the
+     column is narrow enough that text clearance is the actual
+     binding constraint. */
+  width: auto;
   max-width: 880px;
+  margin-left: -23px;
+  margin-right: calc(-1 * var(--hx-pad));
   margin-top: -64px;
   /* Front-loaded, not linear: same 150px/80px ramp lengths as before
      (left/bottom), but a linear ramp spends its whole length looking
@@ -1134,7 +1153,7 @@ html.past-hero .nav-cta__quote {
   mask-composite: intersect;
 }
 @media (max-resolution: 1.5dppx) {
-  .hero .panel { width: 1180px; max-width: 1180px; }
+  .hero .panel { max-width: 1180px; }
 }
 
 /* The page's blueprint grid continues across the footage, tying the
@@ -1166,11 +1185,23 @@ html.past-hero .nav-cta__quote {
    why the panel read as ~180px dead before the band rather than the
    ~16-18% the mask's own gradient stops implied.
 
-   Left tail pulled from 44% of width to 22%: the head (92%->30% in
-   the first 10%) is real legibility insurance as the panel nears the
-   copy column at narrower widths, but nothing past that point is
-   doing a job — see the hero verification notes for the pixel-sample
-   that caught it. */
+   Left tail lengthened again, from 22% back out to a flat 200px, and
+   switched from % to px: the 22% version was tuned for when the panel
+   sat clear of the text column entirely (offset ~464-583px). Now that
+   the panel's left edge is pulled in to sit much closer to — and at
+   <=1240px, partly behind — the copy column (see .hero .panel's own
+   margin-left), the overlay is the thing actually holding contrast
+   where the alpha mask alone no longer does: the longest text line at
+   each width needs to land under real darkening, not just the mask's
+   own partial fade. px, not %, because the panel's own width swings
+   widely across the widths this has to work at (roughly 600-880px) —
+   a %-based tail would hold less absolute ground at exactly the
+   narrowest, worst-case width. Checked against a synthetic pure-white
+   background (the real worst case, not just whatever the clip happens
+   to be showing) at the narrowest width (1045px viewport, panel left
+   at 280px): background luminance behind the longest line's own right
+   edge measures ~65-70 out of 255 post-overlay, down from 255 — see
+   the hero verification notes for the actual pixel sample. */
 .hero .panel::after {
   content: "";
   position: absolute;
@@ -1178,7 +1209,7 @@ html.past-hero .nav-cta__quote {
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.3) 10%, transparent 22%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.92) 0px, rgba(0, 0, 0, 0.7) 135px, transparent 200px),
     linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 16%);
 }
 
@@ -1476,6 +1507,31 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   .hero h1 { font-size: clamp(2.2rem, 4.3vw, 3.4rem); }
   .hero .badge { font-size: 11.5px; letter-spacing: 0.08em; }
   .hero .lede { font-size: 16.5px; margin-bottom: 30px; }
+  /* A calc(), not a fixed pull: the goal is the panel's left edge
+     sitting at exactly max(280px, 100vw - 880px) — 280px being the
+     narrowest offset that still clears the longest text line at any
+     width in this range (the city-line badge up to ~1205px viewport,
+     the headline above that — both checked, not assumed, see the hero
+     verification notes), and 100vw-880px being whatever offset makes
+     the panel land flush against the viewport edge once it's capped
+     at 880px. Below the crossover (~1160px viewport) the first term
+     wins and the panel is text-limited, flush with width to spare
+     under the cap; above it the second term wins and the panel is
+     cap-limited, flush with no spare width. Either way, flush — a
+     fixed pull-left only matched that at the one width it was tuned
+     against (1045px) and opened a gap (40px, at 1240px) everywhere
+     else the cap was already binding.
+
+     margin-left has to produce that target position by *subtracting*
+     the grid's own natural placement (wrap's 36px pad + this block's
+     own column1 clamp + 28px gap — see .stage above, both numbers
+     repeated here since margin-left can't reference another
+     property's computed value): target - natural placement. */
+  .hero .panel {
+    margin-left: calc(
+      max(280px, 100vw - 880px) - 36px - clamp(400px, 38vw, 440px) - 28px
+    );
+  }
 }
 /* On desktop the form band is already on screen, so this button scrolls
    you to something you can see — it does nothing. Below 1040 the band is
@@ -1487,11 +1543,13 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   /* single column: everything back into normal flow, no overhang */
   .stage { grid-template-columns: 1fr; gap: 40px; padding-top: 40px; }
   .copy, .media { grid-column: 1; grid-row: auto; }
-  /* width:100% overrides the desktop DPR-aware fixed width (880/1180px)
-     above — single column here has no grid cell to bleed out of, so
-     the panel should fill whatever width it's actually given instead
-     of forcing a desktop-sized box onto a phone viewport. */
-  .hero .panel { width: 100%; max-width: 100%; margin-right: 0; -webkit-mask-image: none; mask-image: none; border-radius: 16px; }
+  /* width:100% overrides the desktop DPR-aware ceiling above — single
+     column here has no grid cell to bleed out of or pull left behind,
+     so the panel should just fill whatever width it's actually given.
+     margin-left:0 cancels the <=1240px rule's calc() pull, which would
+     otherwise shove the panel left past the now-stacked copy column
+     above it. */
+  .hero .panel { width: 100%; max-width: 100%; margin-left: 0; margin-right: 0; -webkit-mask-image: none; mask-image: none; border-radius: 16px; }
   .hero__mark { display: none; }
   .hero .barform__in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
