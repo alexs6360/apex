@@ -1109,15 +1109,28 @@ html.past-hero .nav-cta__quote {
   width: 880px;
   max-width: 880px;
   margin-top: -64px;
+  /* Front-loaded, not linear: same 150px/80px ramp lengths as before
+     (left/bottom), but a linear ramp spends its whole length looking
+     murky/half-faded rather than reading as footage. Holding near-full
+     strength through the first third to half of the ramp, then
+     dissolving over the rest, keeps footage legible longer and still
+     lands on the same soft, fully-transparent edge — confirmed live
+     against the panel-sizing pixel-sample (see the hero verification
+     notes): real video texture now holds to ~75% of panel height,
+     up from ~62-67% with the old linear ramp and the bottom overlay
+     this traded against (see .panel::after below — that layer's own
+     bottom gradient is gone now, not just eased, since nothing sits
+     under the panel for it to protect). Top keeps its original linear
+     70px ramp, untouched — not part of this pass. */
   -webkit-mask-image:
-    linear-gradient(90deg, transparent 0, #000 150px),
+    linear-gradient(90deg, transparent 0, rgba(0,0,0,.55) 38px, rgba(0,0,0,.88) 85px, #000 150px),
     linear-gradient(180deg, transparent 0, #000 70px),
-    linear-gradient(0deg, transparent 0, #000 80px);
+    linear-gradient(0deg, transparent 0, rgba(0,0,0,.55) 20px, rgba(0,0,0,.88) 45px, #000 80px);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(90deg, transparent 0, #000 150px),
+    linear-gradient(90deg, transparent 0, rgba(0,0,0,.55) 38px, rgba(0,0,0,.88) 85px, #000 150px),
     linear-gradient(180deg, transparent 0, #000 70px),
-    linear-gradient(0deg, transparent 0, #000 80px);
+    linear-gradient(0deg, transparent 0, rgba(0,0,0,.55) 20px, rgba(0,0,0,.88) 45px, #000 80px);
   mask-composite: intersect;
 }
 @media (max-resolution: 1.5dppx) {
@@ -1143,7 +1156,21 @@ html.past-hero .nav-cta__quote {
 }
 
 /* Pulls the footage toward the page's own black at the edges, where
-   it meets the page — the middle keeps full brightness. */
+   it meets the page — the middle keeps full brightness.
+
+   No bottom layer any more: confirmed live (mask disabled, this layer
+   disabled) that nothing sits under the panel but the lead band's own
+   24px-away divider — no seam, no hard edge, nothing this was ever
+   protecting. It was pure extra darkening stacked on top of the
+   bottom alpha mask's own fade, and that stacking is a real chunk of
+   why the panel read as ~180px dead before the band rather than the
+   ~16-18% the mask's own gradient stops implied.
+
+   Left tail pulled from 44% of width to 22%: the head (92%->30% in
+   the first 10%) is real legibility insurance as the panel nears the
+   copy column at narrower widths, but nothing past that point is
+   doing a job — see the hero verification notes for the pixel-sample
+   that caught it. */
 .hero .panel::after {
   content: "";
   position: absolute;
@@ -1151,9 +1178,8 @@ html.past-hero .nav-cta__quote {
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.34) 16%, transparent 44%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 16%),
-    linear-gradient(0deg, rgba(0, 0, 0, 0.55), transparent 18%);
+    linear-gradient(90deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.3) 10%, transparent 22%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 16%);
 }
 
 .hero .panel__media {
