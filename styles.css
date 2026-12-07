@@ -4244,28 +4244,31 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 
+
 /* ============================================================
    Recent Work — full-bleed immersive sequence, storm-check -> symptom-router
    ============================================================
-   Light surface (flipped from the original dark build): with this
-   section dark, the page ran black (hero) -> dark photo -> black
-   (storm-check) -> black (this section) -> black (symptom-router)
-   with no relief anywhere. #F6F7F7 is --slate (#4B5563) at 5% over
-   white, not a new color — the tint is capped around 8% before the
-   section stops reading as light.
+   Brand grey fading to white (flipped again from the flat light
+   build): with that version this was pure dark -> flat light -> dark
+   with no transition of its own; this reads as brand grey settling
+   toward white left to right instead, so neither neighbor is a flat
+   collision.
+
+   Background is a SOLID #4B5563 base plus a SEPARATE full-bleed
+   overlay div carrying the angled transparent->white fade — not one
+   gradient with #4B5563 as its own first stop. At 94deg the gradient
+   line starts outside the box, so a first stop OF #4B5563 never
+   actually paints at #4B5563 — confirmed live, it rendered #646D79
+   instead (the angle's start point sampling past where the stop
+   theoretically sits). Solid base + transparent-to-white overlay is
+   the only way the real brand grey shows where the overlay hasn't
+   reached full opacity yet; applies to any other angled brand-color
+   gradient on the site, not just this one.
 
    Two layers now, not three: the photo (contain, right-anchored,
-   never cropped, on its own white ground with a soft shadow so it
-   reads as a panel laid on the section) and the copy column. The
-   dark version's blurred full-bleed backdrop and its protective
-   left-to-right scrim are both gone — on a light surface neither had
-   a job left: white space does what the blur did on black, and nothing
-   underneath the copy is bright enough to need a scrim. Desktop still
-   uses flex `order` to put copy visually first despite coming second
-   in source order (so the DOM order — photo, then copy — matches the
-   mobile stacked reading without any reshuffling there). See
-   script.js for the autoplay engine and the window.__apexWork tuning
-   hook. */
+   never cropped, no frame of its own — just a shadow, sitting
+   straight on this background) and the copy column. See script.js
+   for the autoplay engine and the window.__apexWork tuning hook. */
 
 .recent-work {
   position: relative;
@@ -4274,51 +4277,60 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   display: flex;
   align-items: stretch;
   overflow: hidden;
-  background: #f6f7f7;
-  color: #0a0a0b;
+  background: #4b5563;
+  color: #ffffff;
 }
 
-/* Same 48px module as the dark sections, inverted: #4B5563 at 10%
-   over the light ground instead of white at 6% over black — same
-   cell, same visual weight. */
-.recent-work__grid {
+.recent-work__fade {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  background: linear-gradient(
+    94deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0) 30%,
+    #ffffff 66%,
+    #ffffff 100%
+  );
+}
+
+/* Same 48px module as elsewhere, layered above the fade so its
+   lines read consistently across both the grey and white ends. */
+.recent-work__grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
   background-image:
-    linear-gradient(rgba(75, 85, 99, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(75, 85, 99, 0.1) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
-/* The photo. Right-anchored (margin-left:auto), capped at 820px CSS
-   — tested against 760 too when this was still the dark build; 820
-   reads cleaner against the 1170px sources and still leaves the copy
-   column its full clearance down to ~1150px viewports before the
-   mobile stack takes over. A pure white ground plus its own shadow
-   is what makes it read as a panel laid on the section rather than
-   just floating — on the dark build the black background did that
-   job implicitly, so this is new. flex:1 1 auto + min-width:0 is what
-   lets this box shrink first on a narrow viewport — the copy column's
-   flex-basis (420px, no shrink) is what's actually protected.
+/* The photo. Right-anchored (margin-left:auto), capped at 820px CSS.
+   No frame, border or background of its own anymore — it sits
+   directly on the section's grey/fade/grid, carrying only a shadow.
+   flex:1 1 auto + min-width:0 is what lets this box shrink first on
+   a narrow viewport — the copy column's flex-basis (520px, no
+   shrink) is what's actually protected — so widening copy always
+   squeezes the photo rather than pushing it past the viewport edge.
    object-fit:contain on the image itself means it is never cropped,
    at any width this box ends up. */
 .recent-work__photos {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   order: 2;
   flex: 1 1 auto;
   min-width: 0;
   max-width: 820px;
   margin-left: auto;
-  background: #fff;
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.18);
 }
 .recent-work__photo {
   position: absolute;
   inset: 0;
   opacity: 0;
+  filter: drop-shadow(0 28px 70px rgba(28, 34, 42, 0.22));
 }
 .recent-work__photo[data-index="0"] {
   opacity: 1;
@@ -4352,10 +4364,10 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    for the half of this contract that actually gives way. */
 .recent-work__copy {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   order: 1;
-  flex: 0 0 420px;
-  max-width: 420px;
+  flex: 0 0 520px;
+  max-width: 520px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -4363,21 +4375,45 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   box-sizing: border-box;
 }
 
+/* Bespoke eyebrow, not the shared .eyebrow class — no triangle, no
+   glyph. border-left + padding-left is the same technique as the
+   hero's own city line (.hero .badge), not a new pattern. */
 .recent-work__eyebrow {
+  margin: 0 0 26px;
+  padding-left: 14px;
+  border-left: 3px solid #ff8200;
   font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: #ff8200;
 }
 
 .recent-work__heading {
-  font-size: clamp(1.7rem, 2.4vw, 2.4rem);
-  text-align: left;
-  max-width: 17ch;
-  margin: 0 0 2.25rem;
-  color: #0a0a0b;
+  margin: 0 0 1.1rem;
+  font-size: 60px;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.034em;
+}
+.recent-work__heading-line1 {
+  color: #ffffff;
+}
+.recent-work__heading-line2 {
+  color: #ff8200;
+}
+
+.recent-work__lede {
+  margin: 0;
+  max-width: 400px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #c8cdd3;
 }
 
 .recent-work__stages {
   list-style: none;
-  margin: 0;
+  margin: 44px 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -4402,20 +4438,20 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .recent-work__stage-num {
   font-size: 0.85rem;
   font-weight: 700;
-  color: #b3b7bd;
+  color: #9aa1a9;
   transition: color 200ms ease;
 }
 .recent-work__stage-title {
   font-size: 1rem;
   font-weight: 600;
-  color: #9aa0a7;
+  color: #a8aeb6;
   transition: color 200ms ease, font-size 200ms ease;
 }
 .recent-work__stage.is-active .recent-work__stage-num {
   color: var(--signal);
 }
 .recent-work__stage.is-active .recent-work__stage-title {
-  color: #0a0a0b;
+  color: #ffffff;
   font-size: 1.18rem;
 }
 
@@ -4425,7 +4461,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   max-width: 34ch;
   font-size: 0.92rem;
   line-height: 1.45;
-  color: #55595f;
+  color: #d7dbdf;
   max-height: 0;
   opacity: 0;
   overflow: hidden;
@@ -4441,9 +4477,9 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 3;
+  z-index: 4;
   height: 3px;
-  background: #eceef0;
+  background: #39414c;
 }
 .recent-work__progress-bar {
   height: 100%;
@@ -4508,7 +4544,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
     color: var(--signal);
   }
   .recent-work__stage[data-index="2"] .recent-work__stage-title {
-    color: #0a0a0b;
+    color: #ffffff;
     font-size: 1.18rem;
   }
 }
