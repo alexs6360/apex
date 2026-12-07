@@ -4244,33 +4244,63 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 /* ============================================================
-   Recent Work — autoplay sequence, storm-check -> symptom-router
+   Recent Work — full-bleed immersive sequence, storm-check -> symptom-router
    ============================================================
-   Standalone: flat top/bottom edges on purpose, no seam treatment
-   yet. Normal document flow — no pin, no sticky — so the section's
-   own padding/gap is the only thing spacing head/panel/ticks apart.
-   An earlier pinned-scroll version of this put the panel inside a
-   100vh sticky box with align-items:center, which vertically
-   centered it WITHIN that box — i.e. well below the heading, with
-   another half-screen of empty space below the panel too. See
-   script.js for the autoplay engine and the window.__apexWork
+   Three stacked layers: a blurred/dim full-bleed backdrop (the
+   active photo, cover), the real photo (contain, right-anchored,
+   never cropped), and a left copy column that sits only over the
+   backdrop + its own scrim, never over the sharp photo. Desktop uses
+   flex `order` to put copy visually first despite coming second in
+   source order (so the DOM order — photo, then copy — already
+   matches the mobile stacked reading without any reshuffling there).
+   See script.js for the autoplay engine and the window.__apexWork
    tuning hook. */
 
 .recent-work {
   position: relative;
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
   background: #000;
   color: var(--paper);
 }
 
-/* Same module as .hero__grid/.storm-check__grid, but plain opacity —
-   not mix-blend-mode:overlay. Overlay collapses to the base color
-   over a flat black backdrop (confirmed on the hero-intro grid), and
-   this section has no photographic texture underneath to blend
-   against; storm-check/hero do. */
-.recent-work__grid {
+/* Layer 1: backdrop. scale(1.08) hides the soft edge blur(50px)
+   would otherwise leave visible at the section's own boundary.
+   Crossfades independently of the sharp photo stack (slower opacity
+   ceiling — see script.js's BACKDROP_OPACITY). */
+.recent-work__backdrops {
   position: absolute;
   inset: 0;
   z-index: 0;
+}
+.recent-work__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(50px) saturate(0.7);
+  transform: scale(1.08);
+  opacity: 0;
+}
+.recent-work__backdrop[data-index="0"] {
+  opacity: 0.22;
+}
+
+/* Same 48px module as elsewhere, plain opacity (mix-blend-mode:overlay
+   collapses to the base color over a flat black backdrop — confirmed
+   on the hero-intro grid, same reasoning as storm-check/hero's own
+   version of this comment). Sits only over the backdrop: z-index
+   keeps it under the photo stage, whose own opaque background covers
+   it in the letterbox gaps object-fit:contain leaves around a frame
+   that doesn't match the stage's aspect ratio (roof_5). */
+.recent-work__grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   pointer-events: none;
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
@@ -4278,233 +4308,250 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   background-size: 48px 48px;
 }
 
-/* Head, panel and ticks as one column, sharing one gap — see the
-   banner comment above for the bug this replaces. */
-.recent-work__inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(1.75rem, 3.5vw, 2.75rem);
+/* Left-to-right scrim protecting the copy column's legibility.
+   Stops are tuned against roof_3 (the brightest backdrop) at the
+   copy column's own ~420px + gutter width, not against the photo
+   stage's actual (responsive) left edge — the stage never starts
+   before ~50vw on any viewport wide enough to show both layers
+   side by side, so this has margin to spare there. */
+.recent-work__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.95) 28%,
+    rgba(0, 0, 0, 0.55) 46%,
+    transparent 62%
+  );
 }
 
-.recent-work__head {
-  text-align: center;
-}
-.recent-work__head .eyebrow {
-  justify-content: center;
-}
-.recent-work__head h2 {
-  max-width: 20ch;
-  margin-inline: auto;
-}
-
-/* Contained, not full-bleed — same DPR-aware ceiling technique as
-   .hero .panel: a max-width tuned for 2x DPR by default, widened
-   only once @media (max-resolution:1.5dppx) confirms a 1x-ish
-   display. No flush-to-edge margin math here like the hero's — this
-   panel has no adjacent copy column to share an edge with, just
-   centered in the black field. */
-.recent-work__panel {
+/* Layer 2: the real photo. Right-anchored (margin-left:auto), capped
+   at 820px CSS — tested against 760 too; 820 reads cleaner against
+   the 1170px sources (less visibly "parked" inside its own box) and
+   still leaves the copy column its full clearance down to ~1150px
+   viewports before the mobile stack takes over. flex:1 1 auto +
+   min-width:0 is what lets this shrink first on a narrow viewport —
+   the copy column's flex-basis (420px, no shrink) is what's actually
+   protected. object-fit:contain on the image itself means it is
+   never cropped, at any width this box ends up. */
+.recent-work__photos {
   position: relative;
-  width: 100%;
-  max-width: 585px;
-  aspect-ratio: 1170 / 868;
+  z-index: 3;
+  order: 2;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 820px;
+  margin-left: auto;
   background: #000;
-  overflow: hidden;
-  border-radius: 10px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
-  transform: scale(var(--rw-entry, 1));
 }
-@media (max-resolution: 1.5dppx) {
-  .recent-work__panel {
-    max-width: 1170px;
-  }
-}
-
-.recent-work__frame {
+.recent-work__photo {
   position: absolute;
   inset: 0;
   opacity: 0;
 }
-/* No-JS/pre-JS fallback: show the first photo plainly rather than an
-   empty black box. */
-.recent-work__frame[data-index="0"] {
+.recent-work__photo[data-index="0"] {
   opacity: 1;
 }
-
-.recent-work__frame img {
+.recent-work__photo img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transform: scale(var(--rw-scale, 1));
 }
 
-/* roof_3 -> roof_4 is the one pair that doesn't crossfade — see the
-   brief. --rw-wipe (0-1, set by script.js) drives a soft-edged mask
-   instead of opacity, so it reads as shingles going on rather than
-   two photos dissolving. .is-radial (expanding from the roof's own
-   center, toggled live via window.__apexWork.wipe) is the shipped
-   default — it won against this plain rule's linear sweep (angled to
-   the roof's near-vertical main ridge, measured off roof_4.jpg — see
-   script.js's alignment notes): the radial reveal keeps this
-   specific roof's pinwheel/hip symmetry intact at every point in the
-   transition, where the linear sweep just cuts across it at an angle
-   that doesn't track any real edge. Left in as the switchable
-   alternative, not deleted — that's what the tuning hook is for. */
-.recent-work__frame--wipe img {
-  -webkit-mask-image: linear-gradient(
-    91deg,
-    black calc(var(--rw-wipe, 0) * 140% - 40%),
-    transparent calc(var(--rw-wipe, 0) * 140% - 40% + 40%)
-  );
-  mask-image: linear-gradient(
-    91deg,
-    black calc(var(--rw-wipe, 0) * 140% - 40%),
-    transparent calc(var(--rw-wipe, 0) * 140% - 40% + 40%)
-  );
-}
-.recent-work__frame--wipe.is-radial img {
+/* roof_3 -> roof_4: radial wipe, not a crossfade — see the brief and
+   script.js. Centered on the frame itself now (50% 50%), not the
+   off-center anchor the scroll-driven version used — this photo
+   always occupies the same box here (unlike that version's shared
+   panel with the other four), so there's no per-pair offset to
+   correct for. */
+.recent-work__photo--wipe img {
   -webkit-mask-image: radial-gradient(
-    circle at 48% 48%,
+    circle at 50% 50%,
     black calc(var(--rw-wipe, 0) * 85%),
     transparent calc(var(--rw-wipe, 0) * 85% + 22%)
   );
   mask-image: radial-gradient(
-    circle at 48% 48%,
+    circle at 50% 50%,
     black calc(var(--rw-wipe, 0) * 85%),
     transparent calc(var(--rw-wipe, 0) * 85% + 22%)
   );
 }
 
-/* No static alignment correction on roof_4, despite the measured
-   ~22.5%/8.5deg mismatch against roof_3 (two matched pipe-boot vents
-   — see script.js's history). roof_3 is the more zoomed-in shot, so
-   matching them meant enlarging roof_4 past its own native
-   resolution — and at the edges, past the panel's own bounds
-   entirely (reported as a cropped right edge). The only non-upscale
-   fix is cropping BOTH down to their real-world overlap, but that
-   overlap has fewer native pixels than this panel — showing it at
-   native size would render the pair visibly smaller than every
-   other state, a jump that's its own distraction right at the
-   signature transition, arguably worse than what it fixes. Dropped
-   per the brief's own fallback: a slight swim beats a visible crop
-   (or a visible size jump). --rw-scale (breathing) alone still
-   applies via the shared .recent-work__frame img rule above. */
-
-/* roof_5 is 796x460, well under the other four's ~1170px source —
-   upscaling it to fill the same box the others cover would look
-   soft next to them. object-fit:contain plus a hard cap at its own
-   native size instead: it sits smaller inside the panel, the black
-   field around it reads as the "pulled back" frame rather than a
-   letterbox. */
-.recent-work__frame--contain img {
-  /* width/height:100% capped by max-width/max-height at exactly
-     roof_5's native size: both caps land together (796x460 is this
-     image's own ratio), so the box can shrink to fit a narrower
-     panel but never grows past native pixels. object-fit:contain is
-     the belt-and-suspenders in case that box ends up off-ratio for
-     any reason — plain width:auto/height:auto here (the first
-     attempt) sized the element to its full 796x460 intrinsic size
-     regardless of the panel's own box, which only reads as "contain"
-     when the panel happens to be larger in both dimensions; at 2x
-     DPR (585px panel) it silently overflowed and got cropped by the
-     panel's overflow:hidden instead of letterboxing. */
-  inset: auto;
-  top: 50%;
-  left: 50%;
-  width: 100%;
-  height: 100%;
-  max-width: 796px;
-  max-height: 460px;
-  object-fit: contain;
-  transform: translate(-50%, -50%) scale(var(--rw-scale, 1));
-}
-
-.recent-work__caption {
-  position: absolute;
-  left: 22px;
-  right: 22px;
-  bottom: 18px;
-  z-index: 2;
-  margin: 0;
-  font-size: 0.8rem;
-  letter-spacing: 0.03em;
-  color: rgba(255, 255, 255, 0.88);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
-  opacity: 0;
-  transform: translateY(12px);
-  /* The lag itself: script.js sets this opacity/transform instantly
-     every scroll tick (no easing of its own), and this transition is
-     what makes the caption visibly trail the image instead of
-     tracking it 1:1 — same mechanism as
-     .symptom-router-photo-img's transition, just carrying the lag
-     instead of a hover crossfade. */
-  transition: opacity 260ms ease-out, transform 260ms ease-out;
-}
-.recent-work__frame[data-index="0"] .recent-work__caption {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Clickable now (was aria-hidden decoration under the scroll-driven
-   version) — real <button>s, reset to the same look. */
-.recent-work__ticks {
+/* Layer 3: copy. Fixed flex-basis, no shrink — see .recent-work__photos
+   above for the half of this contract that actually gives way. */
+.recent-work__copy {
   position: relative;
-  z-index: 1;
+  z-index: 4;
+  order: 1;
+  flex: 0 0 420px;
+  max-width: 420px;
   display: flex;
-  gap: 10px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 32px 0 var(--hx-pad, 56px);
+  box-sizing: border-box;
 }
-.recent-work__tick {
+
+.recent-work__eyebrow {
+  font-size: 11px;
+}
+
+.recent-work__heading {
+  font-size: clamp(1.7rem, 2.4vw, 2.4rem);
+  text-align: left;
+  max-width: 17ch;
+  margin: 0 0 2.25rem;
+}
+
+.recent-work__stages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.recent-work__stage-btn {
   appearance: none;
   -webkit-appearance: none;
+  background: none;
   border: none;
   margin: 0;
   padding: 0;
-  width: 24px;
-  height: 3px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
   cursor: pointer;
-  transition: background 200ms ease;
+  text-align: left;
+  font-family: var(--font-body);
 }
-.recent-work__tick:hover,
-.recent-work__tick:focus-visible {
-  background: rgba(255, 255, 255, 0.45);
+
+.recent-work__stage-num {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #4b5563;
+  transition: color 200ms ease;
 }
-.recent-work__tick.is-active {
+.recent-work__stage-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #4b5563;
+  transition: color 200ms ease, font-size 200ms ease;
+}
+.recent-work__stage.is-active .recent-work__stage-num {
+  color: var(--signal);
+}
+.recent-work__stage.is-active .recent-work__stage-title {
+  color: var(--paper);
+  font-size: 1.18rem;
+}
+
+.recent-work__stage-caption {
+  margin: 0.4rem 0 0;
+  padding-left: calc(0.85rem + 0.65rem);
+  max-width: 34ch;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.72);
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 320ms ease, opacity 280ms ease;
+}
+.recent-work__stage.is-active .recent-work__stage-caption {
+  max-height: 110px;
+  opacity: 1;
+}
+
+.recent-work__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.recent-work__progress-bar {
+  height: 100%;
+  width: 0%;
   background: var(--signal);
 }
 
+@media (max-width: 880px) {
+  /* Stack: photo full width on top (order:2 reset — it's already
+     first in source), copy beneath. No fixed viewport height here —
+     stacked content sets its own. */
+  .recent-work {
+    height: auto;
+    min-height: 100svh;
+    flex-direction: column;
+  }
+  .recent-work__photos {
+    order: 1;
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    aspect-ratio: 1170 / 868;
+  }
+  .recent-work__copy {
+    order: 2;
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+    padding: 2.5rem 1.5rem;
+  }
+  .recent-work__scrim {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  /* roof_3 only, static, with its own caption — not all five
-     stacked (that was the right call for a scroll-driven sequence
-     the user controlled directly; an autoplay loop has no scroll
-     position to anchor a "stacked" reading to, so reduced motion
-     here means picking the single most informative frame and
-     holding it still). script.js's autoplay engine bails out
+  /* roof_3 only, static, with every caption expanded — there's no
+     loop left to read a "currently active" state from once this
+     isn't autoplaying, so all five captions stay open rather than
+     guessing which one to privilege. script.js's engine bails out
      entirely under reduced motion (same convention as the hero
      entrance/parallax), so nothing here fights an inline style; this
      is the whole fallback. */
-  .recent-work__frame {
-    display: none;
+  .recent-work__backdrop {
+    opacity: 0;
   }
-  .recent-work__frame[data-index="2"] {
-    display: block;
+  .recent-work__backdrop[data-index="2"] {
+    opacity: 0.22;
+  }
+  .recent-work__photo {
+    opacity: 0;
+  }
+  .recent-work__photo[data-index="2"] {
     opacity: 1;
   }
-  .recent-work__frame[data-index="2"] img {
+  .recent-work__photo img {
     transform: none;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
-  .recent-work__frame[data-index="2"] .recent-work__caption {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-  .recent-work__ticks {
+  .recent-work__progress {
     display: none;
+  }
+  .recent-work__stage-caption {
+    max-height: none;
+    opacity: 1;
+    overflow: visible;
+  }
+  .recent-work__stage[data-index="2"] .recent-work__stage-num {
+    color: var(--signal);
+  }
+  .recent-work__stage[data-index="2"] .recent-work__stage-title {
+    color: var(--paper);
+    font-size: 1.18rem;
   }
 }

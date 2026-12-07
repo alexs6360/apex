@@ -263,42 +263,79 @@
   </section>
   </div>
 
-  <section class="recent-work section-pad" id="recent-work">
+  <section class="recent-work" id="recent-work">
+    <div class="recent-work__backdrops" aria-hidden="true">
+      <img class="recent-work__backdrop" data-index="0" src="/images/work/roof_1.jpg" alt="">
+      <img class="recent-work__backdrop" data-index="1" src="/images/work/roof2.jpg" alt="">
+      <img class="recent-work__backdrop" data-index="2" src="/images/work/roof_3.jpg" alt="">
+      <img class="recent-work__backdrop" data-index="3" src="/images/work/roof_4.jpg" alt="">
+      <img class="recent-work__backdrop" data-index="4" src="/images/work/roof_5.jpg" alt="">
+    </div>
     <div class="recent-work__grid" aria-hidden="true"></div>
-    <div class="wrap recent-work__inner reveal">
-      <div class="recent-work__head">
-        <p class="eyebrow">Recent Work</p>
-        <h2>A full replacement, start to finish.</h2>
+    <div class="recent-work__scrim" aria-hidden="true"></div>
+
+    <div class="recent-work__photos">
+      <div class="recent-work__photo" data-index="0">
+        <img src="/images/work/roof_1.jpg" alt="Full roof replacement, day one: tarps staged before tear-off begins." width="1170" height="865">
       </div>
-      <div class="recent-work__panel" id="recentWorkPanel">
-        <div class="recent-work__frame" data-index="0">
-          <img src="/images/work/roof_1.jpg" alt="Full roof replacement, day one: tarps staged before tear-off begins." width="1170" height="865">
-          <p class="recent-work__caption">Day one. Tarps down before anything comes off.</p>
-        </div>
-        <div class="recent-work__frame" data-index="1">
-          <img src="/images/work/roof2.jpg" alt="Early morning on site at the start of the roof replacement." width="1170" height="863">
-          <p class="recent-work__caption">Early start.</p>
-        </div>
-        <div class="recent-work__frame" data-index="2">
-          <img src="/images/work/roof_3.jpg" alt="Roof stripped down to the decking mid-replacement." width="1170" height="868">
-          <p class="recent-work__caption">Stripped to the deck — where problems actually show up.</p>
-        </div>
-        <div class="recent-work__frame recent-work__frame--wipe" data-index="3">
-          <img src="/images/work/roof_4.jpg" alt="New roof installed, finished shingles seen from above." width="1170" height="875">
-          <p class="recent-work__caption">New roof on.</p>
-        </div>
-        <div class="recent-work__frame recent-work__frame--contain" data-index="4">
-          <img src="/images/work/roof_5.jpg" alt="Completed roof replacement, wide aerial view of the finished property." width="796" height="460">
-          <p class="recent-work__caption">Finished.</p>
-        </div>
+      <div class="recent-work__photo" data-index="1">
+        <img src="/images/work/roof2.jpg" alt="Early morning on site at the start of the roof replacement." width="1170" height="863">
       </div>
-      <div class="recent-work__ticks" id="recentWorkTicks">
-        <button type="button" class="recent-work__tick" data-index="0" aria-label="Show photo 1 of 5"></button>
-        <button type="button" class="recent-work__tick" data-index="1" aria-label="Show photo 2 of 5"></button>
-        <button type="button" class="recent-work__tick" data-index="2" aria-label="Show photo 3 of 5"></button>
-        <button type="button" class="recent-work__tick" data-index="3" aria-label="Show photo 4 of 5"></button>
-        <button type="button" class="recent-work__tick" data-index="4" aria-label="Show photo 5 of 5"></button>
+      <div class="recent-work__photo" data-index="2">
+        <img src="/images/work/roof_3.jpg" alt="Roof stripped down to the decking mid-replacement." width="1170" height="868">
       </div>
+      <div class="recent-work__photo recent-work__photo--wipe" data-index="3">
+        <img src="/images/work/roof_4.jpg" alt="New roof installed, finished shingles seen from above." width="1170" height="875">
+      </div>
+      <div class="recent-work__photo" data-index="4">
+        <img src="/images/work/roof_5.jpg" alt="Completed roof replacement, wide aerial view of the finished property." width="796" height="460">
+      </div>
+    </div>
+
+    <div class="recent-work__copy">
+      <p class="eyebrow recent-work__eyebrow">Recent Work</p>
+      <h2 class="recent-work__heading">A full replacement, start to finish.</h2>
+      <ol class="recent-work__stages" id="recentWorkStages">
+        <li class="recent-work__stage" data-index="0">
+          <button type="button" class="recent-work__stage-btn">
+            <span class="recent-work__stage-num">01</span>
+            <span class="recent-work__stage-title">Day one</span>
+          </button>
+          <p class="recent-work__stage-caption">Tarps down before a single shingle comes off.</p>
+        </li>
+        <li class="recent-work__stage" data-index="1">
+          <button type="button" class="recent-work__stage-btn">
+            <span class="recent-work__stage-num">02</span>
+            <span class="recent-work__stage-title">Early start</span>
+          </button>
+          <p class="recent-work__stage-caption">Early start.</p>
+        </li>
+        <li class="recent-work__stage" data-index="2">
+          <button type="button" class="recent-work__stage-btn">
+            <span class="recent-work__stage-num">03</span>
+            <span class="recent-work__stage-title">Stripped to the deck</span>
+          </button>
+          <p class="recent-work__stage-caption">Every square foot of decking exposed. This is where rot and old damage actually show up.</p>
+        </li>
+        <li class="recent-work__stage" data-index="3">
+          <button type="button" class="recent-work__stage-btn">
+            <span class="recent-work__stage-num">04</span>
+            <span class="recent-work__stage-title">New roof on</span>
+          </button>
+          <p class="recent-work__stage-caption">Laid back in, plane by plane.</p>
+        </li>
+        <li class="recent-work__stage" data-index="4">
+          <button type="button" class="recent-work__stage-btn">
+            <span class="recent-work__stage-num">05</span>
+            <span class="recent-work__stage-title">Finished</span>
+          </button>
+          <p class="recent-work__stage-caption">Finished.</p>
+        </li>
+      </ol>
+    </div>
+
+    <div class="recent-work__progress" aria-hidden="true">
+      <div class="recent-work__progress-bar" id="recentWorkProgressBar"></div>
     </div>
   </section>
 
