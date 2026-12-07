@@ -2650,6 +2650,24 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   overflow: hidden;
 }
 
+/* Parallax (translateY + its own 1.12 crop-safety zoom, written as one
+   inline transform by script.js) and the reveal (clip-path on
+   .rv-photo above, scale on img below) used to both write to this
+   img's own transform — the parallax's inline style would silently
+   win every scroll frame, so the reveal's scale could never actually
+   show. Split onto two elements instead of dropping either:
+   .founder-photo-parallax (plain, no styles of its own beyond
+   filling the frame) is what script.js's [data-parallax] now targets,
+   and the img underneath it is free for the reveal's own transform.
+   If JS never runs, there's no shift to create cropped edges for, so
+   this wrapper needs no static base zoom of its own either — the
+   1.12 only ever gets set by the parallax script, same as before. */
+.founder-photo-parallax {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .founder-photo img {
   width: 100%;
   height: 100%;
@@ -2658,10 +2676,6 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
      anchoring to the top keeps the faces in frame and crops from the
      legs/feet down instead of off the top of his head. */
   object-position: center top;
-  /* Base zoom so the scroll parallax (script.js, [data-parallax]) has
-     cropped-but-hidden edges to draw from — without this a vertical
-     shift would reveal empty space at the top or bottom of the frame. */
-  transform: scale(1.12);
 }
 
 .founder-copy h2 {
@@ -4675,16 +4689,16 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    img), each with its own timing, both gated on the SAME .is-visible
    so they fire together.
 
-   NOT YET WIRED TO ANY MARKUP. Flagging before it is: .rv-photo's own
-   hidden state (clip-path:inset(0 0 100% 0)) clips it to zero visible
-   area, the same self-clipping trap .rv-line hit (an element can't
-   ever report a nonzero IntersectionObserver ratio while its own
-   hidden state makes it invisible) — confirmed live on .rv-line,
-   fixed there by observing an unclipped .rv-line-wrap instead and
-   revealing its child. .rv-photo needs the identical wrapper
-   treatment before it's applied anywhere — observing .rv-photo
-   directly will silently never fire, same bug, not yet caught here
-   because nothing uses this class yet. */
+   .rv-photo is wrapped in a plain .rv-photo-wrap (no hiding styles of
+   its own) for the same reason .rv-line lives inside .rv-line-wrap:
+   .rv-photo's own hidden state (clip-path:inset(0 0 100% 0)) clips it
+   to zero visible area, so it can never self-report a nonzero
+   IntersectionObserver ratio. script.js observes the wrapper and
+   hands .is-visible to the .rv-photo child — never observes .rv-photo
+   directly. */
+.rv-photo-wrap {
+  display: block;
+}
 .js-reveal .rv-photo {
   clip-path: inset(0 0 100% 0);
 }

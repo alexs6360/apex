@@ -1266,47 +1266,59 @@
      eventual visible state, which this observer still sets on every
      code path including the no-IntersectionObserver fallback. */
   (function () {
-    /* .rv-line itself is never the observed target: in its hidden
-       state it's translateY(105%), entirely clipped out of view by
-       its own .rv-line-wrap's overflow:hidden — meaning it can never
-       report a nonzero IntersectionObserver ratio no matter where the
-       page is scrolled (confirmed live: observing it directly never
-       fired). The wrapper has no transform of its own, so its
-       geometry tracks scroll position normally; observe THAT, and
-       hand .is-visible to its .rv-line child instead. */
-    var rvEyebrowLedePhoto = document.querySelectorAll(".rv-eyebrow, .rv-photo, .rv-lede");
-    var rvLineWraps = document.querySelectorAll(".rv-line-wrap");
-    if (!rvEyebrowLedePhoto.length && !rvLineWraps.length) return;
+    /* Two categories of reveal target, not one — this is the fix for
+       the bug found while wiring .rv-line, now applied consistently:
+
+       SELF-OBSERVABLE (.rv-eyebrow, .rv-lede): their hidden state is
+       just opacity+translateY, which doesn't clip the element to
+       zero size, so observing them directly works fine.
+
+       WRAPPER-OBSERVED (.rv-line-wrap -> .rv-line, .rv-photo-wrap ->
+       .rv-photo): the CHILD's hidden state (translateY(105%) for
+       lines, clip-path:inset(0 0 100% 0) for photos) clips it to zero
+       visible area in its own box — an element can't ever report a
+       nonzero IntersectionObserver ratio while its own hidden state
+       makes it invisible, confirmed live on .rv-line before this fix
+       existed. The WRAPPER carries none of that hiding (just
+       overflow:hidden for lines, nothing at all for photos), so its
+       geometry tracks scroll position normally; observe the wrapper,
+       hand .is-visible to its child. */
+    var rvSelf = document.querySelectorAll(".rv-eyebrow, .rv-lede");
+    var rvWrapped = document.querySelectorAll(".rv-line-wrap, .rv-photo-wrap");
+    if (!rvSelf.length && !rvWrapped.length) return;
     document.documentElement.classList.add("js-reveal");
 
-    function revealTarget(el) {
-      var line = el.classList.contains("rv-line-wrap") ? el.querySelector(".rv-line") : el;
-      if (line) line.classList.add("is-visible");
+    function revealWrapped(wrapEl) {
+      var child = wrapEl.querySelector(".rv-line, .rv-photo");
+      if (child) child.classList.add("is-visible");
     }
 
     if ("IntersectionObserver" in window) {
       var rvIo = new IntersectionObserver(
         function (entries) {
           entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              revealTarget(entry.target);
-              rvIo.unobserve(entry.target);
+            if (!entry.isIntersecting) return;
+            if (entry.target.classList.contains("rv-line-wrap") || entry.target.classList.contains("rv-photo-wrap")) {
+              revealWrapped(entry.target);
+            } else {
+              entry.target.classList.add("is-visible");
             }
+            rvIo.unobserve(entry.target);
           });
         },
         { threshold: 0.15 }
       );
-      rvEyebrowLedePhoto.forEach(function (el) {
+      rvSelf.forEach(function (el) {
         rvIo.observe(el);
       });
-      rvLineWraps.forEach(function (el) {
+      rvWrapped.forEach(function (el) {
         rvIo.observe(el);
       });
     } else {
-      rvEyebrowLedePhoto.forEach(function (el) {
+      rvSelf.forEach(function (el) {
         el.classList.add("is-visible");
       });
-      rvLineWraps.forEach(revealTarget);
+      rvWrapped.forEach(revealWrapped);
     }
   })();
 
