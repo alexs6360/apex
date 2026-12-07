@@ -704,6 +704,157 @@
     }, 2200);
   }
 
+  /* Hero entrance: the logo mark starts large and centered on the
+     hero's own grid, then travels to its real nav position over
+     ~900ms while the overlay's own backdrop fades away. The hero and
+     nav underneath are the real, already-fully-rendered page — see
+     the comment on #heroIntro in index.html for why this is an
+     overlay painted on top rather than something the real hero/nav
+     wait behind. Every guard below is a reason to leave the overlay
+     exactly as it started (hidden): there is no code path here that
+     hides anything that was already visible. */
+  (function () {
+    if (reduceMotion) return;
+    if (!document.body.classList.contains("anim")) return; // index.html only
+
+    var SESSION_KEY = "apex:heroIntroSeen";
+    try {
+      if (sessionStorage.getItem(SESSION_KEY)) return;
+    } catch (e) {
+      // Storage blocked (private browsing, locked-down profile, etc.) —
+      // skip the entrance rather than risk replaying it every single
+      // page view for visitors in that state.
+      return;
+    }
+
+    var intro = document.getElementById("heroIntro");
+    var mark = document.getElementById("heroIntroMark");
+    var hero = document.querySelector(".hero");
+    var navLogo = document.querySelector(".logo-lockup");
+    if (!intro || !mark || !hero || !navLogo) return;
+    if (typeof mark.animate !== "function") return; // no Web Animations API
+
+    var heroRect = hero.getBoundingClientRect();
+    var navRect = navLogo.getBoundingClientRect();
+    if (!heroRect.width || !navRect.width) return; // hero/nav not laid out yet
+
+    // Start: large, centered in the hero's own box. Capped at 288px
+    // (six squares of the hero's 48px grid) so it never reads as
+    // comically oversized on a short, wide viewport.
+    var startSize = Math.min(288, heroRect.height * 0.4, heroRect.width * 0.5);
+    var startCenterX = heroRect.left + heroRect.width / 2;
+    var startCenterY = heroRect.top + heroRect.height / 2;
+
+    // End: the icon portion of the nav lockup. The lockup image is
+    // icon-over-wordmark, not icon-beside-wordmark, so the icon itself
+    // is roughly the top half of the rendered image, centered
+    // horizontally — approximated, not measured pixel-for-pixel against
+    // the PNG's own content, since the mark fades into/under the real
+    // logo at the handoff rather than needing to land on it exactly.
+    var endSize = navRect.height * 0.55;
+    var endCenterX = navRect.left + navRect.width / 2;
+    var endCenterY = navRect.top + endSize / 2;
+
+    mark.style.width = endSize + "px";
+    mark.style.height = endSize + "px";
+    mark.style.left = endCenterX - endSize / 2 + "px";
+    mark.style.top = endCenterY - endSize / 2 + "px";
+
+    // FLIP: the element's real box is already the end state (set
+    // above); the transform below makes it LOOK like it's still at
+    // the start state, and animating that transform back to identity
+    // is the entire "travel." Nothing but transform/opacity moves
+    // during the animation itself, so this never triggers layout.
+    var dx = startCenterX - endCenterX;
+    var dy = startCenterY - endCenterY;
+    var s0 = startSize / endSize;
+    function flip(localScale) {
+      return "translate(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px) scale(" + (s0 * localScale).toFixed(4) + ")";
+    }
+
+    intro.hidden = false;
+
+    var DURATION = 900;
+    // Easing goes on each keyframe (the segment FROM that keyframe to
+    // the next), never as a single top-level option: confirmed live
+    // that a top-level easing on a multi-keyframe animation distorts
+    // hold/plateau segments in this environment — e.g. the mark's
+    // 0-150ms "stay invisible" hold was already ~90% opacity by 100ms
+    // with a top-level cubic-bezier, because the easing was being
+    // applied across the whole 0-1 timeline rather than per segment.
+    // Per-keyframe easing (last keyframe needs none — nothing follows
+    // it) is what actually keeps a flat segment flat regardless of
+    // what easing neighboring segments use.
+    var animations = [
+      intro.querySelector(".hero-intro__grid").animate(
+        [
+          { clipPath: "circle(0% at 50% 50%)", offset: 0, easing: "ease-out" },
+          { clipPath: "circle(75vmax at 50% 50%)", offset: 200 / DURATION, easing: "linear" },
+          { clipPath: "circle(75vmax at 50% 50%)", offset: 1 },
+        ],
+        { duration: DURATION, fill: "forwards" }
+      ),
+      intro.querySelector(".hero-intro__backdrop").animate(
+        [
+          { opacity: 1, offset: 0, easing: "linear" },
+          { opacity: 1, offset: 500 / DURATION, easing: "ease-out" },
+          { opacity: 0, offset: 1 },
+        ],
+        { duration: DURATION, fill: "forwards" }
+      ),
+      mark.animate(
+        [
+          { opacity: 0, transform: flip(0.92), offset: 0, easing: "linear" },
+          { opacity: 0, transform: flip(0.92), offset: 150 / DURATION, easing: "ease-out" },
+          { opacity: 1, transform: flip(1), offset: 400 / DURATION, easing: "linear" },
+          { opacity: 1, transform: flip(1), offset: 500 / DURATION, easing: "cubic-bezier(0.22, 0.9, 0.3, 1)" },
+          { opacity: 1, transform: "translate(0px, 0px) scale(1)", offset: 1 },
+        ],
+        { duration: DURATION, fill: "forwards" }
+      ),
+      // The accent triangle settling late: a quick scale pulse starting
+      // right where the main mark finishes its fade/scale-in, layered
+      // on top rather than replacing it — the parent's opacity/scale
+      // already applies, this only adds the extra beat.
+      mark.querySelector(".hero-intro__mark-accent").animate(
+        [
+          { transform: "scale(1)", offset: 0, easing: "ease-out" },
+          { transform: "scale(1.18)", offset: 0.5, easing: "ease-in" },
+          { transform: "scale(1)", offset: 1 },
+        ],
+        { duration: 100, delay: 400, fill: "forwards" }
+      ),
+    ];
+
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      animations.forEach(function (a) {
+        try {
+          a.finish();
+        } catch (e) {}
+      });
+      intro.hidden = true;
+      try {
+        sessionStorage.setItem(SESSION_KEY, "1");
+      } catch (e) {}
+      interruptEvents.forEach(function (evt) {
+        window.removeEventListener(evt, finish, true);
+      });
+    }
+
+    // Any of these, anywhere on the page, jumps straight to final
+    // state — a visitor who's already doing something doesn't wait
+    // out a decorative intro to do it.
+    var interruptEvents = ["click", "keydown", "touchstart", "scroll", "wheel"];
+    interruptEvents.forEach(function (evt) {
+      window.addEventListener(evt, finish, { passive: true, capture: true });
+    });
+
+    window.setTimeout(finish, DURATION + 50);
+  })();
+
   /* Hero video handoff: the long "story" clip (inspection through
      finished house) plays once, then crossfades into a short looping
      clip of the finished house. Both <video> elements carry data-src,

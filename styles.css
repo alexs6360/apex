@@ -1469,6 +1469,101 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   .stage, .hero .band { transform: none; opacity: 1; }
 }
 
+/* ============================================================
+   Hero entrance — mark travel overlay
+   Sits above the nav (z-index:50) and everything else, fixed to the
+   viewport rather than the hero's own box: the mark starts centered
+   in the hero but ends over the nav, well above where .hero itself
+   sits once the page has any scroll.
+
+   pointer-events:none on the whole thing — this never blocks a click
+   on the real nav/hero underneath, and script.js's own interrupt
+   listeners are what actually catch that click to kill the overlay,
+   not this. The only visible layers are the backdrop (opaque while
+   the mark establishes itself, fades 500-900ms to reveal the real,
+   already-rendered hero behind it — see script.js and the index.html
+   comment above this element for why it's the real hero, not a copy)
+   and the grid, which uses the exact same 48px module/color as
+   .hero__grid on purpose: by the time the backdrop has faded, this
+   grid and the hero's own real one should be indistinguishable, so
+   there's nothing to visibly hand off between them.
+
+   All actual animation (keyframe values, timing, the FLIP-style
+   travel transform) is driven by script.js via the Web Animations
+   API, not CSS — the sequence depends on two runtime-measured
+   rects (the hero's box, the nav logo's box) that CSS can't express,
+   and WAAPI gives a single, reliable .finish() to jump every layer to
+   its end state at once when the entrance is interrupted. */
+.hero-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-intro__backdrop {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+
+.hero-intro__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Plain opacity, not mix-blend-mode:overlay like .hero__grid uses —
+     confirmed live that overlay blending against this element's own
+     flat #000 backdrop is indistinguishable from invisible (overlay's
+     blend formula collapses to the base color whenever the base is
+     pure black, which is exactly what sits behind this). .hero__grid
+     gets away with overlay because it blends against moving video
+     with real brightness variation; this has none until the backdrop
+     starts fading at 500ms, by which point the real hero (with its
+     own, separately-blended grid) is what's showing through anyway. */
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+  /* Starting point for script.js's clip-path animation (grid lines
+     reveal from the center outward) — set here too, not just at
+     animation start, so there's no single-frame flash of the full
+     grid if a paint happens to land between .hidden being cleared
+     and the first animation frame committing. */
+  clip-path: circle(0% at 50% 50%);
+}
+
+/* Position/size are set inline by script.js (measured off the real
+   hero box and the real nav logo's box) — this only carries what's
+   the same regardless of where either of those lands. */
+.hero-intro__mark {
+  position: fixed;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.hero-intro__mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* fill-box, not the SVG's own view-box coordinate space — without
+   this, scale() on a <path> transforms around the whole SVG
+   viewport's origin, not the shape's own center, and the accent
+   triangle would visibly drift instead of pulsing in place. */
+.hero-intro__mark-accent {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Belt-and-braces alongside script.js's own reduced-motion check
+   (which skips ever clearing the `hidden` attribute at all): if
+   that check is ever wrong or bypassed, this is the backstop. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-intro { display: none !important; }
+}
+
 /* ---------- responsive ----------
    Short screens: trim the copy column so it stops overflowing its
    row. The services chips go first — least load-bearing thing here. */

@@ -558,6 +558,29 @@
   </div>
 </div>
 
+<!-- Hero entrance overlay — painted on top of the already-fully-rendered
+     hero and nav, never a replacement for them. Starts `hidden` via the
+     plain HTML attribute, not a CSS class: script.js is the only thing
+     that ever removes it, after confirming reduced-motion is off and
+     this session hasn't already played it. If that script never runs,
+     this stays hidden forever and nothing about the real hero or nav
+     changes — same safety principle as the .js-reveal pattern used for
+     scroll-reveals elsewhere, applied here to a decorative addition
+     instead of real content. aria-hidden and pointer-events:none (see
+     styles.css) throughout: it never gains focus and never blocks a
+     click on whatever real element happens to sit underneath it. -->
+<div class="hero-intro" id="heroIntro" aria-hidden="true" hidden>
+  <div class="hero-intro__backdrop"></div>
+  <div class="hero-intro__grid"></div>
+  <div class="hero-intro__mark" id="heroIntroMark">
+    <svg viewBox="0 0 232 200" aria-hidden="true">
+      <path class="hero-intro__mark-white" fill="#ffffff" d="M115.47 0 L137.99 39 L45.05 200 L0 200 Z"/>
+      <path class="hero-intro__mark-white" fill="#ffffff" d="M154 66 L231.36 200 L184 200 L130.33 107 Z"/>
+      <path class="hero-intro__mark-accent" fill="#FF8200" d="M115.47 134 L153.57 200 L77.37 200 Z"/>
+    </svg>
+  </div>
+</div>
+
 <script src="/storm-autocomplete.js"></script>
 <script src="/home-storm-search.js"></script>
 <script src="/script.js?v=__ASSET_VER__"></script>
