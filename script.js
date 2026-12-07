@@ -689,8 +689,17 @@
   /* Homepage hero entrance: the sticky hero's .fx elements (badge, h1,
      lede, cta, chips, panel, band) start at opacity:0 and only reveal
      via the body.anim/body.go keyframes in styles.css. No-ops on every
-     page but index.html, since <body class="anim"> is only set there. */
-  if (document.body.classList.contains("anim")) {
+     page but index.html, since <body class="anim"> is only set there.
+     Pulled out to a named function (not run inline) because the mark
+     entrance below needs to delay this, not skip it — it still reuses
+     these exact keyframes unchanged, just starts them later so the
+     reveal overlaps the tail of the mark's travel instead of finishing
+     under the overlay before the overlay's even begun fading. */
+  var heroFxStarted = false;
+  function startHeroFx() {
+    if (heroFxStarted) return;
+    heroFxStarted = true;
+    if (!document.body.classList.contains("anim")) return;
     window.requestAnimationFrame(function () {
       window.requestAnimationFrame(function () {
         document.body.classList.add("go");
@@ -705,38 +714,61 @@
   }
 
   /* Hero entrance: the logo mark starts large and centered on the
-     hero's own grid, then travels to its real nav position over
-     ~900ms while the overlay's own backdrop fades away. The hero and
-     nav underneath are the real, already-fully-rendered page — see
-     the comment on #heroIntro in index.html for why this is an
-     overlay painted on top rather than something the real hero/nav
-     wait behind. Every guard below is a reason to leave the overlay
-     exactly as it started (hidden): there is no code path here that
-     hides anything that was already visible. */
-  (function () {
-    if (reduceMotion) return;
+     hero's own grid, then travels to its real nav position while an
+     opaque backdrop fades away to reveal the hero underneath (which
+     starts its own normal fade-in, startHeroFx() above, timed to
+     begin partway through the travel rather than before or after it —
+     see HERO_FX_DELAY). The hero and nav underneath are the real,
+     already-fully-rendered page — see the comment on #heroIntro in
+     index.html for why this is an overlay painted on top rather than
+     something the real hero/nav wait behind. Every guard below is a
+     reason to leave the overlay exactly as it started (hidden): there
+     is no code path here that hides anything that was already
+     visible, and whichever guard returns early still calls
+     startHeroFx() immediately after, so the normal (non-entrance)
+     reveal always still happens. */
+  function runHeroEntrance(opts) {
+    opts = opts || {};
+    if (!opts.force && reduceMotion) return startHeroFx();
     if (!document.body.classList.contains("anim")) return; // index.html only
 
     var SESSION_KEY = "apex:heroIntroSeen";
-    try {
-      if (sessionStorage.getItem(SESSION_KEY)) return;
-    } catch (e) {
-      // Storage blocked (private browsing, locked-down profile, etc.) —
-      // skip the entrance rather than risk replaying it every single
-      // page view for visitors in that state.
-      return;
+    if (!opts.force) {
+      try {
+        if (sessionStorage.getItem(SESSION_KEY)) return startHeroFx();
+      } catch (e) {
+        // Storage blocked (private browsing, locked-down profile, etc.) —
+        // skip the entrance rather than risk replaying it every single
+        // page view for visitors in that state.
+        return startHeroFx();
+      }
     }
 
     var intro = document.getElementById("heroIntro");
     var mark = document.getElementById("heroIntroMark");
     var hero = document.querySelector(".hero");
     var navLogo = document.querySelector(".logo-lockup");
-    if (!intro || !mark || !hero || !navLogo) return;
-    if (typeof mark.animate !== "function") return; // no Web Animations API
+    if (!intro || !mark || !hero || !navLogo) return startHeroFx();
+    if (typeof mark.animate !== "function") return startHeroFx(); // no Web Animations API
 
     var heroRect = hero.getBoundingClientRect();
     var navRect = navLogo.getBoundingClientRect();
-    if (!heroRect.width || !navRect.width) return; // hero/nav not laid out yet
+    if (!heroRect.width || !navRect.width) return startHeroFx(); // hero/nav not laid out yet
+
+    // Cancel anything left over from a previous run — only reachable
+    // via .replay(), since a normal visit only ever gets here once,
+    // but a developer calling .replay() twice in a row shouldn't
+    // layer a second set of animations on top of the first.
+    [
+      intro.querySelector(".hero-intro__grid"),
+      intro.querySelector(".hero-intro__backdrop"),
+      mark,
+      mark.querySelector(".hero-intro__mark-accent"),
+    ].forEach(function (el) {
+      el.getAnimations().forEach(function (a) {
+        a.cancel();
+      });
+    });
 
     // Start: large, centered in the hero's own box. Capped at 288px
     // (six squares of the hero's 48px grid) so it never reads as
@@ -772,24 +804,35 @@
       return "translate(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px) scale(" + (s0 * localScale).toFixed(4) + ")";
     }
 
+    // speed multiplies every duration below, read fresh on every run
+    // (not cached at load) so window.__apexEntrance.speed can be set
+    // from the console before calling .replay(). 1 = the shipped
+    // timing; 0.1 = slow enough to actually watch each phase.
+    var SPEED = (window.__apexEntrance && window.__apexEntrance.speed) || 1;
+    var DURATION = 1700 * SPEED;
+    var GRID_REVEAL = 350 * SPEED;
+    var MARK_FADE_START = 250 * SPEED;
+    var MARK_FADE_END = 700 * SPEED;
+    var HOLD_END = 1000 * SPEED;
+    var HERO_FX_DELAY = 1500 * SPEED; // backdrop starts fading here too — same moment, same reasoning
+
     intro.hidden = false;
 
-    var DURATION = 900;
     // Easing goes on each keyframe (the segment FROM that keyframe to
     // the next), never as a single top-level option: confirmed live
     // that a top-level easing on a multi-keyframe animation distorts
-    // hold/plateau segments in this environment — e.g. the mark's
-    // 0-150ms "stay invisible" hold was already ~90% opacity by 100ms
-    // with a top-level cubic-bezier, because the easing was being
-    // applied across the whole 0-1 timeline rather than per segment.
-    // Per-keyframe easing (last keyframe needs none — nothing follows
-    // it) is what actually keeps a flat segment flat regardless of
-    // what easing neighboring segments use.
+    // hold/plateau segments in this environment — e.g. an earlier pass
+    // at this had the mark's "stay invisible" hold already ~90%
+    // opacity a ninth of the way through it, because the easing was
+    // being applied across the whole 0-1 timeline rather than per
+    // segment. Per-keyframe easing (last keyframe needs none — nothing
+    // follows it) is what actually keeps a flat segment flat
+    // regardless of what easing neighboring segments use.
     var animations = [
       intro.querySelector(".hero-intro__grid").animate(
         [
           { clipPath: "circle(0% at 50% 50%)", offset: 0, easing: "ease-out" },
-          { clipPath: "circle(75vmax at 50% 50%)", offset: 200 / DURATION, easing: "linear" },
+          { clipPath: "circle(75vmax at 50% 50%)", offset: GRID_REVEAL / DURATION, easing: "linear" },
           { clipPath: "circle(75vmax at 50% 50%)", offset: 1 },
         ],
         { duration: DURATION, fill: "forwards" }
@@ -797,7 +840,7 @@
       intro.querySelector(".hero-intro__backdrop").animate(
         [
           { opacity: 1, offset: 0, easing: "linear" },
-          { opacity: 1, offset: 500 / DURATION, easing: "ease-out" },
+          { opacity: 1, offset: HERO_FX_DELAY / DURATION, easing: "ease-out" },
           { opacity: 0, offset: 1 },
         ],
         { duration: DURATION, fill: "forwards" }
@@ -805,26 +848,31 @@
       mark.animate(
         [
           { opacity: 0, transform: flip(0.92), offset: 0, easing: "linear" },
-          { opacity: 0, transform: flip(0.92), offset: 150 / DURATION, easing: "ease-out" },
-          { opacity: 1, transform: flip(1), offset: 400 / DURATION, easing: "linear" },
-          { opacity: 1, transform: flip(1), offset: 500 / DURATION, easing: "cubic-bezier(0.22, 0.9, 0.3, 1)" },
+          { opacity: 0, transform: flip(0.92), offset: MARK_FADE_START / DURATION, easing: "ease-out" },
+          { opacity: 1, transform: flip(1), offset: MARK_FADE_END / DURATION, easing: "linear" },
+          // Travel gets the longest, slowest-out easing of any segment
+          // here on purpose — everything else is a quick beat, this is
+          // the one motion meant to read as settling into place, not
+          // snapping there.
+          { opacity: 1, transform: flip(1), offset: HOLD_END / DURATION, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
           { opacity: 1, transform: "translate(0px, 0px) scale(1)", offset: 1 },
         ],
         { duration: DURATION, fill: "forwards" }
       ),
-      // The accent triangle settling late: a quick scale pulse starting
-      // right where the main mark finishes its fade/scale-in, layered
-      // on top rather than replacing it — the parent's opacity/scale
-      // already applies, this only adds the extra beat.
+      // The accent triangle settling late: a quick scale pulse inside
+      // the hold (700-1000ms), not stretched to fill it — "a small
+      // accent beat," not a second main event.
       mark.querySelector(".hero-intro__mark-accent").animate(
         [
           { transform: "scale(1)", offset: 0, easing: "ease-out" },
           { transform: "scale(1.18)", offset: 0.5, easing: "ease-in" },
           { transform: "scale(1)", offset: 1 },
         ],
-        { duration: 100, delay: 400, fill: "forwards" }
+        { duration: 150 * SPEED, delay: MARK_FADE_END, fill: "forwards" }
       ),
     ];
+
+    var heroFxTimer = window.setTimeout(startHeroFx, HERO_FX_DELAY);
 
     var finished = false;
     function finish() {
@@ -842,6 +890,13 @@
       interruptEvents.forEach(function (evt) {
         window.removeEventListener(evt, finish, true);
       });
+      // Finishing the overlay animations above only affects the
+      // overlay itself — without this, an early interrupt (before
+      // HERO_FX_DELAY has elapsed) would cancel the overlay but never
+      // start the hero's own reveal, leaving it pinned at opacity:0
+      // forever (body.anim never gets body.go to animate against).
+      window.clearTimeout(heroFxTimer);
+      startHeroFx();
     }
 
     // Any of these, anywhere on the page, jumps straight to final
@@ -853,7 +908,43 @@
     });
 
     window.setTimeout(finish, DURATION + 50);
-  })();
+  }
+
+  /* Console-only tuning hook, no UI: window.__apexEntrance.speed
+     multiplies every duration above (read live each run, see SPEED
+     inside runHeroEntrance — set it before calling .replay(), not
+     after). .replay() clears the session flag and reruns the
+     entrance regardless of reduced-motion or whether it already
+     played — an explicit console call is itself the "yes, show me
+     this again" a real visit would otherwise need sessionStorage or a
+     motion preference to arrive at. Exposed whenever this is actually
+     index.html, not gated behind reduced-motion/session checks like
+     the automatic run below is — those are preferences for a real
+     visit, not limits on what a developer can ask to see. */
+  if (document.body.classList.contains("anim")) {
+    window.__apexEntrance = {
+      speed: 1,
+      replay: function () {
+        try {
+          sessionStorage.removeItem("apex:heroIntroSeen");
+        } catch (e) {}
+        // Puts the hero's own fade (startHeroFx) back to its pre-run
+        // state too, not just the overlay — without this, a second
+        // .replay() would show the mark travel again but the hero
+        // content behind it would already be sitting at opacity:1
+        // from the first run, since startHeroFx() only ever runs
+        // once per heroFxStarted. body.anim back on (go off) so the
+        // .fx elements are actually hidden again going into it, same
+        // as a real fresh load.
+        heroFxStarted = false;
+        document.body.classList.remove("go");
+        document.body.classList.add("anim");
+        runHeroEntrance({ force: true });
+      },
+    };
+  }
+
+  runHeroEntrance();
 
   /* Hero video handoff: the long "story" clip (inspection through
      finished house) plays once, then crossfades into a short looping
