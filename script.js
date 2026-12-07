@@ -1338,4 +1338,52 @@
     }
   })();
 
+  /* Hero headline — per-character reveal, page load only, never on
+     scroll. Replaces the old per-line apexHeadY/apexHeadO entrance
+     animation (removed from styles.css) rather than running
+     alongside it — this starts at the exact same moment
+     (HERO_FX_DELAY, matched below) the hero-intro overlay finishes
+     fading, so the headline animates exactly once.
+
+     .js-chars-split is the opt-in gate (fifth JS-revealed element,
+     same pattern as .js-reveal): every hiding style in styles.css is
+     scoped under it, added only once splitting has actually
+     succeeded. If this never runs — JS disabled, throws before this
+     point, reduced motion — the h1's real markup (plain visible text
+     inside .ln spans) is what renders, same as before this feature
+     existed. */
+  (function () {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var h1 = document.querySelector(".hero h1");
+    if (!h1) return;
+    var lineSpans = h1.querySelectorAll(".ln > span");
+    if (!lineSpans.length) return;
+
+    var globalIndex = 0;
+    lineSpans.forEach(function (lineSpan) {
+      var text = lineSpan.textContent;
+      lineSpan.textContent = "";
+      Array.prototype.forEach.call(text, function (ch) {
+        var charSpan = document.createElement("span");
+        charSpan.className = "char";
+        charSpan.setAttribute("aria-hidden", "true");
+        charSpan.style.setProperty("--char-i", globalIndex);
+        // Preserve spaces visibly — a bare space inside an
+        // inline-block span collapses to nothing in some browsers.
+        charSpan.textContent = ch === " " ? " " : ch;
+        lineSpan.appendChild(charSpan);
+        globalIndex++;
+      });
+    });
+
+    document.documentElement.classList.add("js-chars-split");
+
+    var SPEED = (window.__apexEntrance && window.__apexEntrance.speed) || 1;
+    var HERO_FX_DELAY = 1500 * SPEED; // matches the hero-intro overlay's own fade start
+    window.setTimeout(function () {
+      h1.classList.add("is-visible");
+    }, HERO_FX_DELAY);
+  })();
+
 })();
