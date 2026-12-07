@@ -1015,7 +1015,9 @@
 
 
   /* Recent Work — full-bleed immersive autoplay (roof replacement
-     photos). Three layers (backdrop/photo/copy, see styles.css);
+     photos). Two layers (photo/copy, see styles.css — the dark
+     version's blurred full-bleed backdrop was dropped along with the
+     dark surface itself; white space does that layer's old job);
      this drives which of the 5 states is current and how far into
      its own entrance/hold/dwell it is, time-based via rAF since
      there's no scroll position to read. Starts when the section
@@ -1030,11 +1032,10 @@
     var section = document.getElementById("recent-work");
     if (!section) return;
 
-    var backdrops = Array.prototype.slice.call(section.querySelectorAll(".recent-work__backdrop"));
     var photos = Array.prototype.slice.call(section.querySelectorAll(".recent-work__photo"));
     var stages = Array.prototype.slice.call(section.querySelectorAll(".recent-work__stage"));
     var progressBar = document.getElementById("recentWorkProgressBar");
-    if (photos.length !== 5 || backdrops.length !== 5) return;
+    if (photos.length !== 5) return;
 
     // Dwell — live-read every frame, console-tunable. These are the
     // ms figures from the brief (3.2/2.8/5.0/3.6/4.0s); they do NOT
@@ -1044,7 +1045,6 @@
     var WIPE_MS = 700;
     var WIPE_HOLD_MS = 600;
     var CROSSFADE_MS = 900;
-    var BACKDROP_OPACITY = 0.22;
     var CLICK_PAUSE_MS = 8000;
 
     // Per-state behavior. kind 'cut' = instant swap, no entrance ramp
@@ -1115,7 +1115,6 @@
 
       for (var i = 0; i < 5; i++) {
         var photo = photos[i];
-        var backdrop = backdrops[i];
         var opacity;
         if (i === currentIndex) {
           opacity = isWipe ? 1 : entranceVisual;
@@ -1125,7 +1124,6 @@
           opacity = 0;
         }
         photo.style.opacity = opacity.toFixed(4);
-        backdrop.style.opacity = (opacity * BACKDROP_OPACITY).toFixed(4);
 
         if (i === 3) {
           var wipeVal = isWipe ? entranceVisual : prevIndex === 3 ? 1 : 0;
