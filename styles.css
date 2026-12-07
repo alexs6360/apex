@@ -2620,11 +2620,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
      works if this one lands light between them. */
   background: #ffffff;
   color: #000000;
-  /* Page-rhythm pass set this to 46px top/bottom. Seam pass: top
-     bumped to 85px for the seam's deepest dip — bottom stays 46px
-     (the founder->area wedge lives in area's own top padding, not
-     founder's bottom). Height cost: +39px (was 0.62vh, now ~0.67vh). */
-  padding-top: 95px;
+  /* Page-rhythm pass set this to 46px top/bottom. Seam pass v2: rise
+     corrected to 36px at 1280 — clearance reclaimed: 46 + 36 = 82px
+     top, down from 95px. Bottom stays 46px (the founder->area
+     clip-path lives on area's own top edge, not founder's bottom).
+     Height cost: +36px (was 0.62vh, now ~0.67vh). */
+  padding-top: 82px;
   padding-bottom: 46px;
 }
 
@@ -2842,11 +2843,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   background-image: linear-gradient(rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0.03));
   color: #000000;
   /* Page-rhythm pass set this to 27px top/bottom (confirmed live: the
-     form card holds without crowding). Seam pass: top bumped to 85px
-     for the seam's deepest dip — bottom stays 27px (the contact->
-     footer wedge lives in footer's own top padding, not contact's
-     bottom). Height cost: +58px (was 0.95vh, now ~1.02vh). */
-  padding-top: 95px;
+     form card holds without crowding). Seam pass v2: rise corrected
+     to 36px at 1280 — clearance reclaimed: 27 + 36 = 63px top, down
+     from 95px. Bottom stays 27px (the contact->footer clip-path
+     lives on footer's own top edge, not contact's bottom). Height
+     cost: +36px (was 0.95vh, now ~1.00vh). */
+  padding-top: 63px;
   padding-bottom: 27px;
 }
 
@@ -3192,9 +3194,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   /* border-top hairline removed (seam pass): the contact->footer seam
      is now the falling angled divider below, no hairline on it per
      the brief (the apex is the only seam that gets one). */
-  /* Page-rhythm pass set this to 59px/26px. Seam pass: top bumped to
-     85px for the seam's deepest dip — bottom stays 26px (nothing
-     below footer). Height cost: +26px (was 0.50vh, now ~0.57vh). */
+  /* Page-rhythm pass set this to 59px/26px. Seam pass v2: rise
+     corrected to 36px at 1280 — clearance: 59 + 36 = 95px top
+     (unchanged from the prior value by coincidence: the old 85px-rise
+     clearance of 95px already matched this new 59+36 sum). Bottom
+     stays 26px (nothing below footer). Height cost: +36px (was
+     0.50vh, now ~0.55vh). */
   padding-block: 95px 26px;
 }
 
@@ -3424,13 +3429,14 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   position: relative;
   overflow: hidden;
   color: var(--paper);
-  /* Page-rhythm pass set this to 30px top/bottom. Seam pass: top
-     bumped to 85px (the seam's deepest dip at 1280 wide) so the apex
-     wedge doesn't crowd the radar panel/form — bottom stays 30px,
-     unaffected (the next seam's wedge lives in recent-work's own top
-     padding, not storm-check's bottom — see the seam system below).
-     Height cost: +55px (was 0.60vh, now ~0.69vh). */
-  padding-top: 95px;
+  /* Page-rhythm pass set this to 30px top/bottom. Seam pass v2:
+     rise corrected from 85px to 36px at 1280 (2.8125vw, a constant
+     1.6deg) — clearance reclaimed to match: 30 + 36 = 66px top, down
+     from the earlier 95px. Bottom stays 30px, unaffected (the next
+     seam's clip-path lives on recent-work's own top edge, not
+     storm-check's bottom). Height cost: +36px (was 0.60vh, now
+     ~0.64vh). */
+  padding-top: 66px;
   padding-bottom: 30px;
 }
 
@@ -4541,65 +4547,36 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 /* ============================================================
    Section seams — one system
    ============================================================
-   3.8deg at every boundary (the roof pitch), direction alternating
-   so the page doesn't drift one way down the scroll. Replaces four
-   different treatments (two fades, two masked gradients, a hard cut,
-   a hairline border) across seven boundaries.
-
-   Rise is expressed in vw, not px, so the ANGLE stays constant at
-   any width rather than the pixel rise: tan(3.8deg) = 0.0664, so
-   6.64vw = 85px at 1280 wide, ~79.7px at 1200 — same angle, smaller
-   rise, exactly as intended.
-
-   Each wedge is painted in the LOWER section's own top padding using
-   the UPPER section's color — it never overlaps the upper section's
-   box, so only the lower section needs extra clearance (see the
-   padding bumps on storm-check/founder/contact/footer above, each
-   commented with its height cost). storm-check/area's wedges use a
-   flat dark approximation of their photo backgrounds rather than the
-   photo itself — a flat-color seam, not a cropped-photo one.
-
-   Shape: a simple diagonal is a 3-point polygon — full height at the
-   deep edge, a single point (zero height) at the shallow edge.
-   "Rising left to right" reads as deep-on-the-left (the boundary
-   climbs as it moves right); "falling" is the mirror. The apex
-   (hero -> storm-check only) is the one exception: zero at both
-   edges, full rise at 43% width, needing a 4th point. */
+   1.6deg at every boundary (rise = 2.8125vw: 36px at 1280, 33.75px
+   at 1200, 40.5px at 1440 — constant angle, not constant pixels),
+   direction alternating so the page doesn't drift one way down the
+   scroll. clip-path on each LOWER section's own top edge + a
+   matching negative margin-top (so the clipped wedge overlaps the
+   section above rather than opening a gap — the upper section's own
+   real background, photo included, shows through the overlap
+   natively; no separate wedge-color element needed). */
 :root {
-  --seam-rise: 6.64vw;
+  --seam-rise: 2.8125vw;
 }
 
-#storm-check::before,
-#recent-work::before,
-#services::before,
-#founder::before,
-#area::before,
-#estimate::before,
-.footer::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--seam-rise);
-  pointer-events: none;
-  /* z-index:5, not 1 — several of these sections already use 0-2 for
-     their own background/grid/content layers (recent-work's photo
-     stack included), so a low value here risked losing a paint-order
-     tie and rendering underneath them instead of over their
-     background. 5 clears all of that while staying under anything
-     that would deliberately out-rank it later. */
-  z-index: 5;
+#storm-check,
+#recent-work,
+#services,
+#founder,
+#area,
+#estimate,
+.footer {
+  margin-top: calc(-1 * var(--seam-rise));
 }
 
-/* 1. hero -> storm-check: the apex, not a straight pitch — peaks at
-   43% width. Hero and storm-check's photo are both near-black, so
-   the hairline (::after, a stretched inline-SVG polyline tracing the
-   same bend) is structural: without it there is no visible seam at
-   all here, unlike the other six. */
-#storm-check::before {
-  background: #000000;
-  clip-path: polygon(0% 0%, 100% 0%, 43% 100%);
+/* 1. hero -> storm-check: the one exception — a ridge (roof peak),
+   not a straight pitch. Low at both edges, peak at the horizontal
+   midpoint — traces up (^), not a valley (v). Hairline (::after, an
+   inline-SVG polyline stretched to match) is structural here only:
+   hero and storm-check's photo are both near-black, with no visible
+   edge otherwise. */
+#storm-check {
+  clip-path: polygon(0 var(--seam-rise), 50% 0, 100% var(--seam-rise), 100% 100%, 0 100%);
 }
 #storm-check::after {
   content: "";
@@ -4610,48 +4587,36 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   height: var(--seam-rise);
   pointer-events: none;
   z-index: 6;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolyline points='0,0 43,100 100,0' fill='none' stroke='%23FF8200' stroke-width='2.4'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolyline points='0,100 50,0 100,100' fill='none' stroke='%23FF8200' stroke-width='5.56'/%3E%3C/svg%3E");
   background-size: 100% 100%;
 }
 
-/* 2. storm-check -> recent-work: rising left to right (deep on the
-   left). Wedge color is a flat approximation of storm-check's photo —
-   recent-work's copy column sits on the left (where the wedge is
-   deepest, and needs the clearance anyway); the photo column on the
-   right sits at the shallow/zero end, so it's never covered. */
-#recent-work::before {
-  background: #14171b;
-  clip-path: polygon(0% 0%, 100% 0%, 0% 100%);
+/* 2. storm-check -> recent-work: rising (right edge higher). */
+#recent-work {
+  clip-path: polygon(0 var(--seam-rise), 100% 0, 100% 100%, 0 100%);
 }
 
-/* 3. recent-work -> services: falling (deep on the right). */
-#services::before {
-  background: #ffffff;
-  clip-path: polygon(0% 0%, 100% 0%, 100% 100%);
+/* 3. recent-work -> services: falling (left edge higher). */
+#services {
+  clip-path: polygon(0 0, 100% var(--seam-rise), 100% 100%, 0 100%);
 }
 
-/* 4. services -> founder: rising (deep on the left). */
-#founder::before {
-  background: #000000;
-  clip-path: polygon(0% 0%, 100% 0%, 0% 100%);
+/* 4. services -> founder: rising. */
+#founder {
+  clip-path: polygon(0 var(--seam-rise), 100% 0, 100% 100%, 0 100%);
 }
 
-/* 5. founder -> area: falling (deep on the right). */
-#area::before {
-  background: #ffffff;
-  clip-path: polygon(0% 0%, 100% 0%, 100% 100%);
+/* 5. founder -> area: falling. */
+#area {
+  clip-path: polygon(0 0, 100% var(--seam-rise), 100% 100%, 0 100%);
 }
 
-/* 6. area -> contact: rising (deep on the left). Flat approximation
-   of area's photo, same reasoning as #2. */
-#estimate::before {
-  background: #14171b;
-  clip-path: polygon(0% 0%, 100% 0%, 0% 100%);
+/* 6. area -> contact: rising. */
+#estimate {
+  clip-path: polygon(0 var(--seam-rise), 100% 0, 100% 100%, 0 100%);
 }
 
-/* 7. contact -> footer: falling (deep on the right). No hairline —
-   only the apex gets one. */
-.footer::before {
-  background: #ffffff;
-  clip-path: polygon(0% 0%, 100% 0%, 100% 100%);
+/* 7. contact -> footer: falling. No hairline — only the apex gets one. */
+.footer {
+  clip-path: polygon(0 0, 100% var(--seam-rise), 100% 100%, 0 100%);
 }
