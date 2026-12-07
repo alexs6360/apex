@@ -4242,3 +4242,300 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
     z-index: 40;
   }
 }
+
+/* ============================================================
+   Recent Work — pinned scroll sequence, storm-check -> symptom-router
+   ============================================================
+   Standalone: flat top/bottom edges on purpose, no seam treatment
+   yet — that depends on measurements from this build (pin length,
+   panel width at the real breakpoints) that don't exist until this
+   ships. See script.js for the scroll-to-state math and the
+   window.__apexWork tuning hook. */
+
+.recent-work {
+  position: relative;
+  background: #000;
+  color: var(--paper);
+  /* No overflow:hidden here: it would make this section the
+     containing block .recent-work__sticky resolves "stuck" against
+     instead of the real viewport, breaking position:sticky across
+     the full pin height (confirmed live — the panel scrolled off
+     with the page instead of pinning). The panel itself already
+     clips its own image stack. */
+}
+
+/* Same module as .hero__grid/.storm-check__grid, but plain opacity —
+   not mix-blend-mode:overlay. Overlay collapses to the base color
+   over a flat black backdrop (confirmed on the hero-intro grid), and
+   this section has no photographic texture underneath to blend
+   against; storm-check/hero do. */
+.recent-work__grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.recent-work__head {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+.recent-work__head .eyebrow {
+  justify-content: center;
+}
+.recent-work__head h2 {
+  max-width: 20ch;
+  margin-inline: auto;
+}
+
+/* Tall scroll spacer — height is kept in sync with
+   window.__apexWork.pinLength (viewport-heights) by script.js on
+   every scroll/resize tick, so the console hook takes effect without
+   a reload. This value is just the pre-JS/no-JS fallback. */
+.recent-work__pin {
+  position: relative;
+  z-index: 1;
+  height: 500vh;
+}
+
+.recent-work__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+/* Contained, not full-bleed — same DPR-aware ceiling technique as
+   .hero .panel: width:auto with a max-width tuned for 2x DPR by
+   default, widened only once @media (max-resolution:1.5dppx)
+   confirms a 1x-ish display. No flush-to-edge margin math here like
+   the hero's — this panel has no adjacent copy column to share an
+   edge with, just centered in the black field. */
+.recent-work__panel {
+  position: relative;
+  /* width:100%, not auto: every child is position:absolute for the
+     crossfade/wipe stack, so there's no in-flow content left for
+     shrink-to-fit to measure, and .recent-work__sticky needs
+     align-items:center (not stretch) to center the ticks row below
+     it — the combination collapsed this to 0 width. 100% + max-width
+     gets the same DPR ceiling without depending on stretch. */
+  width: 100%;
+  max-width: 585px;
+  aspect-ratio: 1170 / 868;
+  margin-inline: auto;
+  background: #000;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  transform: scale(var(--rw-entry, 1));
+}
+@media (max-resolution: 1.5dppx) {
+  .recent-work__panel {
+    max-width: 1170px;
+  }
+}
+
+.recent-work__frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+/* No-JS/pre-JS fallback: show the first photo plainly rather than an
+   empty black box. */
+.recent-work__frame[data-index="0"] {
+  opacity: 1;
+}
+
+.recent-work__frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(var(--rw-scale, 1));
+}
+
+/* roof_3 -> roof_4 is the one pair that doesn't crossfade — see the
+   brief. --rw-wipe (0-1, set by script.js) drives a soft-edged mask
+   instead of opacity, so it reads as shingles going on rather than
+   two photos dissolving. .is-radial (expanding from the roof's own
+   center, toggled live via window.__apexWork.wipe) is the shipped
+   default — it won against this plain rule's linear sweep (angled to
+   the roof's near-vertical main ridge, measured off roof_4.jpg — see
+   script.js's alignment notes): the radial reveal keeps this
+   specific roof's pinwheel/hip symmetry intact at every point in the
+   transition, where the linear sweep just cuts across it at an angle
+   that doesn't track any real edge. Left in as the switchable
+   alternative, not deleted — that's what the tuning hook is for. */
+.recent-work__frame--wipe img {
+  -webkit-mask-image: linear-gradient(
+    91deg,
+    black calc(var(--rw-wipe, 0) * 140% - 40%),
+    transparent calc(var(--rw-wipe, 0) * 140% - 40% + 40%)
+  );
+  mask-image: linear-gradient(
+    91deg,
+    black calc(var(--rw-wipe, 0) * 140% - 40%),
+    transparent calc(var(--rw-wipe, 0) * 140% - 40% + 40%)
+  );
+}
+.recent-work__frame--wipe.is-radial img {
+  -webkit-mask-image: radial-gradient(
+    circle at 48% 48%,
+    black calc(var(--rw-wipe, 0) * 85%),
+    transparent calc(var(--rw-wipe, 0) * 85% + 22%)
+  );
+  mask-image: radial-gradient(
+    circle at 48% 48%,
+    black calc(var(--rw-wipe, 0) * 85%),
+    transparent calc(var(--rw-wipe, 0) * 85% + 22%)
+  );
+}
+
+/* Static alignment correction for roof_4 only: it's the same house
+   from nearly the same position as roof_3, but measured ~22.5%
+   larger and rotated ~8.5deg against roof_3 (two matched pipe-boot
+   vents, not eyeballed — see script.js). Composes with --rw-scale
+   (breathing) rather than replacing it — both are plain transform
+   functions in the same list. */
+.recent-work__frame[data-index="3"] img {
+  transform: scale(var(--rw-scale, 1)) rotate(-8.5deg) scale(1.225);
+  transform-origin: 26% 49%;
+}
+
+/* roof_5 is 796x460, well under the other four's ~1170px source —
+   upscaling it to fill the same box the others cover would look
+   soft next to them. object-fit:contain plus a hard cap at its own
+   native size instead: it sits smaller inside the panel, the black
+   field around it reads as the "pulled back" frame rather than a
+   letterbox. */
+.recent-work__frame--contain img {
+  /* width/height:100% capped by max-width/max-height at exactly
+     roof_5's native size: both caps land together (796x460 is this
+     image's own ratio), so the box can shrink to fit a narrower
+     panel but never grows past native pixels. object-fit:contain is
+     the belt-and-suspenders in case that box ends up off-ratio for
+     any reason — plain width:auto/height:auto here (the first
+     attempt) sized the element to its full 796x460 intrinsic size
+     regardless of the panel's own box, which only reads as "contain"
+     when the panel happens to be larger in both dimensions; at 2x
+     DPR (585px panel) it silently overflowed and got cropped by the
+     panel's overflow:hidden instead of letterboxing. */
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  max-width: 796px;
+  max-height: 460px;
+  object-fit: contain;
+  transform: translate(-50%, -50%) scale(var(--rw-scale, 1));
+}
+
+.recent-work__caption {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 18px;
+  z-index: 2;
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transform: translateY(12px);
+  /* The lag itself: script.js sets this opacity/transform instantly
+     every scroll tick (no easing of its own), and this transition is
+     what makes the caption visibly trail the image instead of
+     tracking it 1:1 — same mechanism as
+     .symptom-router-photo-img's transition, just carrying the lag
+     instead of a hover crossfade. */
+  transition: opacity 260ms ease-out, transform 260ms ease-out;
+}
+.recent-work__frame[data-index="0"] .recent-work__caption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.recent-work__ticks {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+}
+.recent-work__tick {
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: background 200ms ease;
+}
+.recent-work__tick.is-active {
+  background: var(--signal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Five states stacked plainly, no pin — per the brief. script.js's
+     module bails out entirely under reduced motion (same convention
+     as the hero entrance/parallax), so nothing here fights an
+     inline style; this is the whole fallback. */
+  .recent-work__pin {
+    height: auto;
+  }
+  .recent-work__sticky {
+    position: static;
+    height: auto;
+    display: block;
+  }
+  .recent-work__panel {
+    max-width: 1170px;
+    aspect-ratio: auto;
+    transform: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .recent-work__frame {
+    position: relative;
+    inset: auto;
+    opacity: 1;
+    margin-bottom: 28px;
+  }
+  .recent-work__frame img {
+    position: relative;
+    inset: auto;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: none;
+    transform: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .recent-work__caption {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    opacity: 1;
+    transform: none;
+    transition: none;
+    text-shadow: none;
+    margin-top: 10px;
+  }
+  .recent-work__ticks {
+    display: none;
+  }
+}

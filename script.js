@@ -1013,4 +1013,167 @@
     v.addEventListener("error", startLoop);
   })();
 
+  /* Recent Work — pinned scroll sequence (roof replacement photos).
+     .recent-work__pin is a tall spacer; .recent-work__sticky pins via
+     position:sticky while scroll progress through the spacer (p, 0-1)
+     picks which of the 5 states is active and how far into its own
+     dwell/transition it is. Everything here is a function of scroll
+     position read fresh each tick — nothing on a timer. Reduced
+     motion bails out entirely (below), leaving the CSS fallback (five
+     states stacked, no pin) as the only thing in effect — same
+     convention as the hero entrance/parallax modules above. */
+  (function () {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var pin = document.getElementById("recentWorkPin");
+    var panel = document.getElementById("recentWorkPanel");
+    if (!pin || !panel) return;
+
+    var frames = Array.prototype.slice.call(panel.querySelectorAll(".recent-work__frame"));
+    var captions = Array.prototype.slice.call(panel.querySelectorAll(".recent-work__caption"));
+    var ticks = Array.prototype.slice.call(pin.querySelectorAll(".recent-work__tick"));
+    if (frames.length !== 5) return;
+
+    var DEFAULT_DWELL = [18, 17, 30, 20, 15];
+    var DEFAULT_PIN_LENGTH = 5; // viewport heights — tuned by feel, see the report
+    // Share of each state's own scroll range spent transitioning in
+    // (crossfade or wipe) before the breathing/hold phase takes over.
+    var ENTRANCE_FRACTION = 0.28;
+    // Caption ramp starts this far into the same range, so it's
+    // visibly a beat behind the image (picture leads).
+    var CAPTION_LAG = 0.1;
+
+    /* Console-only tuning hook, no UI: dwell/pinLength/wipe are read
+       live every scroll tick below, not cached here, so changing them
+       in DevTools takes effect on the next scroll event with no
+       rebuild. */
+    window.__apexWork = window.__apexWork || {
+      dwell: DEFAULT_DWELL.slice(),
+      pinLength: DEFAULT_PIN_LENGTH,
+      // Radial won against linear — see the report: it keeps this
+      // roof's own pinwheel/hip symmetry intact at every point in the
+      // reveal, where a straight-line wipe just cuts across it.
+      wipe: "radial",
+    };
+
+    function smoothstep(t) {
+      t = Math.min(Math.max(t, 0), 1);
+      return t * t * (3 - 2 * t);
+    }
+
+    function dwellBounds() {
+      var cfg = window.__apexWork && window.__apexWork.dwell;
+      var d = cfg && cfg.length === 5 ? cfg : DEFAULT_DWELL;
+      var sum = d[0] + d[1] + d[2] + d[3] + d[4];
+      if (!sum) {
+        d = DEFAULT_DWELL;
+        sum = 100;
+      }
+      var bounds = [0];
+      var acc = 0;
+      for (var i = 0; i < 5; i++) {
+        acc += d[i];
+        bounds.push(acc / sum);
+      }
+      return bounds; // [0, b1, b2, b3, b4, 1]
+    }
+
+    function applyPinHeight() {
+      var vh = (window.__apexWork && window.__apexWork.pinLength) || DEFAULT_PIN_LENGTH;
+      pin.style.height = vh * 100 + "vh";
+    }
+
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+
+    function update() {
+      ticking = false;
+      applyPinHeight();
+
+      var rect = pin.getBoundingClientRect();
+      var scrollable = rect.height - window.innerHeight;
+      var p = scrollable > 0 ? -rect.top / scrollable : 0;
+      p = Math.min(Math.max(p, 0), 1);
+
+      var bounds = dwellBounds();
+      var isRadial = (window.__apexWork && window.__apexWork.wipe) === "radial";
+
+      // Entry beat: panel scales 0.96 -> 1.00 over the first 4% of
+      // overall progress, as the pin engages.
+      var entryP = smoothstep(p / 0.04);
+      panel.style.setProperty("--rw-entry", (0.96 + 0.04 * entryP).toFixed(4));
+
+      var activeIndex = 0;
+      var entrances = [];
+      var holds = [];
+      var locals = [];
+      for (var i = 0; i < 5; i++) {
+        var start = bounds[i],
+          end = bounds[i + 1];
+        var span = end - start || 0.0001;
+        var local = (p - start) / span;
+        locals[i] = local;
+        if (p >= start) activeIndex = i;
+
+        if (i === 0) {
+          entrances[i] = 1;
+          holds[i] = Math.min(Math.max(local, 0), 1);
+        } else {
+          entrances[i] = smoothstep(local / ENTRANCE_FRACTION);
+          holds[i] = Math.min(Math.max((local - ENTRANCE_FRACTION) / (1 - ENTRANCE_FRACTION), 0), 1);
+        }
+      }
+
+      for (var j = 0; j < 5; j++) {
+        var frame = frames[j];
+        if (j === 3) {
+          // roof_3 -> roof_4: stay opaque the instant its own range
+          // starts and let the mask (not opacity) do the reveal.
+          frame.style.opacity = locals[j] >= 0 ? 1 : 0;
+          frame.style.setProperty("--rw-wipe", entrances[j].toFixed(4));
+          frame.classList.toggle("is-radial", isRadial);
+        } else {
+          frame.style.opacity = entrances[j].toFixed(4);
+        }
+
+        // Breathing: 1.00 -> 1.04 while held, except the closing
+        // frame (roof_5), which pulls back 1.06 -> 1.00 instead, so
+        // the sequence widens out at the end rather than pushing in.
+        var scale = j === 4 ? 1.06 - 0.06 * holds[j] : 1 + 0.04 * holds[j];
+        frame.style.setProperty("--rw-scale", scale.toFixed(4));
+
+        var caption = captions[j];
+        if (caption) {
+          // Trails the image in (CAPTION_LAG) and, since captions
+          // have no opaque backdrop of their own, must also fade back
+          // OUT as the next state's image starts entering — otherwise
+          // two captions sit on top of each other mid-crossfade. The
+          // image stack doesn't need this: later frames just cover
+          // earlier ones. Text doesn't.
+          var capIn = j === 0 ? (locals[j] >= 0 ? 1 : 0) : smoothstep((locals[j] - CAPTION_LAG) / ENTRANCE_FRACTION);
+          var nextEntrance = j < 4 ? entrances[j + 1] : 0;
+          var capP = Math.max(0, capIn - nextEntrance);
+          caption.style.opacity = capP.toFixed(4);
+          caption.style.transform = "translateY(" + (12 * (1 - capP)).toFixed(2) + "px)";
+        }
+      }
+
+      ticks.forEach(function (t, idx) {
+        t.classList.toggle("is-active", idx === activeIndex);
+      });
+    }
+
+    applyPinHeight();
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", function () {
+      applyPinHeight();
+      update();
+    }, { passive: true });
+  })();
+
 })();
