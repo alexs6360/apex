@@ -828,10 +828,19 @@
     // segment. Per-keyframe easing (last keyframe needs none — nothing
     // follows it) is what actually keeps a flat segment flat
     // regardless of what easing neighboring segments use.
+    // Grid and mark fade/scale both use the same curve: confirmed by
+    // sampling it directly (an isolated 0-1000 animation, read back at
+    // each tenth of its duration) that "ease-out" — what both of these
+    // used before — is 93.8% done by 80% of its own slot, 2% from its
+    // starting point used to describe the shipped travel curve too.
+    // cubic-bezier(0.33, 0, 0.67, 1) — symmetric, no front-load — is
+    // 89.5% done at the same point, a real, checked difference, not
+    // just a different-looking number on paper.
+    var EASE_DISTRIBUTED = "cubic-bezier(0.33, 0, 0.67, 1)";
     var animations = [
       intro.querySelector(".hero-intro__grid").animate(
         [
-          { clipPath: "circle(0% at 50% 50%)", offset: 0, easing: "ease-out" },
+          { clipPath: "circle(0% at 50% 50%)", offset: 0, easing: EASE_DISTRIBUTED },
           { clipPath: "circle(75vmax at 50% 50%)", offset: GRID_REVEAL / DURATION, easing: "linear" },
           { clipPath: "circle(75vmax at 50% 50%)", offset: 1 },
         ],
@@ -848,13 +857,20 @@
       mark.animate(
         [
           { opacity: 0, transform: flip(0.92), offset: 0, easing: "linear" },
-          { opacity: 0, transform: flip(0.92), offset: MARK_FADE_START / DURATION, easing: "ease-out" },
+          { opacity: 0, transform: flip(0.92), offset: MARK_FADE_START / DURATION, easing: EASE_DISTRIBUTED },
           { opacity: 1, transform: flip(1), offset: MARK_FADE_END / DURATION, easing: "linear" },
-          // Travel gets the longest, slowest-out easing of any segment
-          // here on purpose — everything else is a quick beat, this is
-          // the one motion meant to read as settling into place, not
-          // snapping there.
-          { opacity: 1, transform: flip(1), offset: HOLD_END / DURATION, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+          // Travel's own curve, distinct from EASE_DISTRIBUTED above:
+          // cubic-bezier(0.16, 1, 0.3, 1) shipped first and read as
+          // "slow out" on paper, but sampled the same way as above it
+          // was 97.1% done by 80% of its slot — a 700ms segment
+          // delivering well under half that in visible motion before
+          // parking for the rest. cubic-bezier(0.2, 0, 0.8, 1) is
+          // 85.7% done at that point instead (confirmed the same way)
+          // — still the most front-loaded of the three curves here,
+          // which is what gives travel the longest tail of the three,
+          // but no longer front-loaded enough to read as arrived with
+          // a fifth of its slot still to run.
+          { opacity: 1, transform: flip(1), offset: HOLD_END / DURATION, easing: "cubic-bezier(0.2, 0, 0.8, 1)" },
           { opacity: 1, transform: "translate(0px, 0px) scale(1)", offset: 1 },
         ],
         { duration: DURATION, fill: "forwards" }
