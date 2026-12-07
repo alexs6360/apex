@@ -1243,7 +1243,26 @@
   (function () {
     if (reduceMotion) return;
     if (typeof Lenis === "undefined") return;
-    var lenis = new Lenis({ duration: 1.0 });
+    // lerp, not duration — the two are alternative modes and Lenis
+    // doesn't need both. 0.14 matches the prototype this was signed
+    // off from; duration:1.0 (the previous value) read as sluggish.
+    var lenis = new Lenis({ lerp: 0.14 });
+
+    /* Console-only tuning hook, no UI: window.__apexScroll.lerp reads
+       back whatever's currently set, and assigning it re-applies to
+       the live instance immediately — no rebuild, no reload. */
+    Object.defineProperty(window, "__apexScroll", {
+      value: {
+        get lerp() {
+          return lenis.options.lerp;
+        },
+        set lerp(v) {
+          lenis.options.lerp = v;
+        },
+      },
+      writable: false,
+    });
+
     function raf(time) {
       lenis.raf(time);
       window.requestAnimationFrame(raf);
