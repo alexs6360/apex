@@ -1011,6 +1011,33 @@
     });
     v.addEventListener("ended", startLoop);
     v.addEventListener("error", startLoop);
+
+    /* Pause whichever video is actually playing once hero scrolls
+       fully offscreen — decoding a 1080p clip costs real per-frame
+       work regardless of whether anyone can see it, and hero is the
+       very first section, so it's offscreen for the entire rest of
+       every scroll past it. Resume on return; "ended"/"error" above
+       still apply normally since pause() doesn't reset currentTime. */
+    if ("IntersectionObserver" in window) {
+      var heroEl = document.querySelector(".hero");
+      if (heroEl) {
+        var videoVisibilityIo = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              var active = handed ? lv : v;
+              if (entry.isIntersecting) {
+                var resumeP = active.play();
+                if (resumeP && resumeP.catch) resumeP.catch(function () {});
+              } else {
+                active.pause();
+              }
+            });
+          },
+          { threshold: 0 }
+        );
+        videoVisibilityIo.observe(heroEl);
+      }
+    }
   })();
 
 
