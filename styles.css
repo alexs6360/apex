@@ -123,25 +123,32 @@ a {
    any section using class="eyebrow" (founder, contact, storm-history)
    inherited it regardless of whether that section's own CSS had been
    "cleaned up." Fixed once, here, rather than per section. */
+/* Unified eyebrow device, sitewide (homepage consistency pass): a
+   3px x 1em bar, 14px gap, then the label. Replaces the old triangle
+   marker entirely — three different eyebrow treatments (this
+   triangle version, storm-check's plain-text one, recent-work's own
+   bespoke bar) collapsed into this one. Bar color is hardcoded to
+   var(--signal), not currentColor: storm-history.html's .why-us
+   section sets this class's text to black for contrast, and the bar
+   should stay orange regardless (same reasoning that override
+   existed for against the old triangle). */
 .eyebrow {
   display: flex;
   align-items: center;
-  gap: 0.6em;
+  gap: 14px;
   font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 0.78rem;
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.16em;
   color: var(--signal);
   margin: 0 0 1.1rem;
 }
 
 .eyebrow::before {
   content: "";
-  width: 0;
-  height: 0;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-bottom: 8px solid currentColor;
+  width: 3px;
+  height: 1em;
+  background: var(--signal);
   flex: none;
 }
 
@@ -196,7 +203,11 @@ section {
 }
 
 .section-pad {
-  padding-block: clamp(4rem, 9vw, 7.5rem);
+  /* Flat 116px, not a clamp (homepage consistency pass): a shared
+     design token now, not a fluid value — founder/area/contact's own
+     overrides on top of this are removed too (see each rule), so
+     this is the one place the standard actually lives. */
+  padding-block: 116px;
 }
 
 /* triangle marker, echoes the brand mark's peak */
@@ -362,13 +373,14 @@ section {
   width: auto;
 }
 
-/* index.html only. The nav's shared .wrap is the site's 1180px spine,
-   but the homepage hero runs on the wider 1560px track — which put the
-   logo 166px inboard of the headline directly beneath it, reading as a
-   header bolted on rather than part of the page. Sharing the hero's
-   tokens (not a second copy of the numbers) lands the logo on the
-   headline's own x. Other pages have no 1560px section, so their nav
-   keeps the 1180px spine. */
+/* UNUSED as of the homepage consistency pass: the hero's wrap dropped
+   from 1560px to the standard 1180px container, so the alignment
+   problem this solved (logo sitting 166px inboard of the headline)
+   no longer exists — the nav's plain .wrap (1180px) now already lines
+   up with the hero's own text column without this. index.html no
+   longer puts nav--wide on <nav>. Left defined, not deleted, since
+   removing it isn't required to fix the mismatch and this is a
+   token/consistency pass, not a cleanup pass. */
 .nav--wide .wrap {
   max-width: var(--hx-container);
   padding-inline: var(--hx-pad);
@@ -894,7 +906,16 @@ html.past-hero .nav-cta__quote {
    1180px container. */
 .hero .wrap {
   width: 100%;
-  max-width: var(--hx-container);
+  /* Dropped from var(--hx-container) (1560px) to the sitewide
+     --container (1180px) — homepage consistency pass: this governs
+     the TEXT measure (h1/lede/badge column + the grid track they
+     share), not the video panel, which escapes this box via its own
+     margin math regardless of what this max-width is (see .hero
+     .panel). --hx-pad stays (56px, not the standard 48px gutter):
+     the panel's bleed-to-edge calc is keyed to it, and that math is
+     explicitly out of scope for this pass. --hx-container itself is
+     now unused sitewide (see .nav--wide below) but left defined. */
+  max-width: var(--container);
   margin: 0 auto;
   padding: 0 var(--hx-pad);
   position: relative;
@@ -983,8 +1004,12 @@ html.past-hero .nav-cta__quote {
   font-family: var(--font-display);
   font-weight: 700;
   color: #ffffff;
-  font-size: clamp(2.4rem, 4.6vw, 4.05rem);
-  line-height: 1.02;
+  /* Scaled up (homepage consistency pass): the hero's own headline
+     was rendering smaller (43.86px at the 1280x800 reference) than a
+     plain section h2 (48px) — the page's most important line was its
+     smallest. 4.7vw lands at 60px at 1280; still fluid above/below. */
+  font-size: clamp(2.6rem, 4.7vw, 4.2rem);
+  line-height: 1.05;
   letter-spacing: -0.02em;
   margin: 0 0 18px;
 }
@@ -1568,7 +1593,11 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    Short screens: trim the copy column so it stops overflowing its
    row. The services chips go first — least load-bearing thing here. */
 @media (min-width: 1041px) and (max-height: 830px) {
-  .hero h1 { font-size: clamp(2rem, 3.4vw, 2.9rem); }
+  /* Scaled up with the base rule above — this short-viewport tier is
+     what actually governs the 1280x800 reference point (800px height
+     matches this query), so it needed the same fix, not just the
+     rule that applies on taller windows. */
+  .hero h1 { font-size: clamp(2.7rem, 4.7vw, 4rem); }
   .hero .lede { font-size: 16px; line-height: 1.55; margin-bottom: 24px; }
   .hero .cta { margin-bottom: 0; }
   .hero .badge { margin-bottom: 14px; }
@@ -1698,7 +1727,9 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0px, rgba(255, 255, 255, 0.06) 1px, transparent 1px, transparent 48px),
     #000000;
   color: #ffffff;
-  padding-top: clamp(6rem, 9vw, 7.5rem);
+  /* Own padding-top override removed (homepage consistency pass):
+     standard 116px top now, same as every other section, from
+     .section-pad. */
 }
 
 /* 448px list + 660px photo, explicitly — not fr units — because the
@@ -1730,9 +1761,9 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    all-caps eyebrow on the site (.storm-check-eyebrow, .hero .badge)
    keeps title-case text in the HTML and uppercases it in CSS, not the
    other way around. */
-.symptom-router-eyebrow {
-  text-transform: uppercase;
-}
+/* .symptom-router-eyebrow's text-transform:uppercase removed —
+   homepage consistency pass: every section's eyebrow now renders
+   its label as typed (Title Case), not just this one in caps. */
 
 /* Renders at the plain sitewide h2 clamp (2rem, 4vw, 3rem) and the
    shared rule's letter-spacing, same as every other section heading —
@@ -2595,10 +2626,10 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
      works if this one lands light between them. */
   background: #ffffff;
   color: #000000;
-  /* Extra clearance below the old .services cards — kept as-is after
-     the rows rewrite (checked live: the rows' own closing rule plus
-     this still reads as a deliberate gap, not a double one). */
-  padding-top: calc(clamp(4rem, 9vw, 7.5rem) + 64px);
+  /* The old +64px extra top clearance is gone (homepage consistency
+     pass: standard 116px top, same as every other section) — this
+     was the section's own one-off, not something the new shared
+     token should carry for everyone. */
 }
 
 .founder .wrap {
@@ -2660,20 +2691,13 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   max-width: 54ch;
 }
 
-/* Same contrast problem as .founder-title: the shared .eyebrow class
-   defaults to orange text, tuned for the dark sections it appears on
-   elsewhere. Scoped override rather than changing .eyebrow itself,
-   since storm-history.html still uses it on dark sections. The
-   triangle marker keeps its orange via an explicit border-color
-   rather than currentColor, since currentColor would follow the text
-   to black otherwise. */
-.founder .eyebrow {
-  color: #000000;
-}
-
-.founder .eyebrow::before {
-  border-bottom-color: var(--signal);
-}
+/* Homepage consistency pass: the eyebrow stays #FF8200 on every
+   section, light or dark — no black-text override on founder
+   anymore. (storm-history.html's own .why-us section still overrides
+   the text to black for a different contrast situation; untouched,
+   out of this pass's scope — its bar stays orange regardless since
+   .eyebrow::before now hardcodes var(--signal) rather than
+   currentColor.) */
 
 .founder-ctas {
   display: flex;
@@ -2696,11 +2720,9 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   background-position: center;
   background-repeat: no-repeat;
   color: #ffffff;
-  /* Was relying on .section-pad's shared clamp (up to 7.5rem/120px) with
-     nothing after the note to justify it — read as ~300px of dead air
-     before .contact. Fixed, not clamped: this section's content doesn't
-     scale with viewport width the way a hero does. */
-  padding-bottom: 96px;
+  /* The 96px fixed-bottom override is gone (homepage consistency
+     pass: standard 116px bottom, same as every other section, from
+     .section-pad). */
 }
 
 .area-head {
@@ -3394,14 +3416,11 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   position: relative;
   overflow: hidden;
   color: var(--paper);
-  /* The 90px fade above now fits comfortably inside this on its own —
-     no extra padding needed just to clear it. */
-  padding-top: clamp(4rem, 9vw, 7.5rem);
-  /* Raised floor to 96px, paired with .symptom-router's matching
-     top-padding floor — this boundary went from a fade to a hard
-     white-to-black edge, so the two sides lean on generous space
-     instead to keep the cut from feeling abrupt. */
-  padding-bottom: clamp(6rem, 6vw, 7rem);
+  /* Flat 116px top/bottom (homepage consistency pass): the standard
+     token, not this section's own clamp — doesn't use .section-pad
+     (no such class in its markup), so it's set directly here instead. */
+  padding-top: 116px;
+  padding-bottom: 116px;
 }
 
 /* Sky treatment — clouds/rain/lightning markup and classes are shared
@@ -3927,30 +3946,17 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 /* Eyebrow above the h2 — not the shared .eyebrow class (that one's
    orange with a triangle marker; the mock wants plain white, no icon).
    Copy ("Storm Check") is my own placeholder, not pulled from Figma. */
-.storm-check-eyebrow {
-  margin: 0 0 0.9rem;
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--mist);
-}
+/* .storm-check-eyebrow removed — storm-check now uses the shared
+   .eyebrow class directly (see index.html), same bar device as every
+   other section instead of its own plain-text treatment. */
 
-.storm-check-inner h2 {
-  /* Mock was 52/55 at its 1560px reference, but that's measured against
-     a 427px copy column now (the panel rebalance above), not the
-     mock's own width — at 52px (clamp's old ceiling) this broke to 3
-     lines past ~1562px viewport, where 3.33vw's own growth exceeded 52
-     and the clamp capped it there anyway. Lowered the ceiling to 44px
-     instead, chosen by testing font-sizes directly against the real
-     427px column (not assumed): 44px holds 2 lines there, 48px still
-     does, 52px is what broke. Color is already var(--paper) (white) via
-     .storm-check's own rule — not re-set here. */
-  font-size: clamp(2rem, 3.33vw, 2.75rem);
-  font-weight: 700;
-  line-height: 1.058;
-}
+/* Font-size/weight/line-height override removed (homepage
+   consistency pass): this now falls through to the shared h2 rule
+   (clamp(2rem,4vw,3rem), 700, 1.05) like every other section. Safe
+   per the prior testing note this replaced — 48px (the shared
+   clamp's own ceiling) was already confirmed to hold 2 lines against
+   this section's 427px copy column; only 52px broke to 3. Color is
+   still var(--paper) via .storm-check's own rule. */
 
 .storm-check-inner .lede {
   /* Same treatment as .sh-intro .lede (storm-history.css) — same kind of
@@ -4376,23 +4382,18 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 /* Bespoke eyebrow, not the shared .eyebrow class — no triangle, no
    glyph. border-left + padding-left is the same technique as the
    hero's own city line (.hero .badge), not a new pattern. */
+/* Font/color/bar now come from the shared .eyebrow class (homepage
+   consistency pass) — this modifier is just the layout-specific
+   margin. */
 .recent-work__eyebrow {
   margin: 0 0 26px;
-  padding-left: 14px;
-  border-left: 3px solid #ff8200;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-  color: #ff8200;
 }
 
+/* Font-size/weight/line-height/letter-spacing now come from the
+   shared h2 rule (homepage consistency pass: 48px everywhere, not
+   60px here) — this modifier is just the layout-specific margin. */
 .recent-work__heading {
   margin: 0 0 1.1rem;
-  font-size: 60px;
-  font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.034em;
 }
 .recent-work__heading-line1 {
   color: #0a0a0b;
