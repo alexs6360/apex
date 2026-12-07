@@ -1013,43 +1013,48 @@
     v.addEventListener("error", startLoop);
   })();
 
-  /* Recent Work — pinned scroll sequence (roof replacement photos).
-     .recent-work__pin is a tall spacer; .recent-work__sticky pins via
-     position:sticky while scroll progress through the spacer (p, 0-1)
-     picks which of the 5 states is active and how far into its own
-     dwell/transition it is. Everything here is a function of scroll
-     position read fresh each tick — nothing on a timer. Reduced
-     motion bails out entirely (below), leaving the CSS fallback (five
-     states stacked, no pin) as the only thing in effect — same
-     convention as the hero entrance/parallax modules above. */
+  /* Recent Work — autoplay sequence (roof replacement photos).
+     Was scroll-pinned; now a self-running loop, time-driven via rAF
+     instead of scroll position, since there's no pin left to read a
+     progress fraction from. Starts when the section enters the
+     viewport, pauses when it leaves, resumes (not restarts) on
+     re-entry. Reduced motion bails out entirely, leaving the CSS
+     fallback (roof_3 only, static) as the only thing in effect —
+     same convention as the hero entrance/parallax modules above. */
   (function () {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    var pin = document.getElementById("recentWorkPin");
+    var section = document.getElementById("recent-work");
     var panel = document.getElementById("recentWorkPanel");
-    if (!pin || !panel) return;
+    if (!section || !panel) return;
 
     var frames = Array.prototype.slice.call(panel.querySelectorAll(".recent-work__frame"));
     var captions = Array.prototype.slice.call(panel.querySelectorAll(".recent-work__caption"));
-    var ticks = Array.prototype.slice.call(pin.querySelectorAll(".recent-work__tick"));
+    var ticksWrap = document.getElementById("recentWorkTicks");
+    var ticks = ticksWrap ? Array.prototype.slice.call(ticksWrap.querySelectorAll(".recent-work__tick")) : [];
     if (frames.length !== 5) return;
 
     var DEFAULT_DWELL = [18, 17, 30, 20, 15];
-    var DEFAULT_PIN_LENGTH = 5; // viewport heights — tuned by feel, see the report
-    // Share of each state's own scroll range spent transitioning in
-    // (crossfade or wipe) before the breathing/hold phase takes over.
-    var ENTRANCE_FRACTION = 0.28;
-    // Caption ramp starts this far into the same range, so it's
-    // visibly a beat behind the image (picture leads).
-    var CAPTION_LAG = 0.1;
+    var BASE_STATE_MS = 1400; // "~1.4s per state" average — dwell below reweights it per state
+    // The roof_3 -> roof_4 wipe keeps this full entrance duration no
+    // matter how dwell reweights state durations — it's the moment,
+    // not something to compress to fit a shorter slot. Every other
+    // state's plain crossfade gets the shorter, fixed duration below.
+    var WIPE_MS = 700;
+    var CROSSFADE_MS = 500;
+    // Caption starts rising this many ms into the same entrance, so
+    // it's visibly a beat behind the image (picture leads).
+    var CAPTION_LAG_MS = 160;
+    var ENTRY_BEAT_MS = 550;
+    var CLICK_PAUSE_MS = 8000;
 
-    /* Console-only tuning hook, no UI: dwell/pinLength/wipe are read
-       live every scroll tick below, not cached here, so changing them
-       in DevTools takes effect on the next scroll event with no
-       rebuild. */
+    /* Console-only tuning hook, no UI: dwell/wipe are read live every
+       frame below, not cached, so changing them in DevTools takes
+       effect immediately with no rebuild. pause()/play()/goto(n) are
+       the autoplay equivalent of the old scroll version's "just
+       scroll there yourself". */
     window.__apexWork = window.__apexWork || {
       dwell: DEFAULT_DWELL.slice(),
-      pinLength: DEFAULT_PIN_LENGTH,
       // Radial won against linear — see the report: it keeps this
       // roof's own pinwheel/hip symmetry intact at every point in the
       // reveal, where a straight-line wipe just cuts across it.
@@ -1061,7 +1066,7 @@
       return t * t * (3 - 2 * t);
     }
 
-    function dwellBounds() {
+    function stateDurations() {
       var cfg = window.__apexWork && window.__apexWork.dwell;
       var d = cfg && cfg.length === 5 ? cfg : DEFAULT_DWELL;
       var sum = d[0] + d[1] + d[2] + d[3] + d[4];
@@ -1069,111 +1074,189 @@
         d = DEFAULT_DWELL;
         sum = 100;
       }
-      var bounds = [0];
-      var acc = 0;
+      var total = BASE_STATE_MS * 5;
+      var out = [];
       for (var i = 0; i < 5; i++) {
-        acc += d[i];
-        bounds.push(acc / sum);
+        // Floored so a console typo (e.g. a zero) can't freeze a
+        // state at an instantaneous, unrenderable duration.
+        out.push(Math.max((d[i] / sum) * total, 200));
       }
-      return bounds; // [0, b1, b2, b3, b4, 1]
+      return out;
     }
 
-    function applyPinHeight() {
-      var vh = (window.__apexWork && window.__apexWork.pinLength) || DEFAULT_PIN_LENGTH;
-      pin.style.height = vh * 100 + "vh";
+    function entranceDurFor(i) {
+      return i === 3 ? WIPE_MS : CROSSFADE_MS;
     }
 
-    var ticking = false;
-    function onScroll() {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(update);
+    function isRadial() {
+      return (window.__apexWork && window.__apexWork.wipe) === "radial";
     }
 
-    function update() {
-      ticking = false;
-      applyPinHeight();
+    var currentIndex = 0;
+    var elapsedInState = 0;
+    var lastTime = null;
+    var inViewport = false;
+    var manualPaused = false;
+    var clickPausedUntil = 0;
+    var hasStarted = false;
+    var entryStart = 0;
+    var rafId = null;
 
-      var rect = pin.getBoundingClientRect();
-      var scrollable = rect.height - window.innerHeight;
-      var p = scrollable > 0 ? -rect.top / scrollable : 0;
-      p = Math.min(Math.max(p, 0), 1);
+    function render(now) {
+      var durations = stateDurations();
+      var dur = durations[currentIndex];
+      var entranceDur = entranceDurFor(currentIndex);
+      var t = elapsedInState;
+      var entrance = smoothstep(t / entranceDur);
+      var hold = Math.min(Math.max((t - entranceDur) / Math.max(dur - entranceDur, 1), 0), 1);
+      var capIn = smoothstep((t - CAPTION_LAG_MS) / entranceDur);
+      var prevIndex = (currentIndex + 4) % 5;
+      var radial = isRadial();
+      var onWipe = currentIndex === 3;
 
-      var bounds = dwellBounds();
-      var isRadial = (window.__apexWork && window.__apexWork.wipe) === "radial";
-
-      // Entry beat: panel scales 0.96 -> 1.00 over the first 4% of
-      // overall progress, as the pin engages.
-      var entryP = smoothstep(p / 0.04);
-      panel.style.setProperty("--rw-entry", (0.96 + 0.04 * entryP).toFixed(4));
-
-      var activeIndex = 0;
-      var entrances = [];
-      var holds = [];
-      var locals = [];
       for (var i = 0; i < 5; i++) {
-        var start = bounds[i],
-          end = bounds[i + 1];
-        var span = end - start || 0.0001;
-        var local = (p - start) / span;
-        locals[i] = local;
-        if (p >= start) activeIndex = i;
-
-        if (i === 0) {
-          entrances[i] = 1;
-          holds[i] = Math.min(Math.max(local, 0), 1);
+        var frame = frames[i];
+        var opacity;
+        if (i === currentIndex) {
+          // roof_4 stays opaque the instant it becomes current and
+          // lets the mask (not opacity) do the reveal over roof_3,
+          // which must itself stay at full strength underneath (see
+          // the prevIndex branch) rather than crossfading down.
+          opacity = onWipe ? 1 : entrance;
+        } else if (i === prevIndex) {
+          opacity = onWipe ? 1 : 1 - entrance;
         } else {
-          entrances[i] = smoothstep(local / ENTRANCE_FRACTION);
-          holds[i] = Math.min(Math.max((local - ENTRANCE_FRACTION) / (1 - ENTRANCE_FRACTION), 0), 1);
+          opacity = 0;
         }
-      }
+        frame.style.opacity = opacity.toFixed(4);
 
-      for (var j = 0; j < 5; j++) {
-        var frame = frames[j];
-        if (j === 3) {
-          // roof_3 -> roof_4: stay opaque the instant its own range
-          // starts and let the mask (not opacity) do the reveal.
-          frame.style.opacity = locals[j] >= 0 ? 1 : 0;
-          frame.style.setProperty("--rw-wipe", entrances[j].toFixed(4));
-          frame.classList.toggle("is-radial", isRadial);
-        } else {
-          frame.style.opacity = entrances[j].toFixed(4);
+        if (i === 3) {
+          var wipeVal = onWipe ? entrance : prevIndex === 3 ? 1 : 0;
+          frame.style.setProperty("--rw-wipe", wipeVal.toFixed(4));
+          frame.classList.toggle("is-radial", radial);
         }
 
         // Breathing: 1.00 -> 1.04 while held, except the closing
         // frame (roof_5), which pulls back 1.06 -> 1.00 instead, so
         // the sequence widens out at the end rather than pushing in.
-        var scale = j === 4 ? 1.06 - 0.06 * holds[j] : 1 + 0.04 * holds[j];
+        // prevIndex is mid-fade-out and invisible by the time this
+        // would matter, so it just holds at its settled value.
+        var scaleHold = i === currentIndex ? hold : i === prevIndex ? 1 : 0;
+        var scale = i === 4 ? 1.06 - 0.06 * scaleHold : 1 + 0.04 * scaleHold;
         frame.style.setProperty("--rw-scale", scale.toFixed(4));
 
-        var caption = captions[j];
+        var caption = captions[i];
         if (caption) {
-          // Trails the image in (CAPTION_LAG) and, since captions
-          // have no opaque backdrop of their own, must also fade back
-          // OUT as the next state's image starts entering — otherwise
-          // two captions sit on top of each other mid-crossfade. The
-          // image stack doesn't need this: later frames just cover
-          // earlier ones. Text doesn't.
-          var capIn = j === 0 ? (locals[j] >= 0 ? 1 : 0) : smoothstep((locals[j] - CAPTION_LAG) / ENTRANCE_FRACTION);
-          var nextEntrance = j < 4 ? entrances[j + 1] : 0;
-          var capP = Math.max(0, capIn - nextEntrance);
+          var capP;
+          if (i === currentIndex) capP = capIn;
+          else if (i === prevIndex) capP = Math.max(0, 1 - entrance);
+          else capP = 0;
           caption.style.opacity = capP.toFixed(4);
           caption.style.transform = "translateY(" + (12 * (1 - capP)).toFixed(2) + "px)";
         }
       }
 
-      ticks.forEach(function (t, idx) {
-        t.classList.toggle("is-active", idx === activeIndex);
+      ticks.forEach(function (tick, idx) {
+        tick.classList.toggle("is-active", idx === currentIndex);
       });
+
+      if (hasStarted) {
+        var entryP = smoothstep((now - entryStart) / ENTRY_BEAT_MS);
+        panel.style.setProperty("--rw-entry", (0.96 + 0.04 * entryP).toFixed(4));
+      }
     }
 
-    applyPinHeight();
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", function () {
-      applyPinHeight();
-      update();
-    }, { passive: true });
+    function tick(now) {
+      rafId = null;
+      if (lastTime === null) lastTime = now;
+      var dt = now - lastTime;
+      lastTime = now;
+
+      var playing = inViewport && !manualPaused && now >= clickPausedUntil;
+      if (playing) {
+        elapsedInState += dt;
+        var durations = stateDurations();
+        // While-loop, not if: a long tab-switch/background-throttle
+        // gap could in principle span more than one state's duration.
+        while (elapsedInState >= durations[currentIndex]) {
+          elapsedInState -= durations[currentIndex];
+          currentIndex = (currentIndex + 1) % 5;
+          durations = stateDurations();
+        }
+      }
+
+      render(now);
+
+      if (inViewport) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    function startLoop() {
+      if (rafId !== null) return;
+      lastTime = null;
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    function stopLoop() {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function goto(n) {
+      n = ((n % 5) + 5) % 5;
+      currentIndex = n;
+      // 1ms shy of this state's own duration: fully settled (entrance
+      // complete, held) without tripping tick()'s wrap-to-next check
+      // on the very next frame.
+      elapsedInState = Math.max(stateDurations()[n] - 1, 0);
+      clickPausedUntil = performance.now() + CLICK_PAUSE_MS;
+      render(performance.now());
+    }
+
+    ticks.forEach(function (tickEl, idx) {
+      tickEl.addEventListener("click", function () {
+        goto(idx);
+      });
+    });
+
+    window.__apexWork.pause = function () {
+      manualPaused = true;
+    };
+    window.__apexWork.play = function () {
+      manualPaused = false;
+    };
+    window.__apexWork.goto = goto;
+
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            inViewport = entry.isIntersecting;
+            if (inViewport) {
+              if (!hasStarted) {
+                hasStarted = true;
+                entryStart = performance.now();
+              }
+              startLoop();
+            } else {
+              stopLoop();
+            }
+          });
+        },
+        { threshold: 0.2 }
+      );
+      io.observe(section);
+    } else {
+      inViewport = true;
+      hasStarted = true;
+      entryStart = performance.now();
+      startLoop();
+    }
+
+    render(performance.now());
   })();
 
 })();
