@@ -4620,3 +4620,111 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .footer {
   clip-path: polygon(0 0, 100% var(--seam-rise), 100% 100%, 0 100%);
 }
+
+/* ============================================================
+   Scroll-triggered reveals — eyebrow / heading line / photo / lede
+   ============================================================
+   Same opt-in safety pattern as the existing .js-reveal/.reveal
+   pair above: every hiding style here is scoped under .js-reveal,
+   which script.js adds to <html> only once it has actually set up
+   the observer. If JS never runs (disabled, blocked, throws before
+   this point), none of .rv-eyebrow/.rv-line/.rv-photo/.rv-lede ever
+   match a hiding rule — they render in their normal, fully visible
+   state by default. This is the fourth time this kind of reveal has
+   shipped; the first three each had a path where content stayed
+   hidden on a failure case, so every property that hides something
+   below (opacity, transform, clip-path) is listed ONLY inside a
+   .js-reveal ancestor selector, never as that element's own bare
+   default. */
+
+.js-reveal .rv-eyebrow {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.js-reveal .rv-eyebrow.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 500ms cubic-bezier(0.2, 0.7, 0.2, 1) 50ms,
+    transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1) 50ms;
+}
+
+/* Heading lines: each line's own overflow:hidden wrapper (.rv-line-wrap,
+   not JS-gated — it only clips, never hides content, so it's safe
+   unconditionally) around an inner .rv-line that translates up into
+   view. Second line's extra delay is a modifier class, not nth-child,
+   since some headings may have the accent/second line be the first
+   DOM child's sibling rather than literally second. */
+.rv-line-wrap {
+  display: block;
+  overflow: hidden;
+}
+.js-reveal .rv-line {
+  display: block;
+  transform: translateY(105%);
+}
+.js-reveal .rv-line.is-visible {
+  transform: translateY(0);
+  transition: transform 780ms cubic-bezier(0.19, 0.9, 0.22, 1);
+}
+.js-reveal .rv-line.is-visible.rv-line--2 {
+  transition-delay: 85ms;
+}
+
+/* Photos: outer clips the reveal, inner image scales back down —
+   two separate transitioning elements (.rv-photo and its own child
+   img), each with its own timing, both gated on the SAME .is-visible
+   so they fire together.
+
+   NOT YET WIRED TO ANY MARKUP. Flagging before it is: .rv-photo's own
+   hidden state (clip-path:inset(0 0 100% 0)) clips it to zero visible
+   area, the same self-clipping trap .rv-line hit (an element can't
+   ever report a nonzero IntersectionObserver ratio while its own
+   hidden state makes it invisible) — confirmed live on .rv-line,
+   fixed there by observing an unclipped .rv-line-wrap instead and
+   revealing its child. .rv-photo needs the identical wrapper
+   treatment before it's applied anywhere — observing .rv-photo
+   directly will silently never fire, same bug, not yet caught here
+   because nothing uses this class yet. */
+.js-reveal .rv-photo {
+  clip-path: inset(0 0 100% 0);
+}
+.js-reveal .rv-photo.is-visible {
+  clip-path: inset(0);
+  transition: clip-path 950ms cubic-bezier(0.19, 0.9, 0.22, 1) 120ms;
+}
+.js-reveal .rv-photo img {
+  transform: scale(1.1);
+}
+.js-reveal .rv-photo.is-visible img {
+  transform: scale(1);
+  transition: transform 1250ms cubic-bezier(0.19, 0.9, 0.22, 1) 120ms;
+}
+
+.js-reveal .rv-lede {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.js-reveal .rv-lede.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 600ms ease 300ms, transform 600ms ease 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Independent second safety net, not the only one: content still
+     reaches its visible end-state even if this block were somehow
+     wrong, because the JS observer above always adds .is-visible on
+     every code path (including the no-IntersectionObserver
+     fallback) — this block's only job is removing the ANIMATION, not
+     producing the visible state itself. */
+  .js-reveal .rv-eyebrow,
+  .js-reveal .rv-line,
+  .js-reveal .rv-photo,
+  .js-reveal .rv-photo img,
+  .js-reveal .rv-lede {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
+}

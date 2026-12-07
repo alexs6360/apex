@@ -1231,4 +1231,83 @@
     render();
   })();
 
+  /* Lenis — inertial smooth scroll. Not hand-rolled: the value here
+     is Lenis's own per-input-device momentum curves (trackpad vs
+     wheel vs touch), which a single hand-rolled curve can't match —
+     confirmed sloppy-feeling in an earlier prototype. Bypassed
+     entirely under reduced motion: no Lenis instance is created at
+     all, so scroll stays fully native (anchor links, keyboard nav,
+     find-on-page all behave exactly as they would with no smooth-
+     scroll library present — nothing to verify there because nothing
+     is intercepted). */
+  (function () {
+    if (reduceMotion) return;
+    if (typeof Lenis === "undefined") return;
+    var lenis = new Lenis({ duration: 1.0 });
+    function raf(time) {
+      lenis.raf(time);
+      window.requestAnimationFrame(raf);
+    }
+    window.requestAnimationFrame(raf);
+  })();
+
+  /* Scroll-triggered reveals — eyebrow/heading-line/photo/lede,
+     sitewide. Same opt-in safety pattern as the existing .js-reveal/
+     .reveal pair above (not a new one): every hiding style below is
+     scoped under .js-reveal, which JS adds on init — if JS never
+     runs (disabled, blocked, throws before this point), .rv-eyebrow/
+     .rv-line/.rv-photo/.rv-lede render with their NORMAL, fully
+     visible styles, since the hiding rule simply never matches.
+     Fires once per element (observer unobserves immediately after),
+     not on every re-entry. The reduced-motion CSS override (see
+     styles.css) is a second, independent safety net on top of this —
+     content reveals even if that override is somehow wrong, since
+     the only thing it's responsible for is the ANIMATION, not the
+     eventual visible state, which this observer still sets on every
+     code path including the no-IntersectionObserver fallback. */
+  (function () {
+    /* .rv-line itself is never the observed target: in its hidden
+       state it's translateY(105%), entirely clipped out of view by
+       its own .rv-line-wrap's overflow:hidden — meaning it can never
+       report a nonzero IntersectionObserver ratio no matter where the
+       page is scrolled (confirmed live: observing it directly never
+       fired). The wrapper has no transform of its own, so its
+       geometry tracks scroll position normally; observe THAT, and
+       hand .is-visible to its .rv-line child instead. */
+    var rvEyebrowLedePhoto = document.querySelectorAll(".rv-eyebrow, .rv-photo, .rv-lede");
+    var rvLineWraps = document.querySelectorAll(".rv-line-wrap");
+    if (!rvEyebrowLedePhoto.length && !rvLineWraps.length) return;
+    document.documentElement.classList.add("js-reveal");
+
+    function revealTarget(el) {
+      var line = el.classList.contains("rv-line-wrap") ? el.querySelector(".rv-line") : el;
+      if (line) line.classList.add("is-visible");
+    }
+
+    if ("IntersectionObserver" in window) {
+      var rvIo = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              revealTarget(entry.target);
+              rvIo.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.15 }
+      );
+      rvEyebrowLedePhoto.forEach(function (el) {
+        rvIo.observe(el);
+      });
+      rvLineWraps.forEach(function (el) {
+        rvIo.observe(el);
+      });
+    } else {
+      rvEyebrowLedePhoto.forEach(function (el) {
+        el.classList.add("is-visible");
+      });
+      rvLineWraps.forEach(revealTarget);
+    }
+  })();
+
 })();

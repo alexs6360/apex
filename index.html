@@ -174,9 +174,9 @@
            the actual measured number, not a guess. -->
       <div class="storm-check-grid">
         <div class="storm-check-inner reveal">
-          <p class="eyebrow">Storm Check</p>
-          <h2>What storms have hit your address?</h2>
-          <p class="lede">See the hail and wind events recorded near your address over the last ten years.</p>
+          <p class="eyebrow rv-eyebrow">Storm Check</p>
+          <h2><span class="rv-line-wrap"><span class="rv-line">What storms have hit</span></span> <span class="rv-line-wrap"><span class="rv-line rv-line--2">your address?</span></span></h2>
+          <p class="lede rv-lede">See the hail and wind events recorded near your address over the last ten years.</p>
           <form class="storm-check-form" id="storm-check-form" action="/storm-history.html" method="get" autocomplete="off">
             <label class="visually-hidden" for="storm-check-address">Street Address</label>
             <div class="sh-lookup-row storm-check-combo">
@@ -336,7 +336,7 @@
     <div class="wrap symptom-router-grid">
       <div class="symptom-router-list">
         <div class="symptom-router-head">
-          <p class="eyebrow symptom-router-eyebrow">Start Here</p>
+          <p class="eyebrow symptom-router-eyebrow rv-eyebrow">Start Here</p>
           <h2>What's going on<br><span class="accent">at your home?</span></h2>
         </div>
         <div class="symptom-rows">
@@ -408,10 +408,10 @@
         <img src="/images/founder-photo.jpg" alt="Alex Skelton, founder of Apex Exteriors" loading="lazy" data-parallax>
       </div>
       <div class="founder-copy reveal">
-        <p class="eyebrow">Meet The Founder</p>
+        <p class="eyebrow rv-eyebrow">Meet The Founder</p>
         <h2>Alex Skelton</h2>
         <p class="founder-title">Founder &amp; Owner, Apex Exteriors</p>
-        <p class="lede">Born and raised in Memphis, Alex spent a decade protecting the community as a Shelby County Sheriff&rsquo;s Deputy before transitioning into the exterior construction industry. After managing operations for a major regional roofing contractor, he founded Apex Exteriors to raise the standard&mdash;delivering competitive, honest pricing without ever compromising on elite material systems, precision installation, or an entirely transparent customer experience.</p>
+        <p class="lede rv-lede">Born and raised in Memphis, Alex spent a decade protecting the community as a Shelby County Sheriff&rsquo;s Deputy before transitioning into the exterior construction industry. After managing operations for a major regional roofing contractor, he founded Apex Exteriors to raise the standard&mdash;delivering competitive, honest pricing without ever compromising on elite material systems, precision installation, or an entirely transparent customer experience.</p>
         <div class="founder-ctas">
           <a class="btn btn-solid btn-sans" href="#estimate"><span class="tri"></span>Request A Free Estimate</a>
           <a class="btn btn-outline btn-sans btn-outline--on-light" href="tel:__PHONE_TEL__"><span class="tri"></span>Call __PHONE_DISPLAY__</a>
@@ -424,7 +424,7 @@
     <div class="wrap">
       <div class="area-head reveal">
         <h2>Proudly serving Southwest Tennessee &amp; Northwest Mississippi.</h2>
-        <p class="lede">Based in the Memphis Mid-South, covering the metro and the surrounding counties on both sides of the state line.</p>
+        <p class="lede rv-lede">Based in the Memphis Mid-South, covering the metro and the surrounding counties on both sides of the state line.</p>
       </div>
       <div class="area-groups">
         <div class="area-group">
@@ -458,7 +458,7 @@
     <div class="wrap">
       <div class="contact-side reveal">
         <h2>Tell us what's going on.</h2>
-        <p class="lede">Fill out the form and we'll follow up to schedule a free inspection. Prefer to talk now?</p>
+        <p class="lede rv-lede">Fill out the form and we'll follow up to schedule a free inspection. Prefer to talk now?</p>
         <span class="contact-phone-label">Call</span>
         <a class="contact-phone" href="tel:__PHONE_TEL__">__PHONE_DISPLAY__</a>
 
@@ -652,6 +652,7 @@
 
 <script src="/storm-autocomplete.js"></script>
 <script src="/home-storm-search.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 <script src="/script.js?v=__ASSET_VER__"></script>
 </body>
 </html>
