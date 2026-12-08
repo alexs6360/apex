@@ -264,31 +264,55 @@
   </section>
   </div>
 
-  <section class="recent-work" id="recent-work">
+  <section class="recent-work" id="recent-work" data-active-project="0">
     <div class="recent-work__grid" aria-hidden="true"></div>
 
-    <div class="recent-work__photos">
-      <div class="recent-work__photo" data-index="0">
-        <img src="/images/work/roof_1.jpg" alt="Full roof replacement, day one: tarps staged before tear-off begins." width="1170" height="865">
+    <div class="recent-work__photos" id="recentWorkPhotos">
+      <div class="recent-work__project" data-project="0">
+        <div class="recent-work__photo" data-index="0">
+          <img src="/images/work/roof_1.jpg" alt="Full roof replacement, day one: tarps staged before tear-off begins." width="1170" height="865">
+        </div>
+        <div class="recent-work__photo" data-index="1">
+          <img src="/images/work/roof2.jpg" alt="Early morning on site at the start of the roof replacement." width="1170" height="863">
+        </div>
+        <div class="recent-work__photo" data-index="2">
+          <img src="/images/work/roof_3.jpg" alt="Roof stripped down to the decking mid-replacement." width="1170" height="868">
+        </div>
+        <div class="recent-work__photo recent-work__photo--wipe" data-index="3">
+          <img src="/images/work/roof_4.jpg" alt="New roof installed, finished shingles seen from above." width="1170" height="875">
+        </div>
+        <div class="recent-work__photo" data-index="4">
+          <img src="/images/work/roof_5.jpg" alt="Completed roof replacement, wide aerial view of the finished property." width="796" height="460">
+        </div>
       </div>
-      <div class="recent-work__photo" data-index="1">
-        <img src="/images/work/roof2.jpg" alt="Early morning on site at the start of the roof replacement." width="1170" height="863">
+      <div class="recent-work__project recent-work__project--cover" data-project="1" hidden>
+        <img src="/images/work/roof2/01.webp" alt="Finished front view of residential roof replacement" width="2048" height="2014" loading="lazy">
       </div>
-      <div class="recent-work__photo" data-index="2">
-        <img src="/images/work/roof_3.jpg" alt="Roof stripped down to the decking mid-replacement." width="1170" height="868">
-      </div>
-      <div class="recent-work__photo recent-work__photo--wipe" data-index="3">
-        <img src="/images/work/roof_4.jpg" alt="New roof installed, finished shingles seen from above." width="1170" height="875">
-      </div>
-      <div class="recent-work__photo" data-index="4">
-        <img src="/images/work/roof_5.jpg" alt="Completed roof replacement, wide aerial view of the finished property." width="796" height="460">
+      <div class="recent-work__project recent-work__project--cover" data-project="2" hidden>
+        <img src="/images/work/siding/02-after.webp" alt="Completed chimney and dormer siding" width="946" height="2048" loading="lazy">
       </div>
     </div>
 
     <div class="recent-work__copy">
+      <nav class="recent-work__chooser" id="recentWorkChooser" aria-label="Select featured project">
+        <button type="button" class="recent-work__choose is-active" role="tab" id="rwChoose-0" aria-controls="recentWorkPhotos" aria-selected="true" tabindex="0" data-project="0">
+          <span class="recent-work__choose-num">01</span>
+          <span class="recent-work__choose-title">Estate Roofing</span>
+        </button>
+        <button type="button" class="recent-work__choose" role="tab" id="rwChoose-1" aria-controls="recentWorkPhotos" aria-selected="false" tabindex="-1" data-project="1">
+          <span class="recent-work__choose-num">02</span>
+          <span class="recent-work__choose-title">Residential Roofing</span>
+        </button>
+        <button type="button" class="recent-work__choose" role="tab" id="rwChoose-2" aria-controls="recentWorkPhotos" aria-selected="false" tabindex="-1" data-project="2">
+          <span class="recent-work__choose-num">03</span>
+          <span class="recent-work__choose-title">Chimney &amp; Dormer Siding</span>
+        </button>
+      </nav>
+
       <p class="eyebrow recent-work__eyebrow">Recent Work</p>
-      <h2 class="recent-work__heading"><span class="recent-work__heading-line1">A full replacement,</span> <span class="recent-work__heading-line2">start to finish.</span></h2>
-      <p class="recent-work__lede">Five stages on one roof — tarped, torn off, decked, and the new roof installed.</p>
+      <h2 class="recent-work__heading" id="recentWorkHeading"><span class="recent-work__heading-line1">A full replacement,</span> <span class="recent-work__heading-line2">start to finish.</span></h2>
+      <p class="recent-work__lede" id="recentWorkLede">Five stages on one roof — tarped, torn off, decked, and the new roof installed.</p>
+
       <ol class="recent-work__stages" id="recentWorkStages">
         <li class="recent-work__stage" data-index="0">
           <button type="button" class="recent-work__stage-btn">
@@ -326,6 +350,11 @@
           <p class="recent-work__stage-caption">Finished.</p>
         </li>
       </ol>
+
+      <button type="button" class="recent-work__explore" id="recentWorkExplore">
+        <span class="recent-work__explore-label">Explore project gallery</span>
+        <span class="recent-work__explore-arrow" aria-hidden="true">→</span>
+      </button>
     </div>
 
     <div class="recent-work__progress" aria-hidden="true">
@@ -622,6 +651,28 @@
       <button class="symptom-modal-submit" type="submit"><span class="pill-label">Get My Free Inspection</span></button>
       <p class="symptom-modal-fine">We never share your details.</p>
     </form>
+  </div>
+</div>
+
+<div class="recent-work-modal" id="recentWorkModal" hidden>
+  <div class="recent-work-modal-backdrop" data-rwmodal-close aria-hidden="true"></div>
+  <div class="recent-work-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="rwModalTitle" tabindex="-1">
+    <div class="recent-work-modal-top">
+      <div class="recent-work-modal-top-text">
+        <p class="recent-work-modal-label" id="rwModalLabel">Project 01 / Roofing</p>
+        <h3 class="recent-work-modal-title" id="rwModalTitle">Estate roof replacement</h3>
+      </div>
+      <button class="recent-work-modal-close" type="button" data-rwmodal-close aria-label="Close photo gallery">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+      </button>
+    </div>
+    <div class="recent-work-modal-stage">
+      <button class="recent-work-modal-arrow recent-work-modal-arrow--prev" id="rwModalPrev" type="button" aria-label="Previous photo">←</button>
+      <img class="recent-work-modal-photo" id="rwModalPhoto" src="" alt="">
+      <button class="recent-work-modal-arrow recent-work-modal-arrow--next" id="rwModalNext" type="button" aria-label="Next photo">→</button>
+    </div>
+    <p class="recent-work-modal-caption" id="rwModalCaption"></p>
+    <div class="recent-work-modal-thumbs" id="rwModalThumbs" aria-label="Gallery thumbnails"></div>
   </div>
 </div>
 

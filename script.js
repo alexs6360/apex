@@ -1411,6 +1411,302 @@
     render();
   })();
 
+  /* Featured Work — 3-project chooser + shared gallery modal. Adds
+     Projects 02 (Residential roof replacement, 9 photos) and 03
+     (Chimney & dormer siding, 2 photos) alongside the existing
+     Project 01 (Estate, autoplay block directly above this one),
+     without touching that block's own markup, CSS, or timing at all
+     — selecting 02/03 just hides project 01's photo stack and pauses
+     its rAF loop via the window.__apexWork.pause()/play() hooks that
+     block already exposes; selecting 01 again un-hides it and resumes.
+     Projects 02/03 have no "day one to finished" narrative of their
+     own, so they get a single representative cover photo instead of
+     reproducing the autoplay choreography for content that isn't a
+     staged story.
+
+     Project 01's photo list/captions are read live from the existing
+     DOM (the five .recent-work__photo imgs and .recent-work__stage-
+     caption texts already in the page) rather than copied into a
+     second array here — one source of truth for that project's real
+     content, not two that could drift apart. */
+  (function () {
+    var section = document.getElementById("recent-work");
+    var chooseBtns = Array.prototype.slice.call(document.querySelectorAll(".recent-work__choose"));
+    var exploreBtn = document.getElementById("recentWorkExplore");
+    var modal = document.getElementById("recentWorkModal");
+    if (!section || !chooseBtns.length || !exploreBtn || !modal) return;
+
+    var headingEl = document.getElementById("recentWorkHeading");
+    var ledeEl = document.getElementById("recentWorkLede");
+    var ORIGINAL_HEADING_HTML = headingEl ? headingEl.innerHTML : "";
+    var ORIGINAL_LEDE_TEXT = ledeEl ? ledeEl.textContent : "";
+
+    // Project 01's photos, built from the markup already on the page —
+    // not re-typed here. order comes from DOM order (data-index), same
+    // guarantee the autoplay block above already depends on.
+    function estatePhotos() {
+      var imgs = Array.prototype.slice.call(
+        section.querySelectorAll('.recent-work__project[data-project="0"] .recent-work__photo img')
+      );
+      var captions = Array.prototype.slice.call(section.querySelectorAll(".recent-work__stage-caption"));
+      return imgs.map(function (img, i) {
+        return {
+          src: img.getAttribute("src"),
+          alt: img.getAttribute("alt") || "",
+          caption: captions[i] ? captions[i].textContent : ""
+        };
+      });
+    }
+
+    var PROJECTS = [
+      {
+        label: "Project 01 / Roofing",
+        name: "Estate roof replacement",
+        headingHTML: null, // null = restore the section's own original heading/lede, not a replacement
+        lede: null,
+        getPhotos: estatePhotos
+      },
+      {
+        label: "Project 02 / Roofing",
+        name: "Residential roof replacement",
+        headingHTML:
+          '<span class="recent-work__heading-line1">From the decking</span> <span class="recent-work__heading-line2">to the finish.</span>',
+        lede: "A residential roof replacement shown through actual decking, underlayment, and finished-roof images.",
+        getPhotos: function () {
+          return [
+            { src: "/images/work/roof2/01.webp", alt: "Finished front view of residential roof replacement", caption: "Finished front view of residential roof replacement" },
+            { src: "/images/work/roof2/02.webp", alt: "Roof decking visible from the front", caption: "Roof decking visible from the front" },
+            { src: "/images/work/roof2/03.webp", alt: "Rear roof decking stage", caption: "Rear roof decking stage" },
+            { src: "/images/work/roof2/04.webp", alt: "Garage roof decking stage", caption: "Garage roof decking stage" },
+            { src: "/images/work/roof2/05.webp", alt: "Underlayment installed on front roof slopes", caption: "Underlayment installed on front roof slopes" },
+            { src: "/images/work/roof2/06.webp", alt: "Underlayment installed on rear roof slopes", caption: "Underlayment installed on rear roof slopes" },
+            { src: "/images/work/roof2/07.webp", alt: "Underlayment installed at garage", caption: "Underlayment installed at garage" },
+            { src: "/images/work/roof2/08.webp", alt: "Finished rear roof view", caption: "Finished rear roof view" },
+            { src: "/images/work/roof2/09.webp", alt: "Finished garage roof view", caption: "Finished garage roof view" }
+          ];
+        }
+      },
+      {
+        label: "Project 03 / Siding",
+        name: "Chimney & dormer siding",
+        headingHTML:
+          '<span class="recent-work__heading-line1">The details make</span> <span class="recent-work__heading-line2">the difference.</span>',
+        lede: "See the exterior siding work during installation and in its completed form.",
+        getPhotos: function () {
+          return [
+            { src: "/images/work/siding/01-during.webp", alt: "Chimney and dormer siding during installation", caption: "Chimney and dormer siding during installation" },
+            { src: "/images/work/siding/02-after.webp", alt: "Completed chimney and dormer siding", caption: "Completed chimney and dormer siding" }
+          ];
+        }
+      }
+    ];
+
+    var active = 0;
+
+    function selectProject(i) {
+      i = ((i % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
+      if (i === active) return;
+      active = i;
+      var p = PROJECTS[active];
+
+      section.setAttribute("data-active-project", String(active));
+
+      chooseBtns.forEach(function (btn, n) {
+        var selected = n === active;
+        btn.classList.toggle("is-active", selected);
+        btn.setAttribute("aria-selected", String(selected));
+        btn.tabIndex = selected ? 0 : -1;
+      });
+
+      section.querySelectorAll(".recent-work__project").forEach(function (panel) {
+        panel.hidden = Number(panel.getAttribute("data-project")) !== active;
+      });
+
+      if (headingEl) headingEl.innerHTML = p.headingHTML === null ? ORIGINAL_HEADING_HTML : p.headingHTML;
+      if (ledeEl) ledeEl.textContent = p.lede === null ? ORIGINAL_LEDE_TEXT : p.lede;
+
+      if (window.__apexWork) {
+        if (active === 0) window.__apexWork.play();
+        else window.__apexWork.pause();
+      }
+    }
+
+    chooseBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selectProject(Number(btn.dataset.project));
+      });
+      btn.addEventListener("keydown", function (e) {
+        var dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (dir) {
+          e.preventDefault();
+          selectProject(active + dir);
+          chooseBtns[active].focus();
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          selectProject(0);
+          chooseBtns[0].focus();
+        } else if (e.key === "End") {
+          e.preventDefault();
+          selectProject(PROJECTS.length - 1);
+          chooseBtns[chooseBtns.length - 1].focus();
+        }
+      });
+    });
+
+    /* Gallery modal: one shared accessible viewer for whichever
+       project is currently selected. Same focus-trap/Escape/backdrop-
+       click/body-scroll-lock contract as #symptom-modal above, a
+       different stage layout (full-bleed photo + prev/next + thumbs,
+       not a form) since it's a different kind of content. */
+    var dialog = modal.querySelector(".recent-work-modal-dialog");
+    var labelEl = document.getElementById("rwModalLabel");
+    var titleEl = document.getElementById("rwModalTitle");
+    var photoEl = document.getElementById("rwModalPhoto");
+    var captionEl = document.getElementById("rwModalCaption");
+    var thumbsEl = document.getElementById("rwModalThumbs");
+    var prevBtn = document.getElementById("rwModalPrev");
+    var nextBtn = document.getElementById("rwModalNext");
+    var closeEls = modal.querySelectorAll("[data-rwmodal-close]");
+
+    var frame = 0;
+    var modalOpen = false;
+    var lastFocused = null;
+    var closeTimer = null;
+
+    function focusableEls() {
+      return Array.prototype.filter.call(
+        dialog.querySelectorAll("button, [href], [tabindex]"),
+        function (el) {
+          return !el.disabled && el.tabIndex !== -1 && el.offsetParent !== null;
+        }
+      );
+    }
+
+    function renderModal() {
+      var p = PROJECTS[active];
+      var photos = p.getPhotos();
+      var photo = photos[frame];
+      if (labelEl) labelEl.textContent = p.label;
+      if (titleEl) titleEl.textContent = p.name;
+      if (photoEl) {
+        photoEl.src = photo.src;
+        photoEl.alt = "Apex Exteriors " + p.name + ", photo " + (frame + 1) + " of " + photos.length;
+      }
+      if (captionEl) {
+        captionEl.innerHTML =
+          "<strong>" +
+          String(frame + 1).padStart(2, "0") +
+          " / " +
+          String(photos.length).padStart(2, "0") +
+          "</strong> &nbsp;&mdash;&nbsp; " +
+          photo.caption;
+      }
+      if (thumbsEl) {
+        thumbsEl.innerHTML = photos
+          .map(function (ph, n) {
+            return (
+              '<button type="button" class="recent-work-modal-thumb' +
+              (n === frame ? " is-active" : "") +
+              '" data-photo="' +
+              n +
+              '" aria-label="View photo ' +
+              (n + 1) +
+              '" aria-current="' +
+              (n === frame ? "true" : "false") +
+              '"><img loading="lazy" src="' +
+              ph.src +
+              '" alt=""></button>'
+            );
+          })
+          .join("");
+        Array.prototype.forEach.call(thumbsEl.querySelectorAll("button"), function (b) {
+          b.addEventListener("click", function () {
+            frame = Number(b.dataset.photo);
+            renderModal();
+          });
+        });
+      }
+    }
+
+    function stepPhoto(dir) {
+      var n = PROJECTS[active].getPhotos().length;
+      frame = (frame + dir + n) % n;
+      renderModal();
+    }
+
+    function onKeydown(e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeModal();
+        return;
+      }
+      if (e.key === "ArrowRight") {
+        stepPhoto(1);
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        stepPhoto(-1);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      var items = focusableEls();
+      if (!items.length) return;
+      var first = items[0],
+        last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    function openModal() {
+      if (closeTimer) {
+        window.clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      lastFocused = document.activeElement;
+      frame = 0;
+      modalOpen = true;
+      renderModal();
+      modal.hidden = false;
+      document.body.style.overflow = "hidden";
+      // Force layout before adding .is-open so the opacity transition
+      // actually runs instead of starting from the final state (same
+      // reflow-then-animate need as #symptom-modal above).
+      modal.offsetHeight;
+      modal.classList.add("is-open");
+      document.addEventListener("keydown", onKeydown);
+      modal.querySelector(".recent-work-modal-close").focus();
+      // Project 01's autoplay otherwise keeps running behind this
+      // full-screen overlay for as long as it's open, for no visible
+      // reason — pause it, same as leaving the section entirely.
+      if (active === 0 && window.__apexWork) window.__apexWork.pause();
+    }
+
+    function closeModal() {
+      modalOpen = false;
+      modal.classList.remove("is-open");
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKeydown);
+      closeTimer = window.setTimeout(function () {
+        modal.hidden = true;
+        closeTimer = null;
+      }, 220);
+      if (lastFocused) lastFocused.focus();
+      if (active === 0 && window.__apexWork) window.__apexWork.play();
+    }
+
+    exploreBtn.addEventListener("click", openModal);
+    if (prevBtn) prevBtn.addEventListener("click", function () { stepPhoto(-1); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { stepPhoto(1); });
+    closeEls.forEach(function (el) {
+      el.addEventListener("click", closeModal);
+    });
+  })();
+
   /* Lenis (inertial smooth scroll) was tried here and removed: it
      stuttered on the user's real machine even at lerp:1 (effectively
      no smoothing at all), which meant the underlying per-frame cost

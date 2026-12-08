@@ -2676,6 +2676,210 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 /* ============================================================
+   Recent Work — gallery modal. Shared by all three Featured Work
+   projects (script.js): one full-screen accessible photo viewer
+   instead of three separate ones, opened via the single "Explore
+   project gallery" button for whichever project is currently
+   selected. Full-bleed dark viewer, not a centered card like
+   .symptom-modal above — a different use case (browsing real
+   photography at size) gets a different shape, not the same card
+   forced to fit. Same [hidden]/.is-open safety contract either way.
+   ============================================================ */
+.recent-work-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+}
+.recent-work-modal[hidden] {
+  display: none;
+}
+.recent-work-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #000000;
+}
+.recent-work-modal-dialog {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.recent-work-modal.is-open .recent-work-modal-dialog {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .recent-work-modal-dialog {
+    transition: none;
+  }
+}
+
+.recent-work-modal-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px clamp(16px, 4vw, 54px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+.recent-work-modal-top-text {
+  min-width: 0;
+}
+.recent-work-modal-label {
+  margin: 0 0 4px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+.recent-work-modal-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.recent-work-modal-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+}
+.recent-work-modal-close svg {
+  width: 16px;
+  height: 16px;
+}
+.recent-work-modal-close:hover,
+.recent-work-modal-close:focus-visible {
+  border-color: var(--signal);
+}
+
+.recent-work-modal-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px clamp(50px, 7vw, 90px);
+}
+.recent-work-modal-photo {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.recent-work-modal-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: rgba(0, 0, 0, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  font-size: 22px;
+  cursor: pointer;
+}
+.recent-work-modal-arrow:hover,
+.recent-work-modal-arrow:focus-visible {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+.recent-work-modal-arrow--prev {
+  left: 14px;
+}
+.recent-work-modal-arrow--next {
+  right: 14px;
+}
+
+.recent-work-modal-caption {
+  flex: none;
+  margin: 0;
+  padding: 4px 20px 10px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.78);
+}
+.recent-work-modal-caption strong {
+  color: var(--signal);
+}
+
+.recent-work-modal-thumbs {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 8px 20px 20px;
+}
+.recent-work-modal-thumb {
+  flex: 0 0 68px;
+  width: 68px;
+  height: 50px;
+  overflow: hidden;
+  padding: 0;
+  background: #1b1b1b;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.recent-work-modal-thumb.is-active {
+  border-color: var(--signal);
+}
+.recent-work-modal-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 640px) {
+  .recent-work-modal-top {
+    padding: 14px 16px;
+  }
+  .recent-work-modal-title {
+    font-size: 14px;
+  }
+  .recent-work-modal-stage {
+    padding: 10px 8px 0;
+  }
+  .recent-work-modal-arrow {
+    top: auto;
+    bottom: 10px;
+    transform: none;
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+  .recent-work-modal-arrow--prev {
+    left: 8px;
+  }
+  .recent-work-modal-arrow--next {
+    right: 8px;
+  }
+  .recent-work-modal-thumbs {
+    justify-content: flex-start;
+  }
+}
+
+/* ============================================================
    Why Us
    ============================================================ */
 .why-us {
@@ -4440,6 +4644,29 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   width: min(820px, calc(100% - 520px));
   margin-left: auto;
 }
+
+/* One wrapper per project, same box either way — swapping [hidden]
+   between these never changes .recent-work__photos' own size, so
+   switching projects never shifts layout. Project 0 (estate) wraps
+   the existing 5-photo autoplay stack unchanged; 1 and 2 (no staged
+   story, just a representative photo) are a single plain cover img
+   each instead of reproducing the autoplay machinery for projects
+   that don't have a "day one to finished" narrative to tell. */
+.recent-work__project {
+  position: absolute;
+  inset: 0;
+}
+.recent-work__project--cover {
+  overflow: hidden;
+}
+.recent-work__project--cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .recent-work__photo {
   position: absolute;
   inset: 0;
@@ -4499,6 +4726,119 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   justify-content: center;
   padding: 96px 32px 0 var(--hx-pad, 56px);
   box-sizing: border-box;
+}
+
+/* Project chooser — the "unobtrusive three-project selector": same
+   active/inactive numeral+title colour language as .recent-work__stage
+   below it (grey num/title at rest, orange num + near-black title when
+   active) so the two controls in this one copy column read as one
+   family, not two different widget styles stacked on each other. */
+.recent-work__chooser {
+  display: flex;
+  gap: 1.75rem;
+  margin: 0 0 2rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid rgba(10, 10, 11, 0.1);
+}
+.recent-work__choose {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+}
+.recent-work__choose-num {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #b0b5bb;
+  transition: color 200ms ease;
+}
+.recent-work__choose-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #9aa0a7;
+  transition: color 200ms ease;
+}
+.recent-work__choose.is-active .recent-work__choose-num {
+  color: var(--signal);
+}
+.recent-work__choose.is-active .recent-work__choose-title {
+  color: #0a0a0b;
+}
+.recent-work__choose:hover .recent-work__choose-title {
+  color: #54585e;
+}
+.recent-work__choose.is-active:hover .recent-work__choose-title {
+  color: #0a0a0b;
+}
+
+/* Explore-gallery CTA: the one button shared by all three projects —
+   opens #recentWorkModal pre-loaded with whichever project is
+   currently selected (script.js). Same wipe-fill hover language as
+   every other primary CTA on the site (.pill/.btn-solid), reused
+   outright so this reads as the same "go" affordance, not a one-off. */
+.recent-work__explore {
+  position: relative;
+  overflow: hidden;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.75rem;
+  margin-top: 1.75rem;
+  background: var(--signal);
+  color: #000000;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  min-height: 52px;
+  padding: 0 22px;
+  cursor: pointer;
+}
+.recent-work__explore::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  transform: translateY(101%);
+  z-index: 1;
+  pointer-events: none;
+}
+.recent-work__explore:hover::after,
+.recent-work__explore:focus-visible::after {
+  transform: translateY(0);
+  transition: transform 0.45s cubic-bezier(0.19, 0.9, 0.22, 1);
+}
+/* Label text must be its own element (not a bare text node) to take
+   z-index at all — same fix as the sitewide .pill-label/.btn-label
+   convention, for the same reason: an unwrapped text node sits below
+   the ::after fill regardless of DOM order and gets visually covered
+   on hover. */
+.recent-work__explore-label,
+.recent-work__explore-arrow {
+  position: relative;
+  z-index: 2;
+}
+
+/* Stages (project 01's own day-by-day story) and the loop-progress
+   bar both describe project 01's autoplay specifically — neither
+   means anything for 02/03's single static cover, so both hide
+   outright rather than sitting empty. data-active-project is the one
+   source of truth script.js keeps in sync with the chooser/autoplay
+   state; everything conditional on "which project" reads from it. */
+.recent-work:not([data-active-project="0"]) .recent-work__stages,
+.recent-work:not([data-active-project="0"]) .recent-work__progress {
+  display: none;
 }
 
 /* Bespoke eyebrow, not the shared .eyebrow class — no triangle, no
@@ -4632,6 +4972,13 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
     width: 100%;
     max-width: 100%;
     padding: 2.5rem 1.5rem;
+  }
+  .recent-work__chooser {
+    gap: 1.1rem;
+    margin-bottom: 1.5rem;
+  }
+  .recent-work__choose-title {
+    font-size: 0.76rem;
   }
 }
 
