@@ -114,10 +114,11 @@
               netlify-honeypot="bot-field" action="/thanks">
           <input type="hidden" name="form-name" value="apex-estimate">
           <!-- Empty here on purpose — this form has no per-condition entry
-               point of its own, only the symptom-row modal does. Present
-               anyway so Netlify's build-time crawl registers "condition"
-               as part of apex-estimate's field shape; the modal form
-               shares this same form name and actually fills it in. -->
+               point of its own, only the symptom assessment's modal does.
+               Present anyway so Netlify's build-time crawl registers
+               "condition" as part of apex-estimate's field shape; the
+               modal form shares this same form name and actually fills
+               it in. -->
           <input type="hidden" name="condition" value="">
           <p hidden><label>Don&rsquo;t fill this out: <input name="bot-field"></label></p>
 
@@ -333,72 +334,63 @@
   </section>
 
   <section class="symptom-router section-pad reveal" id="services">
-    <div class="wrap symptom-router-grid">
-      <div class="symptom-router-list">
-        <div class="symptom-router-head">
+    <div class="wrap">
+      <div class="symptom-router-head">
+        <div>
           <p class="eyebrow symptom-router-eyebrow rv-eyebrow">Start Here</p>
           <h2><span class="rv-line-wrap"><span class="rv-line">What's going on</span></span> <span class="rv-line-wrap"><span class="rv-line rv-line--2"><span class="accent">at your home?</span></span></span></h2>
         </div>
-        <div class="symptom-rows">
-          <a class="symptom-row" href="#hero-form" data-condition="Leaking or damaged roof">
-            <span class="symptom-row-rule" aria-hidden="true"></span>
-            <span class="symptom-row-inner">
-              <span class="symptom-row-wash" aria-hidden="true"></span>
-              <span class="symptom-row-text">
-                <span class="symptom-row-number" aria-hidden="true">01</span>
-                <span class="symptom-row-title">Leaking Or Damaged</span>
-                <span class="symptom-row-desc">Active leak, missing shingles, or something torn loose.</span>
-              </span>
-              <span class="symptom-row-arrow" aria-hidden="true">→</span>
-            </span>
-          </a>
-          <a class="symptom-row" href="#hero-form" data-condition="Old or worn-out roof">
-            <span class="symptom-row-rule" aria-hidden="true"></span>
-            <span class="symptom-row-inner">
-              <span class="symptom-row-wash" aria-hidden="true"></span>
-              <span class="symptom-row-text">
-                <span class="symptom-row-number" aria-hidden="true">02</span>
-                <span class="symptom-row-title">Old Or Worn Out</span>
-                <span class="symptom-row-desc">Curling, bald spots, or a roof past its service life.</span>
-              </span>
-              <span class="symptom-row-arrow" aria-hidden="true">→</span>
-            </span>
-          </a>
-          <a class="symptom-row" href="#hero-form" data-condition="Wind or hail damage">
-            <span class="symptom-row-rule" aria-hidden="true"></span>
-            <span class="symptom-row-inner">
-              <span class="symptom-row-wash" aria-hidden="true"></span>
-              <span class="symptom-row-text">
-                <span class="symptom-row-number" aria-hidden="true">03</span>
-                <span class="symptom-row-title">Wind Or Hail Damage</span>
-                <span class="symptom-row-desc">Recent storm came through and you want it looked at.</span>
-              </span>
-              <span class="symptom-row-arrow" aria-hidden="true">→</span>
-            </span>
-          </a>
-          <a class="symptom-row" href="#hero-form" data-condition="Just need an inspection">
-            <span class="symptom-row-rule" aria-hidden="true"></span>
-            <span class="symptom-row-inner">
-              <span class="symptom-row-wash" aria-hidden="true"></span>
-              <span class="symptom-row-text">
-                <span class="symptom-row-number" aria-hidden="true">04</span>
-                <span class="symptom-row-title">Just Need An Inspection</span>
-                <span class="symptom-row-desc">Buying, selling, or you'd rather know than wonder.</span>
-              </span>
-              <span class="symptom-row-arrow" aria-hidden="true">→</span>
-            </span>
-          </a>
-          <span class="symptom-rows-close" aria-hidden="true"></span>
-        </div>
+        <p class="lede symptom-router-lede rv-lede">Choose what you're noticing. We'll help you understand the next step&mdash;without the sales pitch.</p>
       </div>
-      <div class="rv-photo-wrap">
-        <div class="symptom-router-photo rv-photo" aria-hidden="true">
-          <img class="symptom-router-photo-img is-active" src="/images/01-leaking.jpg" alt="" width="1320" height="1200">
-          <img class="symptom-router-photo-img" src="/images/02-worn.jpg" alt="" width="1320" height="1200">
-          <img class="symptom-router-photo-img" src="/images/03-wind.jpg" alt="" width="1320" height="1200">
-          <img class="symptom-router-photo-img" src="/images/04-inspection.jpg" alt="" width="1320" height="1200">
-          <span class="symptom-router-photo-tint"></span>
-          <p class="symptom-router-photo-caption">Active leak, missing shingles, or something torn loose.</p>
+
+      <div class="symptom-feature" id="symptom-feature" role="tabpanel" aria-live="off" aria-labelledby="symptom-tab-0">
+        <div class="symptom-feature__visual" aria-hidden="true">
+          <img class="symptom-feature__photo is-active" data-photo="0" src="/images/01-leaking.jpg" alt="" fetchpriority="high" width="1320" height="1200">
+          <img class="symptom-feature__photo" data-photo="1" src="/images/02-worn.jpg" alt="" loading="lazy" width="1320" height="1200">
+          <img class="symptom-feature__photo" data-photo="2" src="/images/03-wind.jpg" alt="" loading="lazy" width="1320" height="1200">
+          <img class="symptom-feature__photo" data-photo="3" src="/images/04-inspection.jpg" alt="" loading="lazy" width="1320" height="1200">
+        </div>
+        <div class="symptom-feature__body">
+          <p class="symptom-feature__number" id="symptom-issue-number">01 / Leaking or damaged</p>
+          <h3 class="symptom-feature__headline" id="symptom-issue-headline">A leak shouldn&rsquo;t be<br>a guessing game.</h3>
+          <p class="symptom-feature__detail" id="symptom-issue-description">Water stains, active drips, or missing shingles? Get an honest assessment of what needs attention.</p>
+          <button class="symptom-feature__action" id="symptom-inspection-trigger" type="button" data-condition="Leaking or damaged roof">Get a free inspection <span class="symptom-feature__arrow" aria-hidden="true">→</span></button>
+        </div>
+        <p class="symptom-feature__photo-note" id="symptom-photo-caption">Water stain &middot; reference photo</p>
+      </div>
+
+      <div class="symptom-choice-nav" role="tablist" aria-label="What's going on at your home?">
+        <button class="symptom-choice" id="symptom-tab-0" role="tab" aria-controls="symptom-feature" aria-selected="true" tabindex="0" data-index="0" data-condition="Leaking or damaged roof" type="button">
+          <span class="symptom-choice__progress" aria-hidden="true"></span>
+          <span class="symptom-choice__index" aria-hidden="true">01</span>
+          <span class="symptom-choice__title">Leaking Or Damaged</span>
+          <span class="symptom-choice__chevron" aria-hidden="true">→</span>
+        </button>
+        <button class="symptom-choice" id="symptom-tab-1" role="tab" aria-controls="symptom-feature" aria-selected="false" tabindex="-1" data-index="1" data-condition="Old or worn-out roof" type="button">
+          <span class="symptom-choice__progress" aria-hidden="true"></span>
+          <span class="symptom-choice__index" aria-hidden="true">02</span>
+          <span class="symptom-choice__title">Old Or Worn Out</span>
+          <span class="symptom-choice__chevron" aria-hidden="true">→</span>
+        </button>
+        <button class="symptom-choice" id="symptom-tab-2" role="tab" aria-controls="symptom-feature" aria-selected="false" tabindex="-1" data-index="2" data-condition="Wind or hail damage" type="button">
+          <span class="symptom-choice__progress" aria-hidden="true"></span>
+          <span class="symptom-choice__index" aria-hidden="true">03</span>
+          <span class="symptom-choice__title">Wind Or Hail Damage</span>
+          <span class="symptom-choice__chevron" aria-hidden="true">→</span>
+        </button>
+        <button class="symptom-choice" id="symptom-tab-3" role="tab" aria-controls="symptom-feature" aria-selected="false" tabindex="-1" data-index="3" data-condition="Just need an inspection" type="button">
+          <span class="symptom-choice__progress" aria-hidden="true"></span>
+          <span class="symptom-choice__index" aria-hidden="true">04</span>
+          <span class="symptom-choice__title">Just Need An Inspection</span>
+          <span class="symptom-choice__chevron" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div class="symptom-footer">
+        <p class="symptom-footnote">Not sure what's wrong? That's exactly what the inspection is for.</p>
+        <div class="symptom-rotation-controls">
+          <span class="symptom-rotation-status" id="symptom-rotation-status">Automatically changes every 5 seconds</span>
+          <button class="symptom-rotation-toggle" id="symptom-rotation-toggle" type="button" aria-pressed="false" aria-label="Pause automatic rotation">Pause rotation</button>
         </div>
       </div>
     </div>

@@ -158,139 +158,296 @@
     });
   }
 
-  /* Scroll-linked active row: whichever .symptom-row's centre sits
-     nearest the viewport's centre gets .is-active, which styles.css
-     renders with the exact same rule as :hover (wash, numeral colour,
-     rule, title/arrow translate) so there's one visual language for
-     "this row has your attention," not two. Runs on every pointer
-     type, not just mice-with-hover — touch/trackpad visitors get the
-     same motion as they scroll, since :hover never fires for them at
-     all. Deliberately not branched on prefers-reduced-motion here:
-     styles.css's own reduced-motion override already turns .is-active
-     into a colour-only change the same way it does for :hover, so the
-     class can just always be set correctly and CSS decides what that
-     means. rAF-throttled the same way the nav header and parallax
-     effects above are — one getBoundingClientRect() per row per
-     frame, not per scroll event, and ticking is reset inside the
-     callback so a scroll mid-frame schedules exactly one more. Section
-     bounds checked first so a row isn't left (or shown) "active" while
-     the whole section is off-screen.
+  /* Symptom feature rotation: the approved "What's going on at your
+     home?" assessment. Four conditions auto-advance every 5000ms;
+     each .symptom-choice tab carries its own progress bar that fills
+     over that window, the photo/headline/description update together,
+     and a manual tab click holds that choice until "Resume rotation"
+     is pressed — mirrors the approved reference's own timer/progress
+     logic almost exactly, just reading/writing this site's markup
+     instead of the reference's standalone page, and gating on the
+     real #symptom-modal's .is-open class (below) instead of the
+     reference's own now-unused demo dialog.
 
-     pointerInside suppresses this entirely while a real cursor is
-     anywhere in the section — without it, scrolling while the mouse
-     happened to rest on a row could light that row via :hover AND a
-     different row via .is-active at the same time, two rows lit at
-     once. mouseenter/mouseleave on the section itself (not per row,
-     and not a pointer-type-agnostic event) since this is specifically
-     about a hovering cursor, not touch — touch has no :hover to
-     conflict with in the first place. */
+     mayRotate() is the single source of truth for "should the timer
+     be running right now" — inView (IntersectionObserver, same 0.35
+     threshold the rest of the site uses for "arrived"), not hovering
+     the tab strip or CTA, not focus inside either, not the lead modal
+     open, not userPaused, not reduced-motion, and the tab itself
+     visible (visibilitychange). Any one of those false stops the
+     timer; syncRotation() re-derives the whole state from scratch
+     every time something changes rather than trying to patch it,
+     since the number of things that can independently start/stop
+     this is too high to track as incremental diffs correctly. */
   (function () {
+    var feature = document.getElementById("symptom-feature");
+    var tabs = Array.prototype.slice.call(document.querySelectorAll(".symptom-choice"));
     var section = document.querySelector(".symptom-router");
-    var rows = Array.from(document.querySelectorAll(".symptom-row"));
-    if (!section || !rows.length) return;
+    if (!feature || !tabs.length || !section) return;
 
-    /* Photo panel (node 45:3): same active row, same source of truth,
-       just a second thing update() and each row's hover now drive
-       instead of only .is-active. Index-matched to the rows array —
-       photo N shows for row N — rather than a data attribute, since
-       the row order here already is the photo order and a second
-       place to keep them in sync is a second place for them to drift
-       out of it. No caption fallback needed if .symptom-row-desc is
-       ever missing from a row: textContent on null-checked below. */
-    var photos = Array.from(document.querySelectorAll(".symptom-router-photo-img"));
-    var caption = document.querySelector(".symptom-router-photo-caption");
+    var states = [
+      {
+        label: "Leaking or damaged",
+        title: "A leak shouldn&rsquo;t be<br>a guessing game.",
+        detail: "Water stains, active drips, or missing shingles? Get an honest assessment of what needs attention.",
+        caption: "Water stain &middot; reference photo"
+      },
+      {
+        label: "Old or worn out",
+        title: "Know when it&rsquo;s time<br>to replace.",
+        detail: "Worn patches, curling shingles, or an aging roof? Understand its condition before deciding what comes next.",
+        caption: "Weathered shingles &middot; reference photo"
+      },
+      {
+        label: "Wind or hail damage",
+        title: "After the storm,<br>get answers.",
+        detail: "A storm came through. We can help check for visible damage and explain the next steps.",
+        caption: "Roof surface &middot; reference photo"
+      },
+      {
+        label: "Just need an inspection",
+        title: "Peace of mind<br>starts here.",
+        detail: "Buying, selling, or simply checking in on your home? Start with a straightforward inspection.",
+        caption: "Roof inspection &middot; reference photo"
+      }
+    ];
 
-    function setActivePhoto(row) {
-      var idx = rows.indexOf(row);
-      if (idx === -1 || !photos[idx]) return;
-      photos.forEach(function (img, i) {
-        img.classList.toggle("is-active", i === idx);
-      });
-      if (caption) {
-        var desc = row.querySelector(".symptom-row-desc");
-        if (desc) caption.textContent = desc.textContent;
+    var photos = Array.prototype.slice.call(feature.querySelectorAll(".symptom-feature__photo"));
+    var nav = document.querySelector(".symptom-choice-nav");
+    var cta = document.getElementById("symptom-inspection-trigger");
+    var toggle = document.getElementById("symptom-rotation-toggle");
+    var status = document.getElementById("symptom-rotation-status");
+    var numberEl = document.getElementById("symptom-issue-number");
+    var headlineEl = document.getElementById("symptom-issue-headline");
+    var detailEl = document.getElementById("symptom-issue-description");
+    var captionEl = document.getElementById("symptom-photo-caption");
+    var modal = document.getElementById("symptom-modal");
+    if (!nav || !cta || !toggle || !status) return;
+
+    var reducedMotionMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var ROTATE_MS = 5000;
+    var active = 0;
+    var intervalHandle = null;
+    var startedAt = 0;
+    var remaining = ROTATE_MS;
+    var inView = false;
+    var hovering = false;
+    var focusInside = false;
+    var userPaused = false;
+
+    function progressBar() {
+      return tabs[active].querySelector(".symptom-choice__progress");
+    }
+
+    function setProgress(fraction, animateFor) {
+      var bar = progressBar();
+      if (!bar) return;
+      bar.style.transition = "none";
+      bar.style.width = Math.max(0, Math.min(1, fraction)) * 100 + "%";
+      // Force layout so the next transition starts from this width,
+      // not wherever the bar happened to be before the reset above.
+      void bar.offsetWidth;
+      if (animateFor > 0) {
+        bar.style.transition = "width " + animateFor + "ms linear";
+        bar.style.width = "100%";
       }
     }
 
-    var ticking = false;
-    var pointerInside = false;
+    function stopTimer() {
+      if (intervalHandle === null) return;
+      window.clearTimeout(intervalHandle);
+      intervalHandle = null;
+      remaining = Math.max(0, remaining - (performance.now() - startedAt));
+      setProgress(1 - remaining / ROTATE_MS, 0);
+    }
 
-    function update() {
-      ticking = false;
-      var sectionRect = section.getBoundingClientRect();
-      if (pointerInside || sectionRect.bottom <= 0 || sectionRect.top >= window.innerHeight) {
-        rows.forEach(function (row) {
-          row.classList.remove("is-active");
-        });
-        return;
+    function dialogOpen() {
+      return !!(modal && modal.classList.contains("is-open"));
+    }
+
+    function mayRotate() {
+      return (
+        inView &&
+        !hovering &&
+        !focusInside &&
+        !dialogOpen() &&
+        !userPaused &&
+        !reducedMotionMQ.matches &&
+        document.visibilityState === "visible"
+      );
+    }
+
+    function syncRotation() {
+      if (mayRotate()) {
+        if (intervalHandle === null) {
+          startedAt = performance.now();
+          var delay = Math.max(100, remaining);
+          setProgress(1 - remaining / ROTATE_MS, delay);
+          intervalHandle = window.setTimeout(function () {
+            intervalHandle = null;
+            remaining = ROTATE_MS;
+            select(active + 1, false);
+            syncRotation();
+          }, delay);
+        }
+      } else {
+        stopTimer();
       }
-      var viewportCenter = window.innerHeight / 2;
-      var nearest = null;
-      var nearestDist = Infinity;
-      rows.forEach(function (row) {
-        var rect = row.getBoundingClientRect();
-        var dist = Math.abs(rect.top + rect.height / 2 - viewportCenter);
-        if (dist < nearestDist) {
-          nearestDist = dist;
-          nearest = row;
+      toggle.textContent = userPaused ? "Resume rotation" : "Pause rotation";
+      toggle.setAttribute("aria-pressed", String(userPaused));
+      toggle.setAttribute(
+        "aria-label",
+        userPaused ? "Resume automatic rotation" : "Pause automatic rotation"
+      );
+      if (reducedMotionMQ.matches) {
+        status.textContent = "Automatic motion disabled by device setting";
+        toggle.hidden = true;
+      } else {
+        toggle.hidden = false;
+        status.textContent = userPaused
+          ? "Rotation paused — your selection is held"
+          : mayRotate()
+          ? "Automatically changes every 5 seconds"
+          : "Rotation pauses while you interact";
+      }
+    }
+
+    function select(index, focus) {
+      stopTimer();
+      var prevBar = progressBar();
+      if (prevBar) prevBar.style.width = "0%";
+      active = ((index % states.length) + states.length) % states.length;
+      var state = states[active];
+      var condition = tabs[active].dataset.condition || state.label;
+      tabs.forEach(function (tab, i) {
+        var selected = i === active;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      photos.forEach(function (photo, i) {
+        photo.classList.toggle("is-active", i === active);
+      });
+      feature.setAttribute("aria-labelledby", tabs[active].id);
+      if (numberEl) numberEl.textContent = "0" + (active + 1) + " / " + state.label;
+      if (headlineEl) headlineEl.innerHTML = state.title;
+      if (detailEl) detailEl.textContent = state.detail;
+      if (captionEl) captionEl.innerHTML = state.caption;
+      cta.dataset.condition = condition;
+      remaining = ROTATE_MS;
+      setProgress(0, 0);
+      if (focus) tabs[active].focus();
+    }
+
+    function selectManually(index, focus) {
+      select(index, focus);
+      // A homeowner's choice must not be replaced mid-read by the timer.
+      userPaused = true;
+      syncRotation();
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        selectManually(Number(tab.dataset.index), false);
+      });
+      tab.addEventListener("keydown", function (e) {
+        var dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (dir) {
+          e.preventDefault();
+          selectManually(active + dir, true);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          selectManually(0, true);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          selectManually(states.length - 1, true);
         }
       });
-      rows.forEach(function (row) {
-        row.classList.toggle("is-active", row === nearest);
-      });
-      if (nearest) setActivePhoto(nearest);
-    }
+    });
 
-    function onScroll() {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(update);
+    toggle.addEventListener("click", function () {
+      userPaused = !userPaused;
+      remaining = ROTATE_MS;
+      setProgress(0, 0);
+      syncRotation();
+    });
+
+    nav.addEventListener("mouseenter", function () {
+      hovering = true;
+      syncRotation();
+    });
+    nav.addEventListener("mouseleave", function () {
+      hovering = false;
+      syncRotation();
+    });
+    cta.addEventListener("mouseenter", function () {
+      hovering = true;
+      syncRotation();
+    });
+    cta.addEventListener("mouseleave", function () {
+      hovering = false;
+      syncRotation();
+    });
+
+    section.addEventListener("focusin", function (e) {
+      focusInside = !!(e.target.closest(".symptom-choice-nav") || e.target === cta);
+      syncRotation();
+    });
+    section.addEventListener("focusout", function (e) {
+      if (!section.contains(e.relatedTarget)) {
+        focusInside = false;
+        syncRotation();
       }
+    });
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        function (entries) {
+          inView = entries[0].intersectionRatio >= 0.35;
+          syncRotation();
+        },
+        { threshold: [0, 0.35, 0.7, 1] }
+      ).observe(section);
+    } else {
+      inView = true;
     }
 
-    section.addEventListener("mouseenter", function () {
-      pointerInside = true;
-      update();
-    });
-    section.addEventListener("mouseleave", function () {
-      pointerInside = false;
-      update();
-    });
-
-    // Real :hover drives the row's own lit treatment with no JS
-    // involved at all (see the comment above) — this only adds the
-    // photo swap on top, since that's the one part of "this row has
-    // your attention" that CSS alone can't do.
-    rows.forEach(function (row) {
-      row.addEventListener("mouseenter", function () {
-        setActivePhoto(row);
+    document.addEventListener("visibilitychange", syncRotation);
+    if (typeof reducedMotionMQ.addEventListener === "function") {
+      reducedMotionMQ.addEventListener("change", syncRotation);
+    }
+    // The lead modal below toggles #symptom-modal's .is-open class;
+    // this just needs to notice when that happens, not own it.
+    if (modal && "MutationObserver" in window) {
+      new MutationObserver(syncRotation).observe(modal, {
+        attributes: true,
+        attributeFilter: ["class"]
       });
-    });
+    }
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    update();
+    select(0, false);
+    syncRotation();
   })();
 
-  /* Symptom row modal: a short, high-intent form instead of scrolling
-     to the hero form — three fields, not the full contact form, since
-     someone who just told us what's wrong with their roof shouldn't
-     have to re-answer that in a dropdown. Each row keeps a real href
-     to #hero-form so clicking it still lands somewhere sane with JS
-     disabled (a plain anchor jump, no prefill — prefill was always a
-     JS-only behavior); this intercepts the click and opens the modal
-     instead. Standard dialog behavior: Escape and a backdrop click
+  /* Symptom feature lead modal: a short, high-intent form instead of
+     scrolling to the hero form — three fields, not the full contact
+     form, since someone who just told us what's wrong with their roof
+     shouldn't have to re-answer that in a dropdown. Triggered by the
+     feature card's single "Get a free inspection" CTA (not by the
+     four condition tabs above, which only change the selection) —
+     the rotation IIFE above keeps that CTA's data-condition in sync
+     with whichever tab is currently active, so this just reads it at
+     click time. Standard dialog behavior: Escape and a backdrop click
      both close it, focus moves to the first field on open and is
      trapped inside while open (manual Tab/Shift+Tab wrap — no native
      <dialog> here, so nothing does this for free), focus returns to
-     the row that opened it on close, body scroll locked the same way
-     the mobile nav menu already does it elsewhere in this file.
-     Submission itself needs no JS: the form posts natively to /thanks,
-     same as the hero form, both now under the apex-estimate name. */
+     the CTA on close, body scroll locked the same way the mobile nav
+     menu already does it elsewhere in this file. Submission itself
+     needs no JS: the form posts natively to /thanks, same as the hero
+     form, both now under the apex-estimate name. */
   (function () {
     var modal = document.getElementById("symptom-modal");
-    var rows = document.querySelectorAll(".symptom-row[data-condition]");
-    if (!modal || !rows.length) return;
+    var cta = document.getElementById("symptom-inspection-trigger");
+    if (!modal || !cta) return;
 
     var dialog = modal.querySelector(".symptom-modal-dialog");
     var heading = document.getElementById("symptom-modal-heading");
@@ -329,13 +486,12 @@
       }
     }
 
-    function openModal(row) {
+    function openModal(triggerEl, condition) {
       if (closeTimer) {
         window.clearTimeout(closeTimer);
         closeTimer = null;
       }
-      lastFocused = row;
-      var condition = row.dataset.condition;
+      lastFocused = triggerEl;
       heading.textContent = condition;
       conditionField.value = condition;
       modal.hidden = false;
@@ -361,11 +517,8 @@
       if (lastFocused) lastFocused.focus();
     }
 
-    rows.forEach(function (row) {
-      row.addEventListener("click", function (e) {
-        e.preventDefault();
-        openModal(row);
-      });
+    cta.addEventListener("click", function () {
+      openModal(cta, cta.dataset.condition || "");
     });
 
     closeEls.forEach(function (el) {
@@ -1262,10 +1415,13 @@
      stuttered on the user's real machine even at lerp:1 (effectively
      no smoothing at all), which meant the underlying per-frame cost
      — not the easing curve — was the problem, and native scroll that
-     tracks instantly beats smooth scroll that hitches. Nav header,
-     parallax and symptom-row below went back to being the only
-     scroll consumers, each independent again, same as before Lenis
-     existed. window.__apexScroll is gone with it. */
+     tracks instantly beats smooth scroll that hitches. Nav header and
+     parallax went back to being the only scroll consumers, each
+     independent again, same as before Lenis existed. (The symptom
+     router's own scroll-linked active row, a third consumer at the
+     time, was later replaced outright by the timer-based assessment
+     rotation below — it isn't a scroll consumer at all any more.)
+     window.__apexScroll is gone with it. */
 
   /* Scroll-triggered reveals — eyebrow/heading-line/photo/lede,
      sitewide. Same opt-in safety pattern as the existing .js-reveal/

@@ -1728,28 +1728,44 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   padding-block: 140px;
 }
 
-/* 448px list + 660px photo, explicitly — not fr units — because the
-   brief specifies both as fixed pixel values at the 1180 reference
-   rather than proportions, and justify-content:space-between puts
-   whatever's left (72px at 1180) between them as a gap instead of
-   stretching either column. align-items:center is "vertically centred
-   against the whole left block" for the photo — the list (head + 4
-   rows) measures shorter than the photo's own 600px at this content
-   length, so centering here is what keeps the photo's vertical middle
-   lined up with the list's, not either edge. */
-.symptom-router-grid {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.symptom-router-list {
-  flex: none;
-  width: 448px;
-}
-
+/* Heading block (left) + one-line description (right), matching the
+   approved "What's going on at your home?" assessment design — a
+   fixed 350px description column at desktop so it never fights the
+   heading for width, dropping to a simple stack under 1000px. */
 .symptom-router-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 48px;
+  align-items: end;
   margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.symptom-router-lede {
+  /* .lede's shared --slate color assumes a light surface; this section
+     is black, same as .hero, so it gets the same dark-surface override
+     .hero .lede already uses rather than a new one-off value. */
+  color: rgba(255, 255, 255, 0.68);
+  max-width: 310px;
+  margin: 0;
+}
+
+@media (max-width: 1000px) {
+  .symptom-router-head {
+    grid-template-columns: 1fr 280px;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 720px) {
+  .symptom-router-head {
+    display: block;
+    margin-bottom: clamp(1.75rem, 7vw, 2.25rem);
+  }
+
+  .symptom-router-lede {
+    margin-top: 18px;
+    max-width: 340px;
+  }
 }
 
 /* Composes with the shared .eyebrow (color/spacing/triangle marker) —
@@ -1783,429 +1799,537 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   transform: none;
 }
 
-.symptom-rows {
+/* ============================================================
+   Symptom feature — the approved "What's going on at your home?"
+   assessment: one large photo+text card plus a 4-way tab strip below
+   it, auto-rotating every 5s. Replaces the old scroll-linked row list
+   (symptom-row/symptom-router-photo, both removed) wholesale rather
+   than patched, since the interaction model itself changed from
+   "whichever row is nearest viewport center" to "a timer, overridable
+   by a manual choice" — approved reference design, adapted onto this
+   site's existing color tokens/type system instead of the reference's
+   own (Inter, bespoke hex values). The reference's own inspection
+   dialog is NOT used — the CTA opens the site's existing
+   #symptom-modal (see script.js), which already posts to the real
+   lead form. ============================================================ */
+
+/* min-height 520px, not the reference's 528px — immaterial 8px
+   difference, rounded to this file's usual 10px-ish step sizes.
+   isolation:isolate keeps the photo stack + gradient (z-index 1) from
+   ever competing with .feature__body (z-index 2) against anything
+   outside this card. */
+.symptom-feature {
   position: relative;
-}
-
-/* Rows live inside .symptom-router-list now (448px), not full-bleed
-   to the viewport the way node 37:2's version was — this layout put
-   a photo panel in the space that full-bleed used to claim, so the
-   hairlines/hover wash below only ever need to span 448px, not 100vw.
-   .symptom-row-inner lost its old nested .wrap for the same reason:
-   that existed purely to re-constrain full-bleed content back onto
-   the 1180 container, which is no longer needed when the row itself
-   is already exactly as wide as the content should be. 92px, not
-   118 — Figma's own measurement for this denser layout. */
-.symptom-row {
-  position: relative;
-  display: block;
-  height: 92px;
-  overflow: hidden; /* clips the hover wash to the row's own box */
-  color: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-/* Hairline above each row. No transform set here at all by default —
-   only .js-reveal adds the scaleX(0) hidden start state below, so a
-   failed/missing script.js still shows a full-width rule, never a
-   collapsed one. Height/background here are the hover target's resting
-   values; the hover transition for them lives on the .js-reveal rule
-   below, not here — a second `transition` shorthand on this same
-   selector wouldn't merge with that one, it would replace it outright
-   (same gotcha already documented on .service-tile elsewhere in this
-   file), so without JS the hover still changes height/color, just
-   without a smooth transition. */
-.symptom-row-rule {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.15);
-  transform-origin: left;
-}
-
-.symptom-row:hover .symptom-row-rule,
-.symptom-row:focus-visible .symptom-row-rule,
-.symptom-row.is-active .symptom-row-rule {
-  height: 2px;
-  background: var(--signal);
-}
-
-/* Closing rule below the last row — same hairline, but static: nothing
-   reveals into it and it has no hover state of its own. */
-.symptom-rows-close {
-  display: block;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.15);
-}
-
-/* Photo panel: fixed 660x600, flush to the container's right edge
-   (it's the second track of .symptom-router-grid's flex row, pushed
-   there by justify-content:space-between — no margin-left:auto or
-   absolute positioning needed). All four photos stack in the same
-   box via position:absolute; which one is visible is purely
-   .is-active, toggled in script.js by the same scroll-linked/hover
-   logic that already drives the rows — this section adds no new
-   interaction model, just another thing that logic updates. */
-.symptom-router-photo {
-  position: relative;
-  flex: none;
-  width: 660px;
-  height: 600px;
+  min-height: 520px;
+  background: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  isolation: isolate;
   overflow: hidden;
 }
 
-/* Pre-processed and already graded — do not add CSS filters on top
-   of these. object-fit:cover against a fixed 660x600 box regardless
-   of each source photo's own native resolution (they range from
-   528x480 to 1320x1200 — whatever's on hand per photo, not upscaled
-   past its own source past what cover requires). */
-.symptom-router-photo-img {
+/* Right-hand 68% holds the photo stack; the left 60% (.feature__body)
+   overlaps it, readable against the gradient below rather than the
+   two columns sitting side by side with a hard seam. */
+.symptom-feature__visual {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 68%;
+  overflow: hidden;
+  background: #111111;
+}
+
+/* Pre-processed/graded source photos — no CSS filters stacked on top
+   beyond the slight desaturation+contrast already tuned in the
+   approved reference, carried over as-is. Crossfade (opacity) plus a
+   gentle 1.02->1 scale settle on whichever photo just became active,
+   same curve family as the rest of the site's entrance easing. */
+.symptom-feature__photo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 49%;
   opacity: 0;
-  transition: opacity 320ms ease;
+  transform: scale(1.02);
+  filter: saturate(0.9) contrast(1.025);
+  transition:
+    opacity 500ms ease,
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.symptom-router-photo-img.is-active {
+.symptom-feature__photo.is-active {
   opacity: 1;
+  transform: scale(1);
 }
+
+/* Per-photo vertical crop — tuned per source image in the approved
+   reference (each photo's own point of interest sits at a different
+   height), not a single value applied to all four. */
+.symptom-feature__photo[data-photo="0"] { object-position: center 47%; }
+.symptom-feature__photo[data-photo="1"] { object-position: center 40%; }
+.symptom-feature__photo[data-photo="2"] { object-position: center 50%; }
+.symptom-feature__photo[data-photo="3"] { object-position: center 46%; }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Swap instantly — no crossfade — per the brief. */
-  .symptom-router-photo-img {
+  /* Swap instantly — no crossfade, no scale settle. */
+  .symptom-feature__photo {
     transition: none;
   }
 }
 
-/* 22% flat tint everywhere, plus a left-to-right gradient (85% black
-   at the inner/left edge fading to nothing by 42% across) layered on
-   top of it — the gradient is additional darkening over the flat
-   tint at the edge nearest the list, not a replacement for it, so the
-   panel's inner edge melts toward the list instead of cutting hard
-   against it. Two background layers, not one: the gradient (topmost)
-   is transparent past 42%, which is where the flat 22% layer beneath
-   it is the only thing still showing. */
-.symptom-router-photo-tint {
+/* Left-to-right fade so .feature__body's text reads against the photo
+   without a flat tint box behind it — solid black at the text's own
+   column, fully transparent by 75% across (the photo's own right
+   portion stays untouched). */
+.symptom-feature::before {
+  content: "";
   position: absolute;
+  z-index: 1;
+  pointer-events: none;
   inset: 0;
-  background:
-    linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 42%),
-    rgba(0, 0, 0, 0.22);
+  background: linear-gradient(
+    90deg,
+    #000000 0%,
+    #000000 25%,
+    rgba(0, 0, 0, 0.94) 37%,
+    rgba(0, 0, 0, 0.65) 54%,
+    rgba(0, 0, 0, 0.12) 75%,
+    rgba(0, 0, 0, 0) 100%
+  );
 }
 
-.symptom-router-photo-caption {
+.symptom-feature__body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 520px;
+  width: min(640px, 60%);
+  padding: 52px 0 55px 56px;
+}
+
+.symptom-feature__number {
+  font-family: var(--font-body);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--signal);
+  font-weight: 750;
+  text-transform: uppercase;
+  margin: 0 0 22px;
+}
+
+/* Sized clearly under the section's own h2 (clamp(2rem,4vw,3rem)) on
+   purpose — this is the card's own headline, not a second section
+   title, so it stays the smaller of the two even though it's the
+   bigger, bolder block on the page visually (photo + gradient do that
+   work, not type size). */
+.symptom-feature__headline {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.3vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0 0 18px;
+  text-wrap: balance;
+  max-width: 540px;
+}
+
+.symptom-feature__detail {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.68);
+  max-width: 410px;
+  margin: 0 0 32px;
+}
+
+/* Same orange-fill-to-white wipe as every other primary CTA on the
+   site (.pill/.btn-solid) — reused outright rather than re-invented so
+   this button reads as the same "primary action" language as the hero
+   form submit, not a one-off. */
+.symptom-feature__action {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  justify-content: space-between;
+  background: var(--signal);
+  color: #000000;
+  border: 1px solid var(--signal);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 750;
+  min-height: 52px;
+  padding: 0 21px;
+  cursor: pointer;
+  transition:
+    background 180ms,
+    color 180ms,
+    border-color 180ms;
+}
+
+.symptom-feature__action:hover,
+.symptom-feature__action:focus-visible {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.symptom-feature__arrow {
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 400;
+}
+
+.symptom-feature__photo-note {
   position: absolute;
-  left: 24px;
+  z-index: 2;
   bottom: 20px;
-  right: 24px;
+  right: 22px;
   margin: 0;
   font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.72);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.46);
+  padding: 7px 9px;
 }
 
-/* The orange wash. Always scaleX(0) at rest, unconditionally — not
-   .js-reveal-gated, unlike everything else in this section. :hover and
-   :focus-visible are plain CSS pseudo-classes that work with no JS at
-   all, so there's no failure mode where this stays permanently hidden
-   the way the scroll-reveal states would without script.js running.
-   .is-active (script.js's scroll-linked row) is JS-driven, same as the
-   scroll-reveal states, but it degrades the same safe way: no JS means
-   no .is-active class ever gets added, so the row just never shows the
-   effect rather than getting stuck not-shown. 0.09 alpha (down from
-   0.12) — at the original strength it read as a highlighter, not a
-   wash. */
-.symptom-row-wash {
-  position: absolute;
-  inset: 0;
-  background: rgba(255, 130, 0, 0.09);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
+/* The 4-way tab strip under the feature card. Each tab carries its
+   own top-edge progress bar (.symptom-choice__progress) — the
+   currently-selected tab's bar fills left-to-right over the 5s
+   rotation window (script.js), the other three stay empty. */
+.symptom-choice-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-.symptom-row:hover .symptom-row-wash,
-.symptom-row:focus-visible .symptom-row-wash,
-.symptom-row.is-active .symptom-row-wash {
-  transform: scaleX(1);
-}
-
-/* padding-right 16px, not 0 — the row clips anything past its own box
-   (overflow:hidden, for the hover wash), and the arrow translates
-   +14px on hover/active. Node 37:2's full-bleed rows had inset
-   content with real margin past it for exactly this; a 448px row
-   with content running edge-to-edge doesn't, so without this the
-   arrow's translate silently clipped its own tip off against the
-   row's right edge — caught live, not assumed. */
-.symptom-row-inner {
+.symptom-choice {
   position: relative;
-  z-index: 1;
-  height: 100%;
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  padding-right: 16px;
-}
-
-/* Number + title + description now stack as a 2-column grid instead
-   of number+title on one line with description pushed right on the
-   same line (node 37:2's layout) — a 448px column has no room left
-   over for a right-aligned description once number/title sit at this
-   size. grid-template-columns: auto 1fr puts the numeral in its own
-   narrow column and gives title/description a shared second column,
-   so the description's left edge lines up under the TITLE rather than
-   under the numeral, without hand-measuring the numeral's width to
-   fake an indent. align-items:baseline only actually does anything for
-   row 1 (number+title) — row 2 has nothing else in it to align against. */
-.symptom-row-text {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 1rem;
-  row-gap: 2px;
-  align-items: baseline;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-/* "Oversized ghosted numeral" — 26px against a 92px row still reads
-   as a watermark-style digit without needing to be pulled out of flow;
-   scaled down with the row (was 30px/118px). Zero-padded (01-04) in
-   the HTML rather than CSS counters, since the four rows aren't a
-   plain semantic list this needs to stay in sync with
-   programmatically. Hover-only color change, so no .js-reveal gating
-   needed — same reasoning as the wash above. */
-.symptom-row-number {
-  grid-column: 1;
-  grid-row: 1;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 26px;
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.15);
-  transition: color 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.symptom-row:hover .symptom-row-number,
-.symptom-row:focus-visible .symptom-row-number,
-.symptom-row.is-active .symptom-row-number {
-  color: rgba(255, 130, 0, 0.85);
-}
-
-.symptom-row-title {
-  grid-column: 2;
-  grid-row: 1;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 27px;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  gap: 16px;
+  text-align: left;
+  min-height: 96px;
+  padding: 18px 20px 18px 8px;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
   color: #ffffff;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+  transition: background 0.2s ease;
 }
 
-.symptom-row:hover .symptom-row-title,
-.symptom-row:focus-visible .symptom-row-title,
-.symptom-row.is-active .symptom-row-title {
-  transform: translateX(10px);
+.symptom-choice + .symptom-choice {
+  padding-left: 20px;
 }
 
-/* One line, beneath the title, in the title's own grid column — not
-   right-aligned on the title's line any more (no room for that at
-   448px). white-space:nowrap + ellipsis is a safety net, not the
-   expected case: all four current descriptions fit on one line at
-   this width and size; this just keeps a longer one from wrapping or
-   overflowing the row if it's ever added. */
-.symptom-row-desc {
-  grid-column: 2;
-  grid-row: 2;
-  min-width: 0;
+.symptom-choice::before {
+  position: absolute;
+  content: "";
+  height: 2px;
+  top: -1px;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.symptom-choice[aria-selected="true"]::before {
+  background: rgba(255, 130, 0, 0.24);
+}
+
+.symptom-choice__progress {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  height: 2px;
+  width: 0;
+  background: var(--signal);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.symptom-choice:hover,
+.symptom-choice:focus-visible {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.symptom-choice__index {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.35);
+  font-weight: 700;
+  align-self: center;
+}
+
+.symptom-choice[aria-selected="true"] .symptom-choice__index {
+  color: var(--signal);
+}
+
+.symptom-choice__title {
   font-family: var(--font-body);
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.5);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 15px;
+  line-height: 1.28;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
-.symptom-row-arrow {
-  flex: none;
-  font-size: 1.5rem;
-  line-height: 1;
-  color: #ffffff;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.symptom-row:hover .symptom-row-arrow,
-.symptom-row:focus-visible .symptom-row-arrow,
-.symptom-row.is-active .symptom-row-arrow {
-  transform: translateX(14px);
-}
-
-/* Scroll reveal: rows rise 24px and fade in, staggered 90ms apart,
-   560ms each, same cadence/easing as the services entrance elsewhere
-   in this file (cubic-bezier(0.22, 1, 0.36, 1)) — reused exactly, not
-   re-derived, per the brief. translate, not transform: the row itself
-   has no hover transform of its own (every hover effect above lives on
-   a child element instead), so there's no actual conflict either way,
-   but this keeps the same split convention .service-tile already
-   established for the same reason. .is-visible comes from the single
-   shared IntersectionObserver in script.js observing .symptom-router
-   itself (it carries .reveal in the markup) — one observer for the
-   whole section, not one per row, per the brief. */
-.js-reveal .symptom-row {
-  opacity: 0;
-  translate: 0 24px;
+.symptom-choice__chevron {
+  font-size: 18px;
+  font-weight: 350;
+  margin-left: auto;
+  opacity: 0.45;
   transition:
-    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
-    translate 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.2s,
+    opacity 0.2s;
 }
 
-.symptom-router.is-visible .symptom-row {
+.symptom-choice[aria-selected="true"] .symptom-choice__chevron {
   opacity: 1;
-  translate: 0 0;
+  color: var(--signal);
 }
 
-.js-reveal .symptom-row:nth-child(1) { transition-delay: 0ms, 0ms; }
-.js-reveal .symptom-row:nth-child(2) { transition-delay: 90ms, 90ms; }
-.js-reveal .symptom-row:nth-child(3) { transition-delay: 180ms, 180ms; }
-.js-reveal .symptom-row:nth-child(4) { transition-delay: 270ms, 270ms; }
-
-/* Rule draw-in: scaleX(0) to 1, transform-origin left, same 560ms
-   duration and same per-row delay as that row's own reveal above —
-   "as each row reveals" per the brief, not a separately-timed effect.
-   This declaration also has to carry the hover height/background-color
-   transitions (see .symptom-row-rule above for why they can't live in
-   a separate rule), with their own delay held at 0ms on every row so
-   hovering never feels laggy on row 4 just because its entrance was
-   staggered 270ms. */
-.js-reveal .symptom-row-rule {
-  transform: scaleX(0);
-  transition:
-    transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+.symptom-choice:hover .symptom-choice__chevron,
+.symptom-choice:focus-visible .symptom-choice__chevron {
+  transform: translateX(3px);
 }
-
-.symptom-router.is-visible .symptom-row-rule {
-  transform: scaleX(1);
-}
-
-.js-reveal .symptom-row:nth-child(1) .symptom-row-rule { transition-delay: 0ms, 0ms, 0ms; }
-.js-reveal .symptom-row:nth-child(2) .symptom-row-rule { transition-delay: 90ms, 0ms, 0ms; }
-.js-reveal .symptom-row:nth-child(3) .symptom-row-rule { transition-delay: 180ms, 0ms, 0ms; }
-.js-reveal .symptom-row:nth-child(4) .symptom-row-rule { transition-delay: 270ms, 0ms, 0ms; }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Rows pinned to their final state unconditionally — not
-     .is-visible-gated, same reasoning as every other reduced-motion
-     override in this file: nothing left to transition from, nothing to
-     stagger. */
-  .js-reveal .symptom-row {
-    opacity: 1;
-    translate: none;
+  .symptom-choice__chevron {
+    transition: none;
   }
 
-  /* Rule draw-in off; the hover height/background-color transition on
-     this same declaration is left alone on purpose — a color/thickness
-     change isn't the kind of motion this media query exists to strip,
-     only the spatial scaleX sweep is. */
-  .js-reveal .symptom-row-rule {
-    transform: none;
-  }
-
-  /* Wash becomes a plain color reveal instead of a sweep: opacity, not
-     scaleX. Still works with no JS dependency either way, same as the
-     non-reduced-motion version above. */
-  .symptom-row-wash {
-    transform: none;
-    opacity: 0;
-    transition: opacity 280ms ease;
-  }
-
-  .symptom-row:hover .symptom-row-wash,
-  .symptom-row:focus-visible .symptom-row-wash,
-  .symptom-row.is-active .symptom-row-wash {
-    transform: none;
-    opacity: 1;
-  }
-
-  /* .is-active included here too, same reasoning as :hover/:focus-
-     visible above: the scroll-linked active row still changes colour
-     (numeral, rule — both set outside this media query, since a
-     colour change isn't motion) but gets no sweep or translate. */
-  .symptom-row:hover .symptom-row-title,
-  .symptom-row:focus-visible .symptom-row-title,
-  .symptom-row:hover .symptom-row-arrow,
-  .symptom-row:focus-visible .symptom-row-arrow,
-  .symptom-row.is-active .symptom-row-title,
-  .symptom-row.is-active .symptom-row-arrow {
+  .symptom-choice:hover .symptom-choice__chevron,
+  .symptom-choice:focus-visible .symptom-choice__chevron {
     transform: none;
   }
 }
 
-@media (max-width: 640px) {
-  /* node 45:3's side-by-side (448px list + 660px photo) has nowhere
-     to put 660px on a 390px screen — stacked, full width, photo
-     above the list (the pick, of the three options shown, that keeps
-     the photo responding to engagement on the device most visitors
-     actually use, rather than dropping the section's whole point or
-     bloating every row with its own static image). */
-  .symptom-router-grid {
-    flex-direction: column;
-    align-items: stretch;
+.symptom-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 19px;
+}
+
+.symptom-footnote {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.68);
+  line-height: 1.5;
+}
+
+.symptom-rotation-controls {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.symptom-rotation-status {
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.47);
+  font-weight: 650;
+}
+
+.symptom-rotation-toggle {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  color: #ffffff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 9px 12px;
+  min-height: 36px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.18s,
+    border-color 0.18s;
+}
+
+.symptom-rotation-toggle:hover,
+.symptom-rotation-toggle:focus-visible {
+  border-color: rgba(255, 130, 0, 0.76);
+  background: rgba(255, 130, 0, 0.08);
+}
+
+@media (max-width: 1000px) {
+  .symptom-feature__body {
+    padding-left: 40px;
+    width: 65%;
   }
 
-  .symptom-router-list {
+  .symptom-feature__headline {
+    font-size: clamp(1.6rem, 3.6vw, 2.25rem);
+  }
+
+  .symptom-choice {
+    gap: 10px;
+    padding-right: 7px;
+  }
+
+  .symptom-choice + .symptom-choice {
+    padding-left: 11px;
+  }
+
+  .symptom-choice__title {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 720px) {
+  .symptom-feature {
+    min-height: unset;
+  }
+
+  /* Stacked: photo on top (fixed height, not the desktop absolute
+     right-column split), card copy below it — the same "photo above
+     the list" call the old layout made at this width, for the same
+     reason (keeps the photo responding to engagement on the device
+     most visitors actually use). */
+  .symptom-feature__visual {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
     width: 100%;
+    height: 260px;
   }
 
-  /* order:-1, not a DOM move — .symptom-router-photo stays after
-     .symptom-router-list in the markup (that's what keeps it on the
-     RIGHT at desktop, where flex-direction is row and order is left
-     unset there) and only gets pulled visually first once this query
-     switches the grid to a column. Fixed 660x600 drops to fluid
-     width/aspect-ratio since there's no 660px to give it; the panel's
-     own tint, crossfade, and caption are all inherited unchanged —
-     none of that was ever viewport-specific. */
-  .symptom-router-photo {
-    order: -1;
+  .symptom-feature__photo[data-photo="0"] { object-position: center 49%; }
+  .symptom-feature__photo[data-photo="3"] { object-position: center 40%; }
+
+  .symptom-feature::before {
+    background: linear-gradient(
+      0deg,
+      #000000 0%,
+      #000000 37%,
+      rgba(0, 0, 0, 0.04) 65%
+    );
+  }
+
+  .symptom-feature__body {
+    min-height: unset;
     width: 100%;
-    height: auto;
-    aspect-ratio: 11 / 10;
-    margin-bottom: clamp(2rem, 7vw, 2.5rem);
+    padding: 278px 22px 26px;
+    display: block;
   }
 
-  /* Row height goes back to auto/min-height (not a fixed 92px) since
-     the grid-based number+title+description stack (see .symptom-row-
-     text above) needs room to breathe at mobile sizes — the type
-     below isn't shrunk enough to guarantee the desktop 92px always
-     fits once real device font rendering is in play. */
-  .symptom-row {
-    height: auto;
-    min-height: 92px;
+  .symptom-feature__number {
+    font-size: 10px;
+    margin-bottom: 12px;
   }
 
-  .symptom-row-inner {
-    padding-block: 1rem;
+  .symptom-feature__headline {
+    font-size: clamp(1.45rem, 7vw, 1.9rem);
+    line-height: 1.12;
+    margin-bottom: 12px;
+    max-width: 440px;
   }
 
-  .symptom-row-number,
-  .symptom-row-title {
-    font-size: 22px;
+  .symptom-feature__detail {
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 22px;
+    max-width: 440px;
   }
 
-  .symptom-row-desc {
-    white-space: normal;
+  .symptom-feature__action {
+    min-height: 48px;
+    font-size: 12px;
+  }
+
+  .symptom-feature__photo-note {
+    top: 226px;
+    bottom: auto;
+    right: 9px;
+    font-size: 9px;
+    padding: 4px 6px;
+  }
+
+  .symptom-choice-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .symptom-choice {
+    min-height: 78px;
+    padding: 13px 10px 13px 4px;
+  }
+
+  .symptom-choice + .symptom-choice {
+    padding-left: 10px;
+  }
+
+  .symptom-choice:nth-child(3),
+  .symptom-choice:nth-child(4) {
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .symptom-choice__title {
+    font-size: 12px;
+  }
+
+  .symptom-choice__index {
+    font-size: 12px;
+  }
+
+  .symptom-choice__chevron {
+    font-size: 15px;
+  }
+
+  .symptom-footer {
+    margin-top: 15px;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .symptom-rotation-controls {
+    gap: 9px;
+  }
+
+  .symptom-rotation-status {
+    font-size: 9px;
+    letter-spacing: 0.07em;
+  }
+
+  .symptom-rotation-toggle {
+    font-size: 10px;
+    padding: 7px 9px;
+    min-height: 32px;
+  }
+
+  .symptom-footnote {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .symptom-choice {
+    gap: 7px;
+  }
+
+  .symptom-choice__title {
+    font-size: 11px;
+  }
+
+  .symptom-feature__headline {
+    font-size: 1.45rem;
   }
 }
 
@@ -4804,7 +4928,8 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   transition: color 0.35s;
 }
 
-/* Photos: recent-work panel, founder photo, symptom-router-photo.
+/* Photos: recent-work panel, founder photo, and any other .rv-photo-wrap
+   consumer sharing this same reveal-wrapper convention.
    --reveal-scale/--hover-scale compose as two separate scale()
    functions in one transform rather than either rule setting
    transform outright — that's what lets the hover zoom coexist with
