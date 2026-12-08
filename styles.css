@@ -4579,442 +4579,495 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 
 
 /* ============================================================
-   Recent Work — full-bleed immersive sequence, storm-check -> symptom-router
-   ============================================================
-   Flat white surface — no gradient, no fade layer, no clip-path.
-   Two layers: the photo (contain, right-anchored, never cropped,
-   no frame of its own beyond a shadow) and the copy column. See
-   script.js for the autoplay engine and the window.__apexWork
-   tuning hook. */
-
-.recent-work {
-  position: relative;
-  height: 100vh;
-  width: 100%;
-  display: flex;
-  align-items: stretch;
-  overflow: hidden;
-  background: #ffffff;
-  color: #0a0a0b;
-  /* The 48px right gutter lives here, not as a margin on the photo
-     item — padding on the row carves out a strip no flex child can
-     occupy, so the photo's width formula (100% below) already
-     resolves against the gutter-reduced box. A per-item margin-right
-     alongside that same formula double-reserved the 48px (once in
-     the calc, once in the margin) and silently lost: the margin was
-     fighting the single auto margin on the other side for the same
-     leftover space rather than adding to it, so the gutter vanished
-     and the photo ran flush to the real edge again — caught by
-     testing the formula at forced widths, not by eye. */
-  padding-right: 48px;
+   Featured Work — cinematic, photography-first. Approved reference:
+   ~/Downloads/Apex_Featured_Work_Project_02_03_Claude_Kit/index.html
+   (ported onto this site's own tokens/type system — --signal/--ink/
+   --paper instead of the reference's own hex values, --font-display/
+   --font-body instead of its Inter — not its literal CSS file).
+   Full-bleed black section, oversized photo with project details
+   overlaid on it, a 3-way chooser strip beneath the photo, prev/next
+   underneath that. Replaces the old light split-screen layout and its
+   bespoke project-01-only autoplay/wipe engine entirely — every
+   project (01 included) is now a single representative cover photo;
+   the full photo sequence per project lives in the gallery modal
+   below (#recentWorkModal / .recent-work-modal*, unchanged), not as
+   an inline slideshow. See script.js for the project data and the
+   chooser/prev-next/modal wiring. */
+.featured-work {
+  --fw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  background: #000000;
+  color: #ffffff;
+}
+.featured-work__inner {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 56px clamp(24px, 5.2vw, 88px) 78px;
 }
 
-/* Same 48px module as elsewhere, dark-on-white. */
-.recent-work__grid {
+.featured-work__intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 28px;
+  margin-bottom: 35px;
+}
+.featured-work__brandtop {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+  color: var(--signal);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.featured-work__brandtop::before {
+  content: "";
+  width: 35px;
+  height: 2px;
+  background: var(--signal);
+}
+.featured-work__brandbox {
+  flex: none;
+  text-align: right;
+}
+.featured-work__logo {
+  width: 134px;
+  height: 85px;
+  object-fit: contain;
+  object-position: right center;
+}
+.featured-work__eyebrow-r {
+  margin: 11px 0 0;
+  color: var(--slate);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.featured-work__headline {
+  font-family: var(--font-display);
+  font-size: clamp(54px, 6.1vw, 94px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  margin: 22px 0 15px;
+  max-width: 1000px;
+}
+.featured-work__headline .accent {
+  color: var(--signal);
+}
+.featured-work__lede {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.72);
+  max-width: 650px;
+  margin: 0;
+}
+
+/* The photo. isolation:isolate keeps the scrim/content/chooser layers
+   above it from ever competing with anything outside this box. */
+.featured-work__art {
+  position: relative;
+  min-height: 630px;
+  overflow: hidden;
+  background: #000000;
+  isolation: isolate;
+}
+.featured-work__slide {
   position: absolute;
   inset: 0;
   z-index: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(10, 10, 11, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(10, 10, 11, 0.07) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-/* The photo. Right-anchored — the 48px gutter from the viewport
-   edge is .recent-work's own padding-right (see above), not a margin
-   here, so it's reserved once. Width is a DETERMINISTIC calc(), not
-   flex-grow math: min(820px, 100% - copy's 520px), where 100% is
-   already the gutter-reduced row. flex:0 0 auto (not 1 1 auto) means
-   this box's main size IS that computed width, full stop — no
-   flex-basis:auto ambiguity from a box whose only children are
-   position:absolute (which contribute nothing to content-based auto
-   sizing, and were the likely source of the clipping this replaces:
-   an ambiguous auto basis growing past where the explicit formula
-   says it should stop). Copy's flex-basis (520px, no shrink) is what's
-   protected — widening it always squeezes this, never the reverse.
-   margin-left:auto absorbs any slack once width hits the 820px cap,
-   so the photo still hugs the gutter rather than drifting toward
-   center. */
-.recent-work__photos {
-  position: relative;
-  z-index: 1;
-  order: 2;
-  flex: 0 0 auto;
-  width: min(820px, calc(100% - 520px));
-  margin-left: auto;
-}
-
-/* One wrapper per project, same box either way — swapping [hidden]
-   between these never changes .recent-work__photos' own size, so
-   switching projects never shifts layout. Project 0 (estate) wraps
-   the existing 5-photo autoplay stack unchanged; 1 and 2 (no staged
-   story, just a representative photo) are a single plain cover img
-   each instead of reproducing the autoplay machinery for projects
-   that don't have a "day one to finished" narrative to tell. */
-.recent-work__project {
-  position: absolute;
-  inset: 0;
-}
-.recent-work__project--cover {
-  overflow: hidden;
-}
-.recent-work__project--cover img {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-}
-
-.recent-work__photo {
-  position: absolute;
-  inset: 0;
+  object-fit: cover;
+  object-position: center 50%;
   opacity: 0;
-  filter: drop-shadow(0 28px 70px rgba(28, 34, 42, 0.22));
+  transform: scale(1.055);
+  transition: opacity 560ms var(--fw-ease), transform 6s linear;
 }
-.recent-work__photo[data-index="0"] {
+.featured-work__slide.is-active {
   opacity: 1;
+  transform: scale(1.001);
 }
-.recent-work__photo img {
+/* Per-photo crop — each source image's own point of interest sits at
+   a different height, not a single value applied to all three. */
+.featured-work__slide[data-project="1"] {
+  object-position: center 46%;
+}
+.featured-work__slide[data-project="2"] {
+  object-position: center 40%;
+}
+
+.featured-work__scrim {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transform: scale(var(--rw-scale, 1));
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.52) 41%, rgba(0, 0, 0, 0.03) 77%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.94), transparent 33%);
 }
 
-/* roof_3 -> roof_4: radial wipe, not a crossfade — see the brief and
-   script.js. Centered on the frame itself (50% 50%) since this photo
-   always occupies the same box — no per-pair offset to correct for. */
-.recent-work__photo--wipe img {
-  -webkit-mask-image: radial-gradient(
-    circle at 50% 50%,
-    black calc(var(--rw-wipe, 0) * 85%),
-    transparent calc(var(--rw-wipe, 0) * 85% + 22%)
-  );
-  mask-image: radial-gradient(
-    circle at 50% 50%,
-    black calc(var(--rw-wipe, 0) * 85%),
-    transparent calc(var(--rw-wipe, 0) * 85% + 22%)
-  );
-}
-
-/* Copy. Fixed flex-basis, no shrink — see .recent-work__photos above
-   for the half of this contract that actually gives way. The 96px
-   padding-top biases the centered block down by the fixed header's
-   own height: the header overlaps this section's top regardless of
-   scroll position, so a geometrically-centered column reads as
-   sitting high with dead space underneath — the top gap is partly
-   hidden behind the header, the bottom gap isn't. This is 96px, not
-   var(--nav-height) (111px): this section is only ever reached by
-   scrolling, where the header is already in its .is-scrolled state
-   (padding-block 1.1rem, not 1.6rem) — 111px is the unscrolled
-   height .hero pads by at the top of the page, measured live here at
-   96px instead. Confirmed by measuring spaceAbove-spaceBelow (which
-   a padding-top bias shifts by exactly its own value) against the
-   header's real rendered height, not by eye. */
-.recent-work__copy {
-  position: relative;
+.featured-work__counter {
+  position: absolute;
   z-index: 2;
-  order: 1;
-  flex: 0 0 520px;
-  max-width: 520px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 96px 32px 0 var(--hx-pad, 56px);
-  box-sizing: border-box;
-}
-
-/* Project chooser — the "unobtrusive three-project selector": same
-   active/inactive numeral+title colour language as .recent-work__stage
-   below it (grey num/title at rest, orange num + near-black title when
-   active) so the two controls in this one copy column read as one
-   family, not two different widget styles stacked on each other. */
-.recent-work__chooser {
-  display: flex;
-  gap: 1.75rem;
-  margin: 0 0 2rem;
-  padding-bottom: 1.1rem;
-  border-bottom: 1px solid rgba(10, 10, 11, 0.1);
-}
-.recent-work__choose {
-  appearance: none;
-  -webkit-appearance: none;
-  background: none;
-  border: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  cursor: pointer;
-  text-align: left;
+  top: 29px;
+  right: 37px;
   font-family: var(--font-body);
-}
-.recent-work__choose-num {
-  font-size: 0.78rem;
+  font-size: 11px;
   font-weight: 700;
-  color: #b0b5bb;
-  transition: color 200ms ease;
+  letter-spacing: 0.1em;
+  text-shadow: 0 1px 6px #000000;
 }
-.recent-work__choose-title {
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: #9aa0a7;
-  transition: color 200ms ease;
-}
-.recent-work__choose.is-active .recent-work__choose-num {
+.featured-work__counter strong {
+  font-size: 15px;
   color: var(--signal);
 }
-.recent-work__choose.is-active .recent-work__choose-title {
-  color: #0a0a0b;
-}
-.recent-work__choose:hover .recent-work__choose-title {
-  color: #54585e;
-}
-.recent-work__choose.is-active:hover .recent-work__choose-title {
-  color: #0a0a0b;
-}
 
-/* Explore-gallery CTA: the one button shared by all three projects —
-   opens #recentWorkModal pre-loaded with whichever project is
-   currently selected (script.js). Same wipe-fill hover language as
-   every other primary CTA on the site (.pill/.btn-solid), reused
-   outright so this reads as the same "go" affordance, not a one-off. */
-.recent-work__explore {
-  position: relative;
-  overflow: hidden;
-  align-self: flex-start;
+.featured-work__content {
+  position: absolute;
+  z-index: 2;
+  top: 12%;
+  left: 5.2%;
+  max-width: min(640px, 58%);
+  pointer-events: none;
+}
+.featured-work__content > * {
+  transition: opacity 320ms var(--fw-ease), transform 320ms var(--fw-ease);
+}
+.featured-work__content.is-transitioning > * {
+  opacity: 0;
+  transform: translateY(9px);
+}
+.featured-work__category {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+.featured-work__title {
+  font-family: var(--font-display);
+  font-size: clamp(47px, 5vw, 74px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.03;
+  max-width: 665px;
+  margin: 22px 0 18px;
+  text-wrap: balance;
+}
+.featured-work__copy {
+  font-family: var(--font-body);
+  color: #e2e2e2;
+  line-height: 1.65;
+  max-width: 420px;
+  font-size: 15px;
+  margin: 0 0 27px;
+}
+.featured-work__explore {
   display: inline-flex;
   align-items: center;
-  gap: 1.75rem;
-  margin-top: 1.75rem;
-  background: var(--signal);
+  gap: 1.8rem;
   color: #000000;
+  background: var(--signal);
   border: none;
+  padding: 16px 20px;
   font-family: var(--font-body);
-  font-size: 0.8rem;
+  font-size: 11px;
   font-weight: 750;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  min-height: 52px;
-  padding: 0 22px;
   cursor: pointer;
+  pointer-events: auto;
+  transition: background 200ms, transform 200ms;
 }
-.recent-work__explore::after {
-  content: "";
-  position: absolute;
-  inset: 0;
+.featured-work__explore:hover,
+.featured-work__explore:focus-visible {
   background: #ffffff;
-  transform: translateY(101%);
-  z-index: 1;
-  pointer-events: none;
+  transform: translateY(-2px);
 }
-.recent-work__explore:hover::after,
-.recent-work__explore:focus-visible::after {
-  transform: translateY(0);
-  transition: transform 0.45s cubic-bezier(0.19, 0.9, 0.22, 1);
-}
-/* Label text must be its own element (not a bare text node) to take
-   z-index at all — same fix as the sitewide .pill-label/.btn-label
-   convention, for the same reason: an unwrapped text node sits below
-   the ::after fill regardless of DOM order and gets visually covered
-   on hover. */
-.recent-work__explore-label,
-.recent-work__explore-arrow {
-  position: relative;
-  z-index: 2;
+.featured-work__explore-arrow {
+  font-size: 17px;
+  line-height: 1;
 }
 
-/* Stages (project 01's own day-by-day story) and the loop-progress
-   bar both describe project 01's autoplay specifically — neither
-   means anything for 02/03's single static cover, so both hide
-   outright rather than sitting empty. data-active-project is the one
-   source of truth script.js keeps in sync with the chooser/autoplay
-   state; everything conditional on "which project" reads from it. */
-.recent-work:not([data-active-project="0"]) .recent-work__stages,
-.recent-work:not([data-active-project="0"]) .recent-work__progress {
-  display: none;
-}
-
-/* Bespoke eyebrow, not the shared .eyebrow class — no triangle, no
-   glyph. border-left + padding-left is the same technique as the
-   hero's own city line (.hero .badge), not a new pattern. */
-/* Font/color/bar now come from the shared .eyebrow class (homepage
-   consistency pass) — this modifier is just the layout-specific
-   margin. */
-.recent-work__eyebrow {
-  margin: 0 0 26px;
-}
-
-/* Font-size/weight/line-height/letter-spacing now come from the
-   shared h2 rule (homepage consistency pass: 48px everywhere, not
-   60px here) — this modifier is just the layout-specific margin. */
-.recent-work__heading {
-  margin: 0 0 1.1rem;
-}
-.recent-work__heading-line1 {
-  color: #0a0a0b;
-}
-.recent-work__heading-line2 {
-  color: #ff8200;
-}
-
-.recent-work__lede {
-  margin: 0;
-  max-width: 400px;
-  font-size: 15px;
-  line-height: 1.55;
-  color: #54585e;
-}
-
-.recent-work__stages {
-  list-style: none;
-  margin: 44px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-}
-
-.recent-work__stage-btn {
-  appearance: none;
-  -webkit-appearance: none;
-  background: none;
-  border: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 0.65rem;
-  cursor: pointer;
-  text-align: left;
-  font-family: var(--font-body);
-}
-
-.recent-work__stage-num {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #b0b5bb;
-  transition: color 200ms ease;
-}
-.recent-work__stage-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #9aa0a7;
-  transition: color 200ms ease, font-size 200ms ease;
-}
-.recent-work__stage.is-active .recent-work__stage-num {
-  color: var(--signal);
-}
-.recent-work__stage.is-active .recent-work__stage-title {
-  color: #0a0a0b;
-  font-size: 1.18rem;
-}
-
-.recent-work__stage-caption {
-  margin: 0.4rem 0 0;
-  padding-left: calc(0.85rem + 0.65rem);
-  max-width: 34ch;
-  font-size: 0.92rem;
-  line-height: 1.45;
-  color: #52565c;
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition: max-height 320ms ease, opacity 280ms ease;
-}
-.recent-work__stage.is-active .recent-work__stage-caption {
-  max-height: 110px;
-  opacity: 1;
-}
-
-.recent-work__progress {
+/* Chooser strip — the "unobtrusive three-project selector," anchored
+   to the photo's own bottom edge (not a separate block below it) per
+   the approved reference. */
+.featured-work__chooser {
   position: absolute;
+  z-index: 3;
+  bottom: 0;
   left: 0;
   right: 0;
-  bottom: 0;
-  z-index: 3;
-  height: 3px;
-  background: #e6e8ea;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: rgba(0, 0, 0, 0.88);
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
 }
-.recent-work__progress-bar {
-  height: 100%;
-  width: 0%;
+.featured-work__choose {
+  position: relative;
+  display: flex;
+  gap: 17px;
+  align-items: center;
+  min-width: 0;
+  padding: 21px 25px 24px;
+  border: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.19);
+  background: transparent;
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: background 240ms;
+}
+.featured-work__choose:last-child {
+  border-right: 0;
+}
+.featured-work__choose:hover,
+.featured-work__choose:focus-visible {
+  background: rgba(255, 255, 255, 0.07);
+}
+.featured-work__choose::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 100%;
+  height: 3px;
   background: var(--signal);
+  transition: right 460ms var(--fw-ease);
+}
+.featured-work__choose.is-active::before {
+  right: 0;
+}
+.featured-work__choose-num {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--slate);
+}
+.featured-work__choose.is-active .featured-work__choose-num {
+  color: var(--signal);
+}
+.featured-work__choose-inner {
+  min-width: 0;
+}
+.featured-work__choose-meta {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-body);
+  color: #8c919a;
+  letter-spacing: 0.12em;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.featured-work__choose.is-active .featured-work__choose-meta {
+  color: var(--signal);
+}
+.featured-work__choose-name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.featured-work__choose-arrow {
+  margin-left: auto;
+  font-size: 19px;
+  color: #9b9b9b;
+}
+.featured-work__choose.is-active .featured-work__choose-arrow {
+  color: var(--signal);
 }
 
-@media (max-width: 880px) {
-  /* Stack: photo full width on top (order:2 reset — it's already
-     first in source), copy beneath. No fixed viewport height here —
-     stacked content sets its own. */
-  .recent-work {
+.featured-work__under {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-top: 21px;
+}
+.featured-work__hint {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: #a9afb8;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+.featured-work__hint strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+.featured-work__nav-actions {
+  display: flex;
+  gap: 8px;
+}
+.featured-work__nav-actions button {
+  width: 45px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+  font-size: 20px;
+  cursor: pointer;
+  transition: background 150ms, border-color 150ms;
+}
+.featured-work__nav-actions button:hover,
+.featured-work__nav-actions button:focus-visible {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: #000000;
+}
+
+@media (max-width: 1020px) {
+  .featured-work__content {
+    max-width: 64%;
+  }
+  .featured-work__title {
+    font-size: clamp(43px, 5.5vw, 61px);
+  }
+  .featured-work__art {
+    min-height: 610px;
+  }
+  .featured-work__choose {
+    padding: 21px 17px;
+    gap: 12px;
+  }
+  .featured-work__choose-name {
+    font-size: 15px;
+  }
+  .featured-work__choose-arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .featured-work__inner {
+    padding: 33px 20px 48px;
+  }
+  .featured-work__intro {
+    margin-bottom: 27px;
+  }
+  .featured-work__logo {
+    width: 93px;
+    height: 60px;
+  }
+  .featured-work__eyebrow-r {
+    display: none;
+  }
+  .featured-work__headline {
+    font-size: clamp(53px, 10vw, 70px);
+    margin: 21px 0 13px;
+  }
+  .featured-work__lede {
+    font-size: 13px;
+    max-width: 330px;
+  }
+  .featured-work__art {
+    height: 730px;
+    min-height: 0;
+  }
+  .featured-work__slide[data-project="0"] {
+    object-position: 50% 48%;
+  }
+  .featured-work__slide[data-project="2"] {
+    object-position: 48% 32%;
+  }
+  .featured-work__scrim {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.66), rgba(0, 0, 0, 0.28) 52%, rgba(0, 0, 0, 0.93) 77%);
+  }
+  .featured-work__content {
+    left: 22px;
+    right: 22px;
+    top: 74px;
+    max-width: none;
+  }
+  .featured-work__category {
+    font-size: 10px;
+  }
+  .featured-work__title {
+    font-size: clamp(42px, 10vw, 54px);
+    max-width: 380px;
+    margin: 18px 0;
+  }
+  .featured-work__copy {
+    max-width: 335px;
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+  .featured-work__explore {
+    padding: 13px 15px;
+    gap: 20px;
+    font-size: 10px;
+  }
+  .featured-work__counter {
+    top: 20px;
+    right: 20px;
+  }
+  .featured-work__chooser {
+    grid-template-columns: 1fr;
+  }
+  .featured-work__choose {
+    padding: 12px 17px;
+    min-height: 63px;
+    gap: 13px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.19);
+  }
+  .featured-work__choose:last-child {
+    border-bottom: 0;
+  }
+  .featured-work__choose::before {
     height: auto;
-    min-height: 100svh;
-    flex-direction: column;
-    padding-right: 0;
+    width: 3px;
+    top: 0;
+    bottom: 100%;
+    left: 0;
+    right: auto;
+    transition: bottom 360ms var(--fw-ease);
   }
-  .recent-work__photos {
-    order: 1;
-    flex: none;
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    aspect-ratio: 1170 / 868;
+  .featured-work__choose.is-active::before {
+    bottom: 0;
   }
-  .recent-work__copy {
-    order: 2;
-    flex: none;
-    width: 100%;
-    max-width: 100%;
-    padding: 2.5rem 1.5rem;
+  .featured-work__choose-meta {
+    font-size: 8px;
+    margin-bottom: 4px;
   }
-  .recent-work__chooser {
-    gap: 1.1rem;
-    margin-bottom: 1.5rem;
+  .featured-work__choose-name {
+    font-size: 15px;
   }
-  .recent-work__choose-title {
-    font-size: 0.76rem;
+  .featured-work__under {
+    margin-top: 14px;
+  }
+  .featured-work__hint {
+    font-size: 10px;
+    max-width: 240px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* roof_3 only, static, with every caption expanded — there's no
-     loop left to read a "currently active" state from once this
-     isn't autoplaying, so all five captions stay open rather than
-     guessing which one to privilege. script.js's engine bails out
-     entirely under reduced motion (same convention as the hero
-     entrance/parallax), so nothing here fights an inline style; this
-     is the whole fallback. */
-  .recent-work__photo {
-    opacity: 0;
+  .featured-work__slide {
+    transition: none;
+    transform: none !important;
   }
-  .recent-work__photo[data-index="2"] {
-    opacity: 1;
-  }
-  .recent-work__photo img {
-    transform: none;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .recent-work__progress {
-    display: none;
-  }
-  .recent-work__stage-caption {
-    max-height: none;
-    opacity: 1;
-    overflow: visible;
-  }
-  .recent-work__stage[data-index="2"] .recent-work__stage-num {
-    color: var(--signal);
-  }
-  .recent-work__stage[data-index="2"] .recent-work__stage-title {
-    color: #0a0a0b;
-    font-size: 1.18rem;
+  .featured-work__content > *,
+  .featured-work__choose::before,
+  .featured-work__explore {
+    transition: none !important;
   }
 }
 
@@ -5233,72 +5286,20 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   transition: transform 0.45s cubic-bezier(0.19, 0.9, 0.22, 1);
 }
 
-/* Stage rows (recent-work) — already clickable, didn't read that way.
-   A left bar + padding shift on hover, independent of .is-active
-   (the autoplay's own "currently showing" state): hover changes
-   .recent-work__stage-btn's own padding/bar, is-active changes the
-   num/title colors directly (see the existing rule) — different
-   properties, so they layer without fighting even when a row is
-   simultaneously hovered AND active. */
-.recent-work__stage-btn {
-  position: relative;
-  transition: padding-left 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.recent-work__stage-btn::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: #ff8200;
-  transform: scaleY(0);
-  transform-origin: 50% 0;
-}
-.recent-work__stage-btn:hover,
-.recent-work__stage-btn:focus-visible {
-  padding-left: 18px;
-}
-.recent-work__stage-btn:hover::before,
-.recent-work__stage-btn:focus-visible::before {
-  transform: scaleY(1);
-  transition: transform 0.4s cubic-bezier(0.19, 0.9, 0.22, 1);
-}
-.recent-work__stage-btn:hover .recent-work__stage-num,
-.recent-work__stage-btn:focus-visible .recent-work__stage-num {
-  color: #ff8200;
-  transition: color 0.35s;
-}
-.recent-work__stage-btn:hover .recent-work__stage-title,
-.recent-work__stage-btn:focus-visible .recent-work__stage-title {
-  color: #ffffff;
-  transition: color 0.35s;
-}
-
-/* Photos: recent-work panel, founder photo, and any other .rv-photo-wrap
-   consumer sharing this same reveal-wrapper convention.
-   --reveal-scale/--hover-scale compose as two separate scale()
-   functions in one transform rather than either rule setting
-   transform outright — that's what lets the hover zoom coexist with
-   each photo's OWN existing scale mechanism (recent-work's
-   continuous --rw-scale breathing, the reveal's entrance scale)
-   instead of one silently overwriting the other. Founder-photo's
-   parallax (translateY + its own 1.12 zoom) lives on a wrapper
-   ELEMENT one level up (.founder-photo-parallax, not this img), so
-   it's unaffected either way — confirmed structurally, not just
-   assumed, since that split was built for exactly this reason. */
-.recent-work__photos,
+/* Photos: founder photo, and any other .rv-photo-wrap consumer
+   sharing this same reveal-wrapper convention. --reveal-scale/
+   --hover-scale compose as two separate scale() functions in one
+   transform rather than either rule setting transform outright —
+   that's what lets the hover zoom coexist with each photo's OWN
+   existing entrance-reveal scale instead of one silently overwriting
+   the other. Founder-photo's parallax (translateY + its own 1.12
+   zoom) lives on a wrapper ELEMENT one level up
+   (.founder-photo-parallax, not this img), so it's unaffected either
+   way — confirmed structurally, not just assumed, since that split
+   was built for exactly this reason. */
 .founder-photo,
 .rv-photo-wrap {
   overflow: hidden;
-}
-.recent-work__photo img {
-  transform: scale(var(--rw-scale, 1)) scale(var(--hover-scale, 1));
-}
-.recent-work__photos:hover img,
-.recent-work__photos:focus-within img {
-  --hover-scale: 1.045;
-  transition: transform 1.1s cubic-bezier(0.19, 0.9, 0.22, 1);
 }
 .founder-photo:hover img,
 .founder-photo:focus-within img,

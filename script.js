@@ -1194,363 +1194,167 @@
   })();
 
 
-  /* Recent Work — full-bleed immersive autoplay (roof replacement
-     photos). Two layers (photo/copy, see styles.css — the dark
-     version's blurred full-bleed backdrop was dropped along with the
-     dark surface itself; white space does that layer's old job);
-     this drives which of the 5 states is current and how far into
-     its own entrance/hold/dwell it is, time-based via rAF since
-     there's no scroll position to read. Starts when the section
-     enters the viewport, pauses when it leaves, resumes (not
-     restarts) on re-entry. Reduced motion bails out entirely, leaving
-     the CSS fallback (roof_3 static, all captions expanded) as the
-     only thing in effect — same convention as the hero entrance/
-     parallax modules above. */
-  (function () {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    var section = document.getElementById("recent-work");
-    if (!section) return;
-
-    var photos = Array.prototype.slice.call(section.querySelectorAll(".recent-work__photo"));
-    var stages = Array.prototype.slice.call(section.querySelectorAll(".recent-work__stage"));
-    var progressBar = document.getElementById("recentWorkProgressBar");
-    if (photos.length !== 5) return;
-
-    // Dwell — live-read every frame, console-tunable. These are the
-    // ms figures from the brief (3.2/2.8/5.0/3.6/4.0s); they do NOT
-    // include state 3's fixed wipe+hold prefix below, which is a
-    // spec'd constant, not something dwell tuning should compress.
-    var DEFAULT_DWELL = [3200, 2800, 5000, 3600, 4000];
-    var WIPE_MS = 700;
-    var WIPE_HOLD_MS = 600;
-    var CROSSFADE_MS = 900;
-    var CLICK_PAUSE_MS = 8000;
-
-    // Per-state behavior. kind 'cut' = instant swap, no entrance ramp
-    // at all (both 01 and 02 are "before" shots — a cut reads
-    // documentary, not polished). scaleFrom/To is the FRAMING call
-    // per state, not the old uniform 1.00->1.04 breathe: 03 pushes in
-    // hard on the decking (the differentiator), 04 stays locked at
-    // 1.00 the whole time (the wipe needs the whole roof, unzoomed),
-    // 05 pulls back like before.
-    var STATE_SPEC = [
-      { kind: "cut", entranceMs: 0, scaleFrom: 1.0, scaleTo: 1.04 },
-      { kind: "cut", entranceMs: 0, scaleFrom: 1.0, scaleTo: 1.04 },
-      { kind: "crossfade", entranceMs: CROSSFADE_MS, scaleFrom: 1.0, scaleTo: 1.12 },
-      { kind: "wipe", entranceMs: WIPE_MS, holdMs: WIPE_HOLD_MS, scaleFrom: 1.0, scaleTo: 1.0 },
-      { kind: "crossfade", entranceMs: CROSSFADE_MS, scaleFrom: 1.06, scaleTo: 1.0 },
-    ];
-
-    window.__apexWork = window.__apexWork || {
-      dwell: DEFAULT_DWELL.slice(),
-    };
-
-    function smoothstep(t) {
-      t = Math.min(Math.max(t, 0), 1);
-      return t * t * (3 - 2 * t);
-    }
-
-    function liveDwell() {
-      var cfg = window.__apexWork && window.__apexWork.dwell;
-      return cfg && cfg.length === 5 ? cfg : DEFAULT_DWELL;
-    }
-
-    function preDwellMs(i) {
-      var spec = STATE_SPEC[i];
-      return spec.entranceMs + (spec.holdMs || 0);
-    }
-
-    function stateTotalMs(i) {
-      return preDwellMs(i) + Math.max(liveDwell()[i], 200);
-    }
-
-    function loopTotalMs() {
-      var total = 0;
-      for (var i = 0; i < 5; i++) total += stateTotalMs(i);
-      return total;
-    }
-
-    var currentIndex = 0;
-    var elapsedInState = 0;
-    var loopElapsed = 0;
-    var lastTime = null;
-    var inViewport = false;
-    var manualPaused = false;
-    var clickPausedUntil = 0;
-    var rafId = null;
-
-    function render() {
-      var spec = STATE_SPEC[currentIndex];
-      var t = elapsedInState;
-      var pre = preDwellMs(currentIndex);
-      var dwellDur = Math.max(liveDwell()[currentIndex], 200);
-      var holdFrac = t >= pre ? Math.min(Math.max((t - pre) / dwellDur, 0), 1) : 0;
-      var scale = spec.scaleFrom + (spec.scaleTo - spec.scaleFrom) * holdFrac;
-
-      var entranceVisual = spec.entranceMs > 0 ? smoothstep(t / spec.entranceMs) : 1;
-      var prevIndex = (currentIndex + 4) % 5;
-      var isCut = spec.kind === "cut";
-      var isWipe = spec.kind === "wipe";
-
-      for (var i = 0; i < 5; i++) {
-        var photo = photos[i];
-        var opacity;
-        if (i === currentIndex) {
-          opacity = isWipe ? 1 : entranceVisual;
-        } else if (i === prevIndex) {
-          opacity = isCut ? 0 : isWipe ? 1 : 1 - entranceVisual;
-        } else {
-          opacity = 0;
-        }
-        photo.style.opacity = opacity.toFixed(4);
-
-        if (i === 3) {
-          var wipeVal = isWipe ? entranceVisual : prevIndex === 3 ? 1 : 0;
-          photo.style.setProperty("--rw-wipe", wipeVal.toFixed(4));
-        }
-
-        var frameScale = i === currentIndex ? scale : 1;
-        photo.style.setProperty("--rw-scale", frameScale.toFixed(4));
-      }
-
-      stages.forEach(function (stage, idx) {
-        stage.classList.toggle("is-active", idx === currentIndex);
-      });
-
-      if (progressBar) {
-        var before = 0;
-        for (var k = 0; k < currentIndex; k++) before += stateTotalMs(k);
-        var pct = ((before + t) / loopTotalMs()) * 100;
-        progressBar.style.width = Math.min(Math.max(pct, 0), 100).toFixed(2) + "%";
-      }
-    }
-
-    function tick(now) {
-      rafId = null;
-      if (lastTime === null) lastTime = now;
-      var dt = now - lastTime;
-      lastTime = now;
-
-      var playing = inViewport && !manualPaused && now >= clickPausedUntil;
-      if (playing) {
-        elapsedInState += dt;
-        var total = stateTotalMs(currentIndex);
-        while (elapsedInState >= total) {
-          elapsedInState -= total;
-          currentIndex = (currentIndex + 1) % 5;
-          total = stateTotalMs(currentIndex);
-        }
-      }
-
-      render();
-
-      if (inViewport) {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    }
-
-    function startLoop() {
-      if (rafId !== null) return;
-      lastTime = null;
-      rafId = window.requestAnimationFrame(tick);
-    }
-
-    function stopLoop() {
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    }
-
-    function goto(n) {
-      n = ((n % 5) + 5) % 5;
-      currentIndex = n;
-      // Settled a beat into dwell — fully revealed/held, not mid
-      // entrance — same "jump" contract the stage rows had before.
-      elapsedInState = preDwellMs(n) + Math.min(liveDwell()[n], 200) * 0.5;
-      clickPausedUntil = performance.now() + CLICK_PAUSE_MS;
-      render();
-    }
-
-    stages.forEach(function (stage) {
-      var btn = stage.querySelector(".recent-work__stage-btn");
-      var idx = Number(stage.getAttribute("data-index"));
-      if (btn) {
-        btn.addEventListener("click", function () {
-          goto(idx);
-        });
-      }
-    });
-
-    window.__apexWork.pause = function () {
-      manualPaused = true;
-    };
-    window.__apexWork.play = function () {
-      manualPaused = false;
-    };
-    window.__apexWork.goto = goto;
-
-    if ("IntersectionObserver" in window) {
-      var io = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            inViewport = entry.isIntersecting;
-            if (inViewport) startLoop();
-            else stopLoop();
-          });
-        },
-        { threshold: 0.2 }
-      );
-      io.observe(section);
-    } else {
-      inViewport = true;
-      startLoop();
-    }
-
-    render();
-  })();
-
-  /* Featured Work — 3-project chooser + shared gallery modal. Adds
-     Projects 02 (Residential roof replacement, 9 photos) and 03
-     (Chimney & dormer siding, 2 photos) alongside the existing
-     Project 01 (Estate, autoplay block directly above this one),
-     without touching that block's own markup, CSS, or timing at all
-     — selecting 02/03 just hides project 01's photo stack and pauses
-     its rAF loop via the window.__apexWork.pause()/play() hooks that
-     block already exposes; selecting 01 again un-hides it and resumes.
-     Projects 02/03 have no "day one to finished" narrative of their
-     own, so they get a single representative cover photo instead of
-     reproducing the autoplay choreography for content that isn't a
-     staged story.
-
-     Project 01's photo list/captions are read live from the existing
-     DOM (the five .recent-work__photo imgs and .recent-work__stage-
-     caption texts already in the page) rather than copied into a
-     second array here — one source of truth for that project's real
-     content, not two that could drift apart. */
+  /* Featured Work — cinematic 3-project switcher + shared gallery
+     modal. Approved reference:
+     ~/Downloads/Apex_Featured_Work_Project_02_03_Claude_Kit/index.html
+     Every project (01 included) is a single representative cover photo
+     with category/title/description/CTA overlaid on it — Project 01
+     no longer autoplays its own 5-stage sequence inline (that bespoke
+     engine and its markup were removed entirely); its full photo
+     sequence, in original order, lives in the gallery modal like the
+     other two, opened from the one "Explore project gallery" CTA.
+     Covers are deliberately NOT always photos[0]: Project 01's cover
+     is its finished/aerial shot even though the gallery itself still
+     starts from day one, preserving that project's real chronology
+     without forcing the hero photo to be the least dramatic one. */
   (function () {
     var section = document.getElementById("recent-work");
-    var chooseBtns = Array.prototype.slice.call(document.querySelectorAll(".recent-work__choose"));
+    var art = document.getElementById("featuredWorkArt");
+    var slides = Array.prototype.slice.call(document.querySelectorAll(".featured-work__slide"));
+    var chooseBtns = Array.prototype.slice.call(document.querySelectorAll(".featured-work__choose"));
     var exploreBtn = document.getElementById("recentWorkExplore");
+    var prevBtn = document.getElementById("featuredWorkPrev");
+    var nextBtn = document.getElementById("featuredWorkNext");
+    var contentEl = document.getElementById("featuredWorkContent");
+    var counterEl = document.getElementById("featuredWorkCounterNum");
+    var categoryEl = document.getElementById("featuredWorkCategory");
+    var titleEl = document.getElementById("featuredWorkTitle");
+    var copyEl = document.getElementById("featuredWorkCopy");
     var modal = document.getElementById("recentWorkModal");
-    if (!section || !chooseBtns.length || !exploreBtn || !modal) return;
+    if (!section || !art || !slides.length || !chooseBtns.length || !modal) return;
 
-    var headingEl = document.getElementById("recentWorkHeading");
-    var ledeEl = document.getElementById("recentWorkLede");
-    var ORIGINAL_HEADING_HTML = headingEl ? headingEl.innerHTML : "";
-    var ORIGINAL_LEDE_TEXT = ledeEl ? ledeEl.textContent : "";
+    var motionOK = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Project 01's photos, built from the markup already on the page —
-    // not re-typed here. order comes from DOM order (data-index), same
-    // guarantee the autoplay block above already depends on.
-    function estatePhotos() {
-      var imgs = Array.prototype.slice.call(
-        section.querySelectorAll('.recent-work__project[data-project="0"] .recent-work__photo img')
-      );
-      var captions = Array.prototype.slice.call(section.querySelectorAll(".recent-work__stage-caption"));
-      return imgs.map(function (img, i) {
-        return {
-          src: img.getAttribute("src"),
-          alt: img.getAttribute("alt") || "",
-          caption: captions[i] ? captions[i].textContent : ""
-        };
-      });
-    }
-
+    // Cover = the single photo shown in the big switchable art box and
+    // used as this project's .featured-work__slide (data-project
+    // already matches these indexes in the markup). photos = the full,
+    // ORIGINAL-order sequence the gallery modal shows — independent of
+    // which one is the cover.
     var PROJECTS = [
       {
-        label: "Project 01 / Roofing",
+        category: "Roofing",
+        titleHTML: "A full replacement,<br>start to finish.",
         name: "Estate roof replacement",
-        headingHTML: null, // null = restore the section's own original heading/lede, not a replacement
-        lede: null,
-        getPhotos: estatePhotos
+        description: "Five stages on one roof — tarped, torn off, decked, and the new roof installed.",
+        photos: [
+          { src: "/images/work/roof_1.jpg", alt: "Full roof replacement, day one: tarps staged before tear-off begins.", caption: "Tarps down before a single shingle comes off." },
+          { src: "/images/work/roof2.jpg", alt: "Early morning on site at the start of the roof replacement.", caption: "Early start." },
+          { src: "/images/work/roof_3.jpg", alt: "Roof stripped down to the decking mid-replacement.", caption: "Every square foot of decking exposed. This is where rot and old damage actually show up." },
+          { src: "/images/work/roof_4.jpg", alt: "New roof installed, finished shingles seen from above.", caption: "Laid back in, plane by plane." },
+          { src: "/images/work/roof_5.jpg", alt: "Completed roof replacement, wide aerial view of the finished property.", caption: "Finished." }
+        ]
       },
       {
-        label: "Project 02 / Roofing",
+        category: "Roofing",
+        titleHTML: "From the decking<br>to the finish.",
         name: "Residential roof replacement",
-        headingHTML:
-          '<span class="recent-work__heading-line1">From the decking</span> <span class="recent-work__heading-line2">to the finish.</span>',
-        lede: "A residential roof replacement shown through actual decking, underlayment, and finished-roof images.",
-        getPhotos: function () {
-          return [
-            { src: "/images/work/roof2/01.webp", alt: "Finished front view of residential roof replacement", caption: "Finished front view of residential roof replacement" },
-            { src: "/images/work/roof2/02.webp", alt: "Roof decking visible from the front", caption: "Roof decking visible from the front" },
-            { src: "/images/work/roof2/03.webp", alt: "Rear roof decking stage", caption: "Rear roof decking stage" },
-            { src: "/images/work/roof2/04.webp", alt: "Garage roof decking stage", caption: "Garage roof decking stage" },
-            { src: "/images/work/roof2/05.webp", alt: "Underlayment installed on front roof slopes", caption: "Underlayment installed on front roof slopes" },
-            { src: "/images/work/roof2/06.webp", alt: "Underlayment installed on rear roof slopes", caption: "Underlayment installed on rear roof slopes" },
-            { src: "/images/work/roof2/07.webp", alt: "Underlayment installed at garage", caption: "Underlayment installed at garage" },
-            { src: "/images/work/roof2/08.webp", alt: "Finished rear roof view", caption: "Finished rear roof view" },
-            { src: "/images/work/roof2/09.webp", alt: "Finished garage roof view", caption: "Finished garage roof view" }
-          ];
-        }
+        description: "A residential roof replacement shown through actual decking, underlayment, and finished-roof images.",
+        photos: [
+          { src: "/images/work/roof2/01.webp", alt: "Finished front view of residential roof replacement", caption: "Finished front view of residential roof replacement" },
+          { src: "/images/work/roof2/02.webp", alt: "Roof decking visible from the front", caption: "Roof decking visible from the front" },
+          { src: "/images/work/roof2/03.webp", alt: "Rear roof decking stage", caption: "Rear roof decking stage" },
+          { src: "/images/work/roof2/04.webp", alt: "Garage roof decking stage", caption: "Garage roof decking stage" },
+          { src: "/images/work/roof2/05.webp", alt: "Underlayment installed on front roof slopes", caption: "Underlayment installed on front roof slopes" },
+          { src: "/images/work/roof2/06.webp", alt: "Underlayment installed on rear roof slopes", caption: "Underlayment installed on rear roof slopes" },
+          { src: "/images/work/roof2/07.webp", alt: "Underlayment installed at garage", caption: "Underlayment installed at garage" },
+          { src: "/images/work/roof2/08.webp", alt: "Finished rear roof view", caption: "Finished rear roof view" },
+          { src: "/images/work/roof2/09.webp", alt: "Finished garage roof view", caption: "Finished garage roof view" }
+        ]
       },
       {
-        label: "Project 03 / Siding",
+        category: "Siding",
+        titleHTML: "The details make<br>the difference.",
         name: "Chimney & dormer siding",
-        headingHTML:
-          '<span class="recent-work__heading-line1">The details make</span> <span class="recent-work__heading-line2">the difference.</span>',
-        lede: "See the exterior siding work during installation and in its completed form.",
-        getPhotos: function () {
-          return [
-            { src: "/images/work/siding/01-during.webp", alt: "Chimney and dormer siding during installation", caption: "Chimney and dormer siding during installation" },
-            { src: "/images/work/siding/02-after.webp", alt: "Completed chimney and dormer siding", caption: "Completed chimney and dormer siding" }
-          ];
-        }
+        description: "See the exterior siding work during installation and in its completed form.",
+        photos: [
+          { src: "/images/work/siding/01-during.webp", alt: "Chimney and dormer siding during installation", caption: "Chimney and dormer siding during installation" },
+          { src: "/images/work/siding/02-after.webp", alt: "Completed chimney and dormer siding", caption: "Completed chimney and dormer siding" }
+        ]
       }
     ];
 
     var active = 0;
+    var swapTimer = 0;
 
     function selectProject(i) {
-      i = ((i % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
-      if (i === active) return;
-      active = i;
+      var next = ((i % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
+      if (next === active) return;
+      window.clearTimeout(swapTimer);
+      active = next;
       var p = PROJECTS[active];
 
-      section.setAttribute("data-active-project", String(active));
-
+      slides.forEach(function (el, n) {
+        el.classList.toggle("is-active", n === active);
+      });
       chooseBtns.forEach(function (btn, n) {
         var selected = n === active;
         btn.classList.toggle("is-active", selected);
         btn.setAttribute("aria-selected", String(selected));
         btn.tabIndex = selected ? 0 : -1;
       });
+      if (counterEl) counterEl.textContent = String(active + 1).padStart(2, "0");
 
-      section.querySelectorAll(".recent-work__project").forEach(function (panel) {
-        panel.hidden = Number(panel.getAttribute("data-project")) !== active;
-      });
-
-      if (headingEl) headingEl.innerHTML = p.headingHTML === null ? ORIGINAL_HEADING_HTML : p.headingHTML;
-      if (ledeEl) ledeEl.textContent = p.lede === null ? ORIGINAL_LEDE_TEXT : p.lede;
-
-      if (window.__apexWork) {
-        if (active === 0) window.__apexWork.play();
-        else window.__apexWork.pause();
-      }
+      if (contentEl) contentEl.classList.add("is-transitioning");
+      var finish = function () {
+        if (categoryEl) {
+          categoryEl.innerHTML =
+            String(active + 1).padStart(2, "0") +
+            " &nbsp;/&nbsp; " +
+            p.category +
+            " &nbsp;/&nbsp; " +
+            String(p.photos.length).padStart(2, "0") +
+            " photos";
+        }
+        if (titleEl) titleEl.innerHTML = p.titleHTML;
+        if (copyEl) copyEl.textContent = p.description;
+        if (contentEl) contentEl.classList.remove("is-transitioning");
+      };
+      if (motionOK) swapTimer = window.setTimeout(finish, 170);
+      else finish();
     }
 
     chooseBtns.forEach(function (btn) {
       btn.addEventListener("click", function () {
         selectProject(Number(btn.dataset.project));
       });
-      btn.addEventListener("keydown", function (e) {
-        var dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-        if (dir) {
-          e.preventDefault();
-          selectProject(active + dir);
-          chooseBtns[active].focus();
-        } else if (e.key === "Home") {
-          e.preventDefault();
-          selectProject(0);
-          chooseBtns[0].focus();
-        } else if (e.key === "End") {
-          e.preventDefault();
-          selectProject(PROJECTS.length - 1);
-          chooseBtns[chooseBtns.length - 1].focus();
+    });
+    if (prevBtn) prevBtn.addEventListener("click", function () { selectProject(active - 1); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { selectProject(active + 1); });
+
+    // Swipe left/right on the photo itself steps projects, same as
+    // the approved reference — ignored when the touch started on the
+    // chooser strip or the explore button, so those keep their own
+    // tap behavior instead of also being read as a swipe.
+    var touchX = null;
+    art.addEventListener(
+      "touchstart",
+      function (e) {
+        if (e.touches.length === 1) touchX = e.touches[0].clientX;
+      },
+      { passive: true }
+    );
+    art.addEventListener(
+      "touchend",
+      function (e) {
+        if (touchX === null || e.changedTouches.length !== 1) return;
+        var delta = e.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(delta) > 70 && !e.target.closest(".featured-work__chooser, .featured-work__explore")) {
+          selectProject(active + (delta < 0 ? 1 : -1));
         }
-      });
+      },
+      { passive: true }
+    );
+
+    document.addEventListener("keydown", function (e) {
+      if (!e.target || typeof e.target.closest !== "function" || !e.target.closest(".featured-work")) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      // Only when focus is on the art box's own controls (chooser/
+      // prev/next) — not e.g. inside the gallery modal's own Left/
+      // Right photo stepping, which is a different listener entirely.
+      if (modal && modal.classList.contains("is-open")) return;
+      e.preventDefault();
+      selectProject(active + (e.key === "ArrowRight" ? 1 : -1));
     });
 
     /* Gallery modal: one shared accessible viewer for whichever
@@ -1558,14 +1362,21 @@
        click/body-scroll-lock contract as #symptom-modal above, a
        different stage layout (full-bleed photo + prev/next + thumbs,
        not a form) since it's a different kind of content. */
+    // modal*-prefixed, not reusing titleEl/prevBtn/nextBtn from above:
+    // this is one shared outer scope (the art-box switcher and this
+    // modal used to be two separate IIFEs), and titleEl in particular
+    // is read again later, asynchronously, inside selectProject()'s
+    // own setTimeout callback — a bare reassignment here would have
+    // silently pointed that later read at the modal's title instead
+    // of the art box's.
     var dialog = modal.querySelector(".recent-work-modal-dialog");
     var labelEl = document.getElementById("rwModalLabel");
-    var titleEl = document.getElementById("rwModalTitle");
+    var modalTitleEl = document.getElementById("rwModalTitle");
     var photoEl = document.getElementById("rwModalPhoto");
     var captionEl = document.getElementById("rwModalCaption");
     var thumbsEl = document.getElementById("rwModalThumbs");
-    var prevBtn = document.getElementById("rwModalPrev");
-    var nextBtn = document.getElementById("rwModalNext");
+    var modalPrevBtn = document.getElementById("rwModalPrev");
+    var modalNextBtn = document.getElementById("rwModalNext");
     var closeEls = modal.querySelectorAll("[data-rwmodal-close]");
 
     var frame = 0;
@@ -1584,10 +1395,13 @@
 
     function renderModal() {
       var p = PROJECTS[active];
-      var photos = p.getPhotos();
+      var photos = p.photos;
       var photo = photos[frame];
-      if (labelEl) labelEl.textContent = p.label;
-      if (titleEl) titleEl.textContent = p.name;
+      if (labelEl) {
+        labelEl.textContent =
+          "Project " + String(active + 1).padStart(2, "0") + " / " + p.category.toUpperCase();
+      }
+      if (modalTitleEl) modalTitleEl.textContent = p.name;
       if (photoEl) {
         photoEl.src = photo.src;
         photoEl.alt = "Apex Exteriors " + p.name + ", photo " + (frame + 1) + " of " + photos.length;
@@ -1629,7 +1443,7 @@
     }
 
     function stepPhoto(dir) {
-      var n = PROJECTS[active].getPhotos().length;
+      var n = PROJECTS[active].photos.length;
       frame = (frame + dir + n) % n;
       renderModal();
     }
@@ -1680,10 +1494,6 @@
       modal.classList.add("is-open");
       document.addEventListener("keydown", onKeydown);
       modal.querySelector(".recent-work-modal-close").focus();
-      // Project 01's autoplay otherwise keeps running behind this
-      // full-screen overlay for as long as it's open, for no visible
-      // reason — pause it, same as leaving the section entirely.
-      if (active === 0 && window.__apexWork) window.__apexWork.pause();
     }
 
     function closeModal() {
@@ -1696,12 +1506,11 @@
         closeTimer = null;
       }, 220);
       if (lastFocused) lastFocused.focus();
-      if (active === 0 && window.__apexWork) window.__apexWork.play();
     }
 
     exploreBtn.addEventListener("click", openModal);
-    if (prevBtn) prevBtn.addEventListener("click", function () { stepPhoto(-1); });
-    if (nextBtn) nextBtn.addEventListener("click", function () { stepPhoto(1); });
+    if (modalPrevBtn) modalPrevBtn.addEventListener("click", function () { stepPhoto(-1); });
+    if (modalNextBtn) modalNextBtn.addEventListener("click", function () { stepPhoto(1); });
     closeEls.forEach(function (el) {
       el.addEventListener("click", closeModal);
     });

@@ -264,101 +264,72 @@
   </section>
   </div>
 
-  <section class="recent-work" id="recent-work" data-active-project="0">
-    <div class="recent-work__grid" aria-hidden="true"></div>
+  <section class="featured-work" id="recent-work">
+    <div class="featured-work__inner">
+      <header class="featured-work__intro">
+        <div>
+          <p class="featured-work__brandtop">Apex Exteriors &nbsp;/&nbsp; Featured Work</p>
+          <h2 class="featured-work__headline">Proof is in<br><span class="accent">the work.</span></h2>
+          <p class="featured-work__lede">The work speaks for itself. Select a project to explore real roofing and exterior work, photographed on our jobsites.</p>
+        </div>
+        <div class="featured-work__brandbox">
+          <img class="featured-work__logo" src="/images/apex-logo-white-compact.png" alt="Apex Exteriors" width="699" height="384">
+          <p class="featured-work__eyebrow-r">Selected Projects / Apex Exteriors</p>
+        </div>
+      </header>
 
-    <div class="recent-work__photos" id="recentWorkPhotos">
-      <div class="recent-work__project" data-project="0">
-        <div class="recent-work__photo" data-index="0">
-          <img src="/images/work/roof_1.jpg" alt="Full roof replacement, day one: tarps staged before tear-off begins." width="1170" height="865">
+      <div class="featured-work__art" id="featuredWorkArt" aria-label="Featured Apex project">
+        <img class="featured-work__slide is-active" data-project="0" src="/images/work/roof_5.jpg" alt="Completed roof replacement, wide aerial view of the finished property." fetchpriority="high" width="796" height="460">
+        <img class="featured-work__slide" data-project="1" src="/images/work/roof2/01.webp" alt="Finished front view of residential roof replacement" loading="lazy" width="2048" height="2014">
+        <img class="featured-work__slide" data-project="2" src="/images/work/siding/02-after.webp" alt="Completed chimney and dormer siding" loading="lazy" width="946" height="2048">
+        <div class="featured-work__scrim"></div>
+        <div class="featured-work__counter" aria-hidden="true"><strong id="featuredWorkCounterNum">01</strong> / 03</div>
+
+        <div class="featured-work__content" id="featuredWorkContent">
+          <p class="featured-work__category" id="featuredWorkCategory">01 &nbsp;/&nbsp; Roofing &nbsp;/&nbsp; 05 photos</p>
+          <h3 class="featured-work__title" id="featuredWorkTitle">A full replacement,<br>start to finish.</h3>
+          <p class="featured-work__copy" id="featuredWorkCopy">Five stages on one roof &mdash; tarped, torn off, decked, and the new roof installed.</p>
+          <button type="button" class="featured-work__explore" id="recentWorkExplore">
+            <span class="featured-work__explore-label">Explore project gallery</span>
+            <span class="featured-work__explore-arrow" aria-hidden="true">→</span>
+          </button>
         </div>
-        <div class="recent-work__photo" data-index="1">
-          <img src="/images/work/roof2.jpg" alt="Early morning on site at the start of the roof replacement." width="1170" height="863">
-        </div>
-        <div class="recent-work__photo" data-index="2">
-          <img src="/images/work/roof_3.jpg" alt="Roof stripped down to the decking mid-replacement." width="1170" height="868">
-        </div>
-        <div class="recent-work__photo recent-work__photo--wipe" data-index="3">
-          <img src="/images/work/roof_4.jpg" alt="New roof installed, finished shingles seen from above." width="1170" height="875">
-        </div>
-        <div class="recent-work__photo" data-index="4">
-          <img src="/images/work/roof_5.jpg" alt="Completed roof replacement, wide aerial view of the finished property." width="796" height="460">
+
+        <nav class="featured-work__chooser" id="recentWorkChooser" role="tablist" aria-label="Select featured project">
+          <button type="button" class="featured-work__choose is-active" role="tab" id="rwChoose-0" aria-controls="featuredWorkArt" aria-selected="true" tabindex="0" data-project="0">
+            <span class="featured-work__choose-num">01</span>
+            <span class="featured-work__choose-inner">
+              <span class="featured-work__choose-meta">Roofing / 05 photos</span>
+              <span class="featured-work__choose-name">Estate roof replacement</span>
+            </span>
+            <span class="featured-work__choose-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button type="button" class="featured-work__choose" role="tab" id="rwChoose-1" aria-controls="featuredWorkArt" aria-selected="false" tabindex="-1" data-project="1">
+            <span class="featured-work__choose-num">02</span>
+            <span class="featured-work__choose-inner">
+              <span class="featured-work__choose-meta">Roofing / 09 photos</span>
+              <span class="featured-work__choose-name">Residential roof replacement</span>
+            </span>
+            <span class="featured-work__choose-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button type="button" class="featured-work__choose" role="tab" id="rwChoose-2" aria-controls="featuredWorkArt" aria-selected="false" tabindex="-1" data-project="2">
+            <span class="featured-work__choose-num">03</span>
+            <span class="featured-work__choose-inner">
+              <span class="featured-work__choose-meta">Siding / 02 photos</span>
+              <span class="featured-work__choose-name">Chimney &amp; dormer siding</span>
+            </span>
+            <span class="featured-work__choose-arrow" aria-hidden="true">↗</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="featured-work__under">
+        <p class="featured-work__hint"><strong>Select a project</strong> &nbsp;/&nbsp; Photography changes in place. No page reload.</p>
+        <div class="featured-work__nav-actions">
+          <button type="button" id="featuredWorkPrev" aria-label="Previous project">←</button>
+          <button type="button" id="featuredWorkNext" aria-label="Next project">→</button>
         </div>
       </div>
-      <div class="recent-work__project recent-work__project--cover" data-project="1" hidden>
-        <img src="/images/work/roof2/01.webp" alt="Finished front view of residential roof replacement" width="2048" height="2014" loading="lazy">
-      </div>
-      <div class="recent-work__project recent-work__project--cover" data-project="2" hidden>
-        <img src="/images/work/siding/02-after.webp" alt="Completed chimney and dormer siding" width="946" height="2048" loading="lazy">
-      </div>
-    </div>
-
-    <div class="recent-work__copy">
-      <nav class="recent-work__chooser" id="recentWorkChooser" aria-label="Select featured project">
-        <button type="button" class="recent-work__choose is-active" role="tab" id="rwChoose-0" aria-controls="recentWorkPhotos" aria-selected="true" tabindex="0" data-project="0">
-          <span class="recent-work__choose-num">01</span>
-          <span class="recent-work__choose-title">Estate Roofing</span>
-        </button>
-        <button type="button" class="recent-work__choose" role="tab" id="rwChoose-1" aria-controls="recentWorkPhotos" aria-selected="false" tabindex="-1" data-project="1">
-          <span class="recent-work__choose-num">02</span>
-          <span class="recent-work__choose-title">Residential Roofing</span>
-        </button>
-        <button type="button" class="recent-work__choose" role="tab" id="rwChoose-2" aria-controls="recentWorkPhotos" aria-selected="false" tabindex="-1" data-project="2">
-          <span class="recent-work__choose-num">03</span>
-          <span class="recent-work__choose-title">Chimney &amp; Dormer Siding</span>
-        </button>
-      </nav>
-
-      <p class="eyebrow recent-work__eyebrow">Recent Work</p>
-      <h2 class="recent-work__heading" id="recentWorkHeading"><span class="recent-work__heading-line1">A full replacement,</span> <span class="recent-work__heading-line2">start to finish.</span></h2>
-      <p class="recent-work__lede" id="recentWorkLede">Five stages on one roof — tarped, torn off, decked, and the new roof installed.</p>
-
-      <ol class="recent-work__stages" id="recentWorkStages">
-        <li class="recent-work__stage" data-index="0">
-          <button type="button" class="recent-work__stage-btn">
-            <span class="recent-work__stage-num">01</span>
-            <span class="recent-work__stage-title">Day one</span>
-          </button>
-          <p class="recent-work__stage-caption">Tarps down before a single shingle comes off.</p>
-        </li>
-        <li class="recent-work__stage" data-index="1">
-          <button type="button" class="recent-work__stage-btn">
-            <span class="recent-work__stage-num">02</span>
-            <span class="recent-work__stage-title">Early start</span>
-          </button>
-          <p class="recent-work__stage-caption">Early start.</p>
-        </li>
-        <li class="recent-work__stage" data-index="2">
-          <button type="button" class="recent-work__stage-btn">
-            <span class="recent-work__stage-num">03</span>
-            <span class="recent-work__stage-title">Stripped to the deck</span>
-          </button>
-          <p class="recent-work__stage-caption">Every square foot of decking exposed. This is where rot and old damage actually show up.</p>
-        </li>
-        <li class="recent-work__stage" data-index="3">
-          <button type="button" class="recent-work__stage-btn">
-            <span class="recent-work__stage-num">04</span>
-            <span class="recent-work__stage-title">New roof on</span>
-          </button>
-          <p class="recent-work__stage-caption">Laid back in, plane by plane.</p>
-        </li>
-        <li class="recent-work__stage" data-index="4">
-          <button type="button" class="recent-work__stage-btn">
-            <span class="recent-work__stage-num">05</span>
-            <span class="recent-work__stage-title">Finished</span>
-          </button>
-          <p class="recent-work__stage-caption">Finished.</p>
-        </li>
-      </ol>
-
-      <button type="button" class="recent-work__explore" id="recentWorkExplore">
-        <span class="recent-work__explore-label">Explore project gallery</span>
-        <span class="recent-work__explore-arrow" aria-hidden="true">→</span>
-      </button>
-    </div>
-
-    <div class="recent-work__progress" aria-hidden="true">
-      <div class="recent-work__progress-bar" id="recentWorkProgressBar"></div>
     </div>
   </section>
 
