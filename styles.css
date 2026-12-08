@@ -3751,19 +3751,22 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 /* ============================================================
    Storm history teaser (homepage)
    ============================================================ */
-/* Was a flat light section (white bg, black text) specifically so
-   hero/storm/services/... alternated instead of running two dark
-   sections in a row (see the background-alternation comments elsewhere
-   in this file). Reusing storm-history.html's sky treatment
-   (storm-weather.css) makes this dark again, which puts
-   hero/storm-check/services three dark in a row. Flagged, not resolved
-   here — "build the sky, show me" was the explicit scope of this pass;
-   the alternation consequence is a panel-phase (or services-phase)
-   decision, not this one. */
+/* Light section (white bg, dark text) — resolves the alternation flag
+   this file carried for a long time (the dark cloud/rain sky treatment
+   put hero/storm-check/services three dark sections in a row). Per the
+   standing design direction (CLAUDE.md): Storm Check should read as a
+   sophisticated property-intelligence tool, light and high-contrast,
+   with the radar panel — already its own fully self-contained dark
+   treatment (white-on-basemap, untouched by this change) — doing the
+   work of a "strong dark visualization centerpiece" against that light
+   surround. The atmospheric sky (clouds/rain/lightning) is homepage-
+   storm-history.html's .sh-intro still uses it, unchanged — only this
+   section's own instance is suppressed, below. */
 .storm-check {
   position: relative;
   overflow: hidden;
-  color: var(--paper);
+  background: #ffffff;
+  color: var(--ink);
   /* Page-rhythm pass value: 30px top/bottom — a teaser/redirect
      section, not a chapter. The seam pass's clearance bump (first
      66px, then 95px) is gone along with the seams themselves. */
@@ -3771,55 +3774,23 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   padding-bottom: 30px;
 }
 
-/* Sky treatment — clouds/rain/lightning markup and classes are shared
-   with storm-history.html's .sh-intro via storm-weather.css; this is
-   just the container they anchor to here. .sh-clouds carries --defer
-   (see storm-weather.css) since this section sits below the hero's own
-   video and shouldn't compete with it for bandwidth on first load. */
-.storm-sky {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
+/* Sky treatment markup/classes are shared with storm-history.html's
+   .sh-intro via storm-weather.css; suppressed here specifically (not
+   in storm-weather.css, which storm-history.html still needs
+   unchanged) now that this section is light — a dark storm-clouds
+   photo behind white space would look like a layout bug, not weather.
+   script.js's rain-drop generator still runs into this now-hidden
+   container; harmless (no layout cost, nothing paints), not worth
+   threading a skip-condition through shared JS for. */
+.storm-check .storm-sky {
+  display: none;
 }
 
-/* Same module as .hero__grid (identical line color/opacity, identical
-   48px cell) so the two read as one continuous surface, not two
-   textures that happen to be similar. Phase-aligned across the seam via
-   background-position-y: .hero is 100vh tall, which is essentially never
-   an exact multiple of 48px, so anchoring this grid to its own box's
-   top (the naive approach — background-position defaults to 0 0) would
-   put it out of phase with .hero__grid by whatever .hero's height
-   overshoots the nearest 48px by, at literally any viewport height.
-   mod(100vh, 48px) is exactly that overshoot; shifting this grid up by
-   it cancels it out, so the lines land on the same 48px grid .hero__grid
-   does regardless of viewport height — confirmed by checking the seam
-   at 1440 and at a couple of other heights, not just one. No fallback
-   for browsers without CSS mod(): the grid still renders, just
-   unaligned at the seam, same as if this rule didn't exist. */
-.storm-check__grid {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 48px 48px;
-  background-position-y: calc(-1 * mod(100vh, 48px));
-}
-
-/* Top scrim, homepage-only (not in storm-weather.css's shared .sh-clouds
-   gradient — that's reused as-is by storm-history.html's completely
-   different header context, so a homepage seam fix doesn't belong
-   there). The hero above is pinned (position:sticky) and this section
-   scrolls up over it, so depending on scroll position this section's own
-   top edge can end up overlapping anything from the hero's bright video
-   panel to its plain dark background — this scrim makes that edge solid
-   black regardless, so whatever it's crossing fades into black instead
-   of cutting straight to the clouds photo's full brightness. Paired with
-   .hero::after fading the hero's own bottom to the same black. */
-/* .storm-sky::before (top fade-from-black) removed — seam pass:
-   replaced by the angled apex system (see #storm-check::before/::after). */
+/* Decorative background grid removed for this section specifically —
+   the radar panel is already this section's own strong visual; a
+   second grid-pattern texture behind it competed rather than framed
+   it, and the standing design direction calls out exactly this
+   (decorative grids on every section) as something to avoid. */
 
 .storm-check .wrap {
   position: relative;
@@ -4300,12 +4271,10 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    still var(--paper) via .storm-check's own rule. */
 
 .storm-check-inner .lede {
-  /* Same treatment as .sh-intro .lede (storm-history.css) — same kind of
-     background (black, photo behind it) for the same reason: a flat
-     #4b5563 was tuned for the light version of this section. Colour
-     (72% white) already matched the mock before this pass; size/leading
-     (19/30 at the 1560px reference) didn't. */
-  color: rgba(255, 255, 255, 0.72);
+  /* Color now falls through to the shared .lede rule (var(--slate)) —
+     the dark-specific 72%-white override is gone along with the dark
+     background it was tuned for. Size/leading (19/30 at the 1560px
+     reference) is still a deliberate override, not shared. */
   font-size: clamp(1rem, 1.22vw, 1.1875rem);
   line-height: 1.579;
   /* ~60 characters, so the shortened copy wraps to two lines instead of
@@ -4321,7 +4290,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .storm-check-note {
   margin-top: var(--space-16);
   font-size: 0.875rem;
-  color: var(--mist);
+  color: var(--slate);
 }
 
 .storm-check-note a {
@@ -4336,25 +4305,17 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   text-decoration-color: var(--signal-light);
 }
 
-/* Dark field, scoped to this instance — .sh-combo input's shared default
-   (storm-history.css) is a light fill for that page's light tool strip;
-   overriding it globally would break that page, so this only applies
-   inside .storm-check-combo. 60px fixed height on both input and button
-   (not the shared .btn's own padding-based height) so they match exactly
-   and sit on one row at the mock's size regardless of font metrics. */
+/* Field now falls through to .sh-combo input's shared default (light
+   fill, dark text — storm-history.css) instead of the dark-translucent
+   override this used to need; a visible border is still added since
+   the shared default's transparent border assumes a page that already
+   has other chrome establishing the input's edges, which this section
+   doesn't. 60px fixed height on both input and button (not the shared
+   .btn's own padding-based height) so they match exactly and sit on
+   one row at the mock's size regardless of font metrics. */
 .storm-check-combo .sh-combo input {
   height: 60px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-}
-
-.storm-check-combo .sh-combo input::placeholder {
-  color: var(--mist);
-}
-
-.storm-check-combo .sh-combo input:focus {
-  outline-color: var(--signal);
+  border-color: var(--line-on-light);
 }
 
 .storm-check-combo .btn {
@@ -4593,10 +4554,19 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    below (#recentWorkModal / .recent-work-modal*, unchanged), not as
    an inline slideshow. See script.js for the project data and the
    chooser/prev-next/modal wiring. */
+/* White editorial shell around the photo module (standing design
+   direction, CLAUDE.md): the section's own chrome — intro header,
+   under-row — is light, so this doesn't stack as a fourth dark
+   section against storm-check/services either side of it. The photo
+   module itself (.featured-work__art and everything inside it) keeps
+   its own cinematic dark treatment unchanged — scrim + white overlay
+   text reading against a photo is correct regardless of what the
+   surrounding shell does, and that module is "the approved Option 1
+   photography-first presentation" this is explicitly preserving. */
 .featured-work {
   --fw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  background: #000000;
-  color: #ffffff;
+  background: #ffffff;
+  color: var(--ink);
 }
 .featured-work__inner {
   max-width: 1600px;
@@ -4664,7 +4634,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--slate);
   max-width: 650px;
   margin: 0;
 }
@@ -4718,6 +4688,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   z-index: 2;
   top: 29px;
   right: 37px;
+  color: #ffffff;
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
@@ -4754,6 +4725,13 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   color: var(--signal);
 }
 .featured-work__title {
+  /* Explicit white, not inherited — this sits over the photo+scrim, not
+     the section's own light shell, so it must stay white regardless of
+     .featured-work's own (now dark-on-light) text color. Caught live:
+     the title rendered in illegible near-black-on-photo until this was
+     added, exactly the kind of inheritance bug a shell-vs-module color
+     split like this one risks. */
+  color: #ffffff;
   font-family: var(--font-display);
   font-size: clamp(47px, 5vw, 74px);
   font-weight: 700;
@@ -4902,12 +4880,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   margin: 0;
   font-family: var(--font-body);
   font-size: 11px;
-  color: #a9afb8;
+  color: var(--slate);
   line-height: 1.5;
   letter-spacing: 0.04em;
 }
 .featured-work__hint strong {
-  color: #ffffff;
+  color: var(--ink);
   font-weight: 700;
 }
 .featured-work__nav-actions {
@@ -4919,12 +4897,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   height: 42px;
   display: grid;
   place-items: center;
-  background: #000000;
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  color: #ffffff;
+  background: #ffffff;
+  border: 1px solid var(--line-on-light);
+  color: var(--ink);
   font-size: 20px;
   cursor: pointer;
-  transition: background 150ms, border-color 150ms;
+  transition: background 150ms, border-color 150ms, color 150ms;
 }
 .featured-work__nav-actions button:hover,
 .featured-work__nav-actions button:focus-visible {

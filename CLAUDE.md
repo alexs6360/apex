@@ -57,6 +57,37 @@ and leaves one place to look instead of two, which is why this isn't
 wired through an env var at all. There is no way to drop the gate in
 under the time a deploy takes, full stop.
 
+## Design direction: premium, not a generic contractor template
+
+Apex Exteriors is a premium, modern exterior construction brand, not a
+generic roofing contractor site. Use https://www.eagleview.com/ as the
+quality benchmark for visual hierarchy, spacing, professional polish,
+and interaction design — aim for the sophistication of a high-end
+architectural or technology company, while keeping Apex's own branding
+(black/#FF8200/#4B5563/#FFFFFF) and real jobsite photography. Do not
+copy EagleView's branding, layout, or content — it's a bar for quality,
+not a template to clone.
+
+Prioritize: a deliberate balance of light and dark sections (not a run
+of several dark sections in a row — see the page-rhythm comments
+throughout styles.css); strong typographic hierarchy and generous
+white space; large cinematic imagery and elegant project presentation;
+clean grids, refined navigation, and consistent spacing; smooth,
+purposeful animation and microinteractions (not decoration for its own
+sake); excellent desktop and mobile responsiveness.
+
+Avoid: repetitive black sections back-to-back, excessive decorative
+grid-pattern backgrounds, generic card layouts, stock photography, and
+anything that reads as an AI-generated template rather than a real,
+specific site.
+
+Why: standing direction from the homeowner (2026-12-08), given after
+two Featured Work iterations — the first shipped new functionality
+without changing the section's actual visual design, which wasn't
+good enough on its own. Visual quality is a first-class requirement
+here, not an afterthought once the behavior works; when a design
+choice is ambiguous, prefer the option closer to this bar.
+
 ## Save screenshots where the user can get to them
 
 Browser-automation screenshots (the `computer`/`zoom` tools' `save_to_disk`
