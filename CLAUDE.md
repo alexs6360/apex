@@ -88,6 +88,54 @@ good enough on its own. Visual quality is a first-class requirement
 here, not an afterthought once the behavior works; when a design
 choice is ambiguous, prefer the option closer to this bar.
 
+## The architectural grid: one shared class, not a per-section pattern
+
+A 48px × 48px line grid (inspired by architectural plans/precision
+construction) is a permanent part of Apex's visual identity, not a
+one-off hero effect. `.hero__grid` is the original, already-tuned
+reference implementation — left exactly as it is, never refactored
+onto the shared version below, since it already shipped and there's no
+reason to touch a working section just to make it share code.
+
+Every other section reaches for the shared utility instead of writing
+a new grid declaration: `.apex-grid` (base — 48px cell, defaults to 6%
+white lines for dark sections), `.apex-grid--on-light` (swaps to 5%
+near-black — the upper end of a 3–5% range, not the middle; see the
+"why" below), and `.apex-grid--fade-radial` (one reusable radial-fade
+mask shape; each section only overrides where it's centered, via
+`--grid-fade-pos` in a scoped rule, e.g. `.founder .apex-grid { --grid-fade-pos: 72% 50%; }`).
+Markup is always the same shape: `<div class="apex-grid [--on-light]
+[--fade-radial]" aria-hidden="true"></div>` as the first child of the
+section, before its real content.
+
+Real photography (project photos, the founder photo, the storm radar
+panel, the hero video, the Memphis bridge photo) needs no special
+cutout handling — it's fully opaque and simply paints over this layer
+wherever it sits. Don't add grid lines to sections built around a
+single dominant photograph with no real surrounding shell (Service
+Area); the grid is for the shell of a section, not for layering on
+top of or fighting with photography that's already the point.
+
+**Any section that adds `.apex-grid` must also set `isolation: isolate`
+on that section's own rule.** This is not optional decoration — without
+it, the grid can render completely invisible (not just faint) rather
+than merely subtle.
+
+Why: `.apex-grid`'s background div uses `z-index: -1` (so it paints
+behind the section's real content) and relies on its parent section
+establishing its own stacking context. `position: relative` alone does
+*not* establish one — only an explicit `z-index` (even `0`), `isolation:
+isolate`, a transform, a filter, or similar does. `.hero` and
+`.storm-check` happened to already have an explicit z-index from
+unrelated earlier work, which accidentally made their grids work;
+`.featured-work`, `.founder`, and `.contact` had no such accident, and
+their grids rendered completely invisible — not merely subtle, literally
+not painting at all — until `isolation: isolate` was added explicitly.
+Confirmed live (a solid red test background on the grid div was
+invisible at z-index:-1 and fully opaque at z-index:10) before
+settling on `isolation: isolate` as the fix, rather than assumed from
+reading the CSS alone. Added 2026-12-12.
+
 ## Save screenshots where the user can get to them
 
 Browser-automation screenshots (the `computer`/`zoom` tools' `save_to_disk`

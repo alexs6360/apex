@@ -878,6 +878,62 @@ html.past-hero .nav-cta__quote {
   mask-image: radial-gradient(88% 82% at 25% 46%, #000 0%, rgba(0, 0, 0, 0.5) 58%, transparent 100%);
 }
 
+/* ============================================================
+   Architectural grid — the shared, sitewide version of the pattern
+   above. Standing design direction (CLAUDE.md): the 48px module from
+   .hero__grid should read as part of Apex's visual identity, not a
+   one-off hero effect, so new sections reach for this class instead of
+   writing a fifth slightly-different grid declaration. .hero__grid
+   itself is left exactly as it was — already shipped, already tuned,
+   zero reason to touch a working section to make it share code — this
+   is the version everything *else* should use, including any future
+   section that wants one.
+
+   One <div class="apex-grid" aria-hidden="true"> per section, same
+   position as .hero__grid (absolute, inset:0, z-index:-1, inside the
+   section's own position:relative box — see the shared `section` rule
+   — so it never needs its own stacking fight). Same 48px cell and the
+   same 6% white everywhere by default (dark sections); add
+   .apex-grid--on-light on light sections for ~4% near-black lines
+   instead — both are the exact brand neutrals (#FFFFFF/#000000 at low
+   alpha), not a new color.
+
+   Masking is a CSS custom property (--grid-fade-pos), not a fourth
+   copy of the gradient per section: .apex-grid--fade-radial defines
+   the one radial-fade shape once, and each section only overrides
+   where it's centered (via a scoped rule, e.g. ".founder .apex-grid"),
+   the same way .hero__grid's own mask is anchored toward where hero's
+   actual content sits rather than dead-center. Real photography
+   (project photos, the founder photo, radar panel, hero video) is
+   fully opaque and simply paints over this layer wherever it sits —
+   no per-section cutout masking needed to keep lines off of it, since
+   z-index:-1 behind an opaque image already can't show through it. */
+.apex-grid {
+  --grid-line: rgba(255, 255, 255, 0.06);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.apex-grid--on-light {
+  /* Upper end of the spec's 3-5% range, not the middle — checked live:
+     dark-on-white lines this thin lose more to JPEG/antialiasing than
+     light-on-dark ones do at the same alpha (less luma contrast to
+     survive compression), so 4% read as fully invisible on screen
+     where .hero__grid's own 6% white-on-black was clearly visible at
+     the same zoom. 5% is the brief's own ceiling, not a new number. */
+  --grid-line: rgba(0, 0, 0, 0.05);
+}
+.apex-grid--fade-radial {
+  --grid-fade-pos: 50% 42%;
+  -webkit-mask-image: radial-gradient(85% 80% at var(--grid-fade-pos), #000 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+  mask-image: radial-gradient(85% 80% at var(--grid-fade-pos), #000 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+}
+
 /* Watermark mark, bottom-left of the copy column. */
 .hero__mark {
   position: absolute;
@@ -2948,12 +3004,25 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
      neighbors here are .symptom-router (dark) above and .area (dark
      photo) below. Strict alternation across the whole homepage only
      works if this one lands light between them. */
+  /* isolation:isolate — see .storm-check's comment: required for
+     .apex-grid's z-index:-1 to paint above this section's own
+     background rather than escaping to the document root and
+     rendering completely invisible. */
+  isolation: isolate;
   background: #ffffff;
   color: #000000;
   /* Page-rhythm pass value: 46px top/bottom — a statement, not a
      chapter. The seam pass's clearance bump (82px, then 95px) is
      gone along with the seams themselves. */
   padding-block: 46px;
+}
+
+/* Architectural grid, anchored toward the copy column (right) — the
+   founder photo (left) is a fully opaque image and paints over this
+   layer wherever it sits, so the only place it's actually visible is
+   behind the text. */
+.founder .apex-grid {
+  --grid-fade-pos: 72% 50%;
 }
 
 .founder .wrap {
@@ -3180,6 +3249,11 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
      only reads as raised when it sits on a surface a shade darker than
      itself. White-on-white (the previous state) is what made it nearly
      invisible. */
+  /* isolation:isolate — see .storm-check's comment: required for
+     .apex-grid's z-index:-1 to paint above this section's own
+     background rather than escaping to the document root and
+     rendering completely invisible. */
+  isolation: isolate;
   background: #ffffff;
   background-image: linear-gradient(rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0.03));
   color: #000000;
@@ -3188,6 +3262,13 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
      The seam pass's clearance bump (63px, then 95px) is gone along
      with the seams themselves. */
   padding-block: 27px;
+}
+
+/* Architectural grid, anchored toward the info column (left) — the
+   form card (right) is an opaque white surface with its own border/
+   shadow and paints over this layer wherever it sits regardless. */
+.contact .apex-grid {
+  --grid-fade-pos: 25% 50%;
 }
 
 .contact .wrap {
@@ -3765,6 +3846,17 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .storm-check {
   position: relative;
   overflow: hidden;
+  /* isolation:isolate — needed for .apex-grid's z-index:-1 to paint
+     above this section's OWN background instead of escaping to the
+     document root and painting behind it. Caught live: this section
+     happened to already have an explicit z-index (1, from elsewhere
+     in its own cascade) which incidentally created a stacking context
+     and masked the bug — .founder/.contact/.featured-work had no such
+     accident and rendered the grid completely invisible (not just
+     faint) until this was added explicitly everywhere .apex-grid is
+     used, rather than relying on each section happening to have an
+     unrelated z-index. */
+  isolation: isolate;
   background: #ffffff;
   color: var(--ink);
   /* Page-rhythm pass value: 30px top/bottom — a teaser/redirect
@@ -3772,6 +3864,15 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
      66px, then 95px) is gone along with the seams themselves. */
   padding-top: 30px;
   padding-bottom: 30px;
+}
+
+/* Architectural grid (.apex-grid, see .hero__grid's comment) anchored
+   toward the copy column (left), not centered — the radar panel on the
+   right is a fully opaque image and would hide the lines either way,
+   so this is tuned for where it's actually visible: behind the
+   headline/form. */
+.storm-check .apex-grid {
+  --grid-fade-pos: 28% 50%;
 }
 
 /* Sky treatment markup/classes are shared with storm-history.html's
@@ -4565,8 +4666,23 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    photography-first presentation" this is explicitly preserving. */
 .featured-work {
   --fw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* isolation:isolate — see .storm-check's comment: required for
+     .apex-grid's z-index:-1 to paint above this section's own
+     background rather than escaping to the document root and
+     rendering completely invisible. */
+  isolation: isolate;
   background: #ffffff;
   color: var(--ink);
+}
+
+/* Architectural grid, anchored toward the intro header's headline
+   (top-left) — the only place in this section it's actually visible
+   against the white shell. .featured-work__art's photo (and its own
+   dark scrim/content) is fully opaque and paints over this layer
+   wherever the art box sits, so no explicit cutout is needed to keep
+   lines off the photography. */
+.featured-work .apex-grid {
+  --grid-fade-pos: 28% 18%;
 }
 .featured-work__inner {
   max-width: 1600px;
