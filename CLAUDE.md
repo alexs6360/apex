@@ -88,6 +88,60 @@ good enough on its own. Visual quality is a first-class requirement
 here, not an afterthought once the behavior works; when a design
 choice is ambiguous, prefer the option closer to this bar.
 
+## Second design benchmark: high-end architectural studio sites
+
+A second reference (`APEX_Modern_Architectural_Design_Reference.webp`,
+a dribbble.com architecture-studio hero — oversized elegant display
+type, immersive photography, layered glass panels, confident
+composition/depth/spacing) is a benchmark alongside EagleView, same
+rule: quality bar, never a template to clone, never Apex's own
+branding/photography/copy replaced by someone else's.
+
+Glassmorphism specifically is NOT on the general "avoid" list above
+when it's purposeful: a blurred/translucent panel over real photography
+or video, reused from an already-approved pattern (the site's own fixed
+nav header already does exactly this — `backdrop-filter: blur(14px)
+saturate(140%)` over a translucent gradient, ported from this same
+reference earlier — and Featured Work's chooser bar now reuses that
+identical treatment rather than inventing a second one). What's still
+avoided is decorative glass/glow with no content reason to be there, or
+a different blur recipe per section instead of reusing the one already
+established.
+
+**Elevate execution, don't replace finalized work.** When asked to
+apply a visual reference to an already-approved section, the default is
+refinement (typography, polish, a tasteful glass touch on something
+already translucent) — not a structural rebuild of layout, photography,
+or an already-approved entrance animation — unless the homeowner
+explicitly asks for a rebuild of that specific section. The homepage
+hero (video, copy, entrance animation, layout) is explicitly preserved
+under this rule as of 2026-12-12 and should not be restructured without
+a direct instruction to do so.
+
+Real, verified founder credentials exist beyond what the homepage
+founder bio currently states — 10 years in law enforcement (already in
+the bio), 6 years of roofing industry experience, and National Director
+of Sales experience at a large multi-branch roofing company (both not
+yet written anywhere on the site). These are earmarked for a future
+Why Us page/section, not homepage stat cards — do not fabricate numeric
+business stats (years in business, completed-project counts, etc.) for
+the homepage or anywhere else; use only real figures the homeowner
+provides, and only where asked for.
+
+## Sitewide typography: Inter, not Space Grotesk/Switzer
+
+Both type tokens (`--font-display`, `--font-body`) are `"Inter"`, loaded
+as a variable font (`Inter:wght@300..900`) in every real page's `<head>`
+(not `coming-soon.html`, which intentionally keeps its own separate
+Montserrat branding as a temporary gate page, not part of the main
+site's design system). Replaces the old Space Grotesk (display) +
+Switzer/Fontshare (body) split, changed 2026-12-12 per explicit
+instruction. Every font-weight value already used across the site
+(350/400/500/600/650/700/750, not just round hundreds) renders as its
+own real weight because Inter loads as a true variable font — the old
+fixed Space Grotesk 500/700 request faked anything in between from the
+nearest loaded cut.
+
 ## The architectural grid: one shared class, not a per-section pattern
 
 A 48px × 48px line grid (inspired by architectural plans/precision

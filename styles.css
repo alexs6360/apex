@@ -28,8 +28,16 @@
   --line-on-dark: rgba(255, 255, 255, 0.1);
   --line-on-light: rgba(28, 30, 36, 0.1);
 
-  --font-display: "Space Grotesk", "Arial Narrow", sans-serif;
-  --font-body: "Switzer", "Helvetica Neue", Arial, sans-serif;
+  /* Sitewide Inter (standing design direction, CLAUDE.md) — one
+     typeface for both tokens, not two. Replaces Space Grotesk (display)
+     and Switzer (body); every font-weight value already in this file
+     (350/400/500/600/650/700/750) renders as its own real weight since
+     Inter loads as a variable font (wght@300..900 in every page's
+     <head>), not fixed static cuts like the old Space Grotesk link
+     was — those odd intermediate weights used to be faked by the
+     browser from the nearest loaded cut. */
+  --font-display: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
   /* --font-mono existed for exactly one purpose — a tracked-out mono
      label treatment on eyebrows, field labels, buttons, and captions —
      and nothing on the site displays code or tabular data that would
@@ -38,9 +46,9 @@
      consumer referenced the variable directly instead of a single
      shared class, so "removing" it meant hunting down each rule one at
      a time. Removed the token itself, not just its last few call sites,
-     so there's nothing left to reintroduce it from. Space Grotesk/IBM
-     Plex Mono are still loaded as Google Fonts in every page's <head>;
-     IBM Plex Mono's link should come out too now that nothing uses it. */
+     so there's nothing left to reintroduce it from. (IBM Plex Mono's
+     own Google Fonts link has already been removed from every page's
+     <head> — nothing left referencing it either.) */
 
   --container: 1180px;
   --gutter: clamp(1.25rem, 4vw, 3rem);
@@ -4895,6 +4903,11 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 /* Chooser strip — the "unobtrusive three-project selector," anchored
    to the photo's own bottom edge (not a separate block below it) per
    the approved reference. */
+/* Same blurred-glass technique as .nav (standing design direction) —
+   reused outright, not reinvented, so this reads as the same material
+   language elsewhere on the page. Opacity dropped from a flat 0.88 to
+   0.72 since the blur itself now does real legibility work the flat
+   fill used to carry alone. */
 .featured-work__chooser {
   position: absolute;
   z-index: 3;
@@ -4903,7 +4916,9 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   right: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  background: rgba(0, 0, 0, 0.88);
+  background: rgba(0, 0, 0, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
   border-top: 1px solid rgba(255, 255, 255, 0.25);
 }
 .featured-work__choose {
