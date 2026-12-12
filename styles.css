@@ -120,6 +120,15 @@ a {
   color: inherit;
 }
 
+/* Form controls don't inherit font-family from body in any browser's
+   UA stylesheet by default — reset once here instead of per-component. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 .wrap {
   max-width: var(--container);
   margin-inline: auto;
