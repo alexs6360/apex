@@ -4778,16 +4778,21 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
      background rather than escaping to the document root and
      rendering completely invisible. */
   isolation: isolate;
-  background: #ffffff;
-  color: var(--ink);
+  /* Dark shell, continuous with .featured-work__art's own dark
+     treatment below — per the approved reference (2026-12-12): one
+     cohesive black section, not a light intro band over a dark photo
+     module. Revert of an earlier page-rhythm pass that split this
+     section's shell in two; photography/spacing/transitions are the
+     tool for differentiating dark sections now, not a white band. */
+  background: #090909;
+  color: var(--paper);
 }
 
 /* Architectural grid, anchored toward the intro header's headline
-   (top-left) — the only place in this section it's actually visible
-   against the white shell. .featured-work__art's photo (and its own
-   dark scrim/content) is fully opaque and paints over this layer
-   wherever the art box sits, so no explicit cutout is needed to keep
-   lines off the photography. */
+   (top-left) — the only place in this section it's actually visible;
+   .featured-work__art's photo (and its own dark scrim/content) is
+   fully opaque and paints over this layer wherever the art box sits,
+   so no explicit cutout is needed to keep lines off the photography. */
 .featured-work .apex-grid {
   --grid-fade-pos: 28% 18%;
 }
@@ -4834,7 +4839,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 .featured-work__eyebrow-r {
   margin: 11px 0 0;
-  color: var(--slate);
+  color: rgba(255, 255, 255, 0.55);
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
@@ -4857,7 +4862,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.6;
-  color: var(--slate);
+  color: rgba(255, 255, 255, 0.72);
   max-width: 650px;
   margin: 0;
 }
@@ -5110,12 +5115,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   margin: 0;
   font-family: var(--font-body);
   font-size: 11px;
-  color: var(--slate);
+  color: rgba(255, 255, 255, 0.55);
   line-height: 1.5;
   letter-spacing: 0.04em;
 }
 .featured-work__hint strong {
-  color: var(--ink);
+  color: #ffffff;
   font-weight: 700;
 }
 .featured-work__nav-actions {
@@ -5127,9 +5132,9 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   height: 42px;
   display: grid;
   place-items: center;
-  background: #ffffff;
-  border: 1px solid var(--line-on-light);
-  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line-on-dark);
+  color: #ffffff;
   font-size: 20px;
   cursor: pointer;
   transition: background 150ms, border-color 150ms, color 150ms;
