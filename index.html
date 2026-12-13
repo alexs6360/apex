@@ -166,7 +166,7 @@
         <path></path>
       </svg>
     </div>
-    <div class="apex-grid apex-grid--on-light apex-grid--fade-radial" aria-hidden="true"></div>
+    <div class="apex-grid apex-grid--fade-radial" aria-hidden="true"></div>
     <div class="wrap">
       <!-- Fluid two-column grid, not a breakpoint picked by eye: copy
            column minmax(0,1fr) capped at 560px, panel minmax(0,740px)
@@ -205,9 +205,10 @@
         </div>
 
         <!-- Panel built to Figma node 22:3's geometry (aspect-ratio
-             74/43, matching the mock's 740x430 frame) and chrome (black
-             ~74%, white ~22% stroke, square corners — see styles.css).
-             The tag text is given verbatim; the legend labels and the
+             74/43, matching the mock's 740x430 frame). Chrome (black tint,
+             white ~22% stroke, 18px corners + soft shadow per the approved
+             Phase 2 reference — see styles.css). The tag text is given
+             verbatim; the legend labels and the
              count's caption are specified too — only the exact wording
              of anything not spelled out in chat would be a guess, and
              there isn't any left unspecified at this point. Colours on
@@ -218,32 +219,37 @@
              sizes read better at a constant inset than ones that shrink
              with the panel). Not what sets the mobile floor below,
              though — see that media query for what actually does. -->
-        <div class="storm-radar-panel" aria-hidden="true">
-          <p class="storm-radar-tag">Memphis Metro &middot; North Mississippi</p>
-          <div class="storm-radar-legend">
-            <span class="storm-radar-legend__row">
-              <i class="storm-radar-legend__swatch storm-radar-legend__swatch--hail"></i>Hail
-            </span>
-            <span class="storm-radar-legend__row">
-              <i class="storm-radar-legend__swatch storm-radar-legend__swatch--wind"></i>Wind
-            </span>
+        <div class="storm-radar-panel" role="group" aria-label="Storm reports near Memphis, on a Mapbox basemap with an animated radar sweep">
+          <div class="storm-radar-top">
+            <p class="storm-radar-tag" aria-hidden="true">Memphis Metro &middot; North Mississippi</p>
+            <div class="storm-radar-legend" aria-hidden="true">
+              <span class="storm-radar-legend__row">
+                <i class="storm-radar-legend__swatch storm-radar-legend__swatch--hail"></i>Hail
+              </span>
+              <span class="storm-radar-legend__row">
+                <i class="storm-radar-legend__swatch storm-radar-legend__swatch--wind"></i>Wind
+              </span>
+            </div>
           </div>
           <div class="storm-radar-crosshair" aria-hidden="true"></div>
-          <svg class="storm-radar-rings" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+          <svg class="storm-radar-rings" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
             <circle cx="50" cy="50" r="20" />
             <circle cx="50" cy="50" r="40" />
             <circle cx="50" cy="50" r="65" />
             <circle cx="50" cy="50" r="95" />
           </svg>
-          <div class="storm-sweep">
+          <div class="storm-sweep" aria-hidden="true">
             <div class="storm-sweep__wedge"></div>
             <div class="storm-sweep__line"></div>
           </div>
-          <div class="storm-radar-scrim"></div>
-          <p class="storm-radar-count">
-            <span class="storm-radar-count__number" id="storm-radar-count">&mdash;</span>
-            <span class="storm-radar-count__label" id="storm-radar-count-label"></span>
-          </p>
+          <div class="storm-radar-scrim" aria-hidden="true"></div>
+          <div class="storm-radar-base">
+            <p class="storm-radar-count">
+              <span class="storm-radar-count__number" id="storm-radar-count">&mdash;</span>
+              <span class="storm-radar-count__label" id="storm-radar-count-label"></span>
+            </p>
+            <button type="button" class="storm-radar-pause" id="storm-radar-pause" aria-pressed="false">Pause sweep</button>
+          </div>
           <!-- Required even though the map is a baked static image, not
                a live map the visitor can pan — Mapbox requires this
                attribution (with working links) on any rendered output

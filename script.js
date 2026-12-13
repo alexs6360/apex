@@ -682,17 +682,45 @@
      and resume every time the section leaves and re-enters, not just
      once. A spinning radar in a section nobody can see is pure battery
      cost for no visible effect. No-ops on storm-history.html, which has
-     no .storm-check element. */
+     no .storm-check element.
+
+     The "Pause sweep" button (approved Phase 2 reference) layers a
+     manual override on top of this: .is-radar-active is only ever on
+     when the panel is actually visible AND the visitor hasn't paused it
+     themselves — either one being false stops the sweep. */
   (function () {
     var stormCheckEl = document.querySelector(".storm-check");
-    if (!stormCheckEl || !("IntersectionObserver" in window)) return;
+    var pauseBtn = document.getElementById("storm-radar-pause");
+    if (!stormCheckEl) return;
 
-    var radarObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        stormCheckEl.classList.toggle("is-radar-active", entry.isIntersecting);
+    var isVisible = true; // correct default if IntersectionObserver is unavailable below
+    var userPaused = false;
+
+    function sync() {
+      stormCheckEl.classList.toggle("is-radar-active", isVisible && !userPaused);
+    }
+
+    if ("IntersectionObserver" in window) {
+      isVisible = false; // real initial state once observation starts below
+      var radarObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          isVisible = entry.isIntersecting;
+          sync();
+        });
+      }, { threshold: 0.3 });
+      radarObserver.observe(stormCheckEl);
+    } else {
+      sync();
+    }
+
+    if (pauseBtn) {
+      pauseBtn.addEventListener("click", function () {
+        userPaused = !userPaused;
+        pauseBtn.textContent = userPaused ? "Resume sweep" : "Pause sweep";
+        pauseBtn.setAttribute("aria-pressed", String(userPaused));
+        sync();
       });
-    }, { threshold: 0.3 });
-    radarObserver.observe(stormCheckEl);
+    }
   })();
 
   /* Radar panel dots (homepage only — storm-history.html has no
@@ -749,6 +777,7 @@
             var yFrac = (bbox.maxLat - p.lat) / latSpan; // lat increases north; top:% increases south
             var dot = document.createElement("span");
             dot.className = "storm-radar-dot storm-radar-dot--" + p.kind;
+            dot.setAttribute("aria-hidden", "true");
             dot.style.left = (xFrac * 100).toFixed(2) + "%";
             dot.style.top = (yFrac * 100).toFixed(2) + "%";
 

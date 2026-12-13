@@ -3849,17 +3849,16 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 /* ============================================================
    Storm history teaser (homepage)
    ============================================================ */
-/* Light section (white bg, dark text) — resolves the alternation flag
-   this file carried for a long time (the dark cloud/rain sky treatment
-   put hero/storm-check/services three dark sections in a row). Per the
-   standing design direction (CLAUDE.md): Storm Check should read as a
-   sophisticated property-intelligence tool, light and high-contrast,
-   with the radar panel — already its own fully self-contained dark
-   treatment (white-on-basemap, untouched by this change) — doing the
-   work of a "strong dark visualization centerpiece" against that light
-   surround. The atmospheric sky (clouds/rain/lightning) is homepage-
-   storm-history.html's .sh-intro still uses it, unchanged — only this
-   section's own instance is suppressed, below. */
+/* Dark atmospheric section (clouds/rain over black), per the approved
+   Phase 2 Storm Check reference (2026-12-12) — supersedes the earlier
+   page-rhythm pass that flipped this section light (see git history).
+   That pass worried about hero/storm-check/services running three dark
+   sections in a row; the approved reference calls for Storm Check dark
+   regardless, and Featured Work's own light intro band (directly below)
+   already gives the scroll a break, so the run never actually reaches
+   three in practice. The atmospheric sky (clouds/rain) is shared with
+   storm-history.html's .sh-intro via storm-weather.css — this section
+   now uses it too, unchanged, instead of suppressing it. */
 .storm-check {
   position: relative;
   overflow: hidden;
@@ -3874,8 +3873,8 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
      used, rather than relying on each section happening to have an
      unrelated z-index. */
   isolation: isolate;
-  background: #ffffff;
-  color: var(--ink);
+  background: #090909;
+  color: var(--paper);
   /* Page-rhythm pass value: 30px top/bottom — a teaser/redirect
      section, not a chapter. The seam pass's clearance bump (first
      66px, then 95px) is gone along with the seams themselves. */
@@ -3891,24 +3890,6 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .storm-check .apex-grid {
   --grid-fade-pos: 28% 50%;
 }
-
-/* Sky treatment markup/classes are shared with storm-history.html's
-   .sh-intro via storm-weather.css; suppressed here specifically (not
-   in storm-weather.css, which storm-history.html still needs
-   unchanged) now that this section is light — a dark storm-clouds
-   photo behind white space would look like a layout bug, not weather.
-   script.js's rain-drop generator still runs into this now-hidden
-   container; harmless (no layout cost, nothing paints), not worth
-   threading a skip-condition through shared JS for. */
-.storm-check .storm-sky {
-  display: none;
-}
-
-/* Decorative background grid removed for this section specifically —
-   the radar panel is already this section's own strong visual; a
-   second grid-pattern texture behind it competed rather than framed
-   it, and the standing design direction calls out exactly this
-   (decorative grids on every section) as something to avoid. */
 
 .storm-check .wrap {
   position: relative;
@@ -3982,12 +3963,25 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   position: relative;
   width: 100%;
   aspect-ratio: 74 / 43;
-  border-radius: 0;
+  /* 18px + shadow, per the approved Phase 2 reference's .radar-frame —
+     a deliberately softer, glassier treatment for this one component,
+     not a sitewide corner-radius change. */
+  border-radius: 18px;
   overflow: hidden;
   background:
     linear-gradient(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.18)),
     url("/images/storm-radar-basemap.jpg") center / cover no-repeat;
   border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.42), 0 2px 13px rgba(0, 0, 0, 0.23);
+}
+
+/* The panel now holds one real control (the pause button below), so it
+   can no longer be blanket pointer-events:none like a purely decorative
+   image. Each actually-decorative child still carries its own
+   aria-hidden="true" in the markup; reusing that attribute here (rather
+   than a second class) keeps "decorative" defined in exactly one place
+   per element instead of two that could drift apart. */
+.storm-radar-panel [aria-hidden="true"] {
   pointer-events: none;
 }
 
@@ -4020,42 +4014,56 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   }
 }
 
-/* Tag/legend/count sit above the rings+sweep+dots (no z-index needed
-   there — they're earlier in DOM order within the same stacking
-   context) but need to clear the dots explicitly, since script.js
-   appends those last. */
-.storm-radar-tag {
+/* Top/base sit above the rings+sweep+dots (no z-index needed there —
+   they're earlier in DOM order within the same stacking context) but
+   need to clear the dots explicitly, since script.js appends those
+   last. One wrapper per edge (not four independently-positioned
+   elements) per the approved Phase 2 reference's .radar-top/.radar-base,
+   so the tag+legend and count+pause-button each read as one grouped
+   row rather than two things that happen to share a corner. */
+.storm-radar-top {
   position: absolute;
   top: 16px;
   left: 18px;
+  right: 18px;
   z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.storm-radar-tag {
   margin: 0;
   font-family: var(--font-body);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 }
 
 .storm-radar-legend {
-  position: absolute;
-  top: 16px;
-  right: 18px;
-  z-index: 3;
   display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
+  align-items: center;
+  gap: 13px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   font-family: var(--font-body);
   font-size: 0.68rem;
-  color: rgba(255, 255, 255, 0.72);
+  color: #ffffff;
+  white-space: nowrap;
 }
 
 .storm-radar-legend__row {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  justify-content: flex-end;
 }
 
 .storm-radar-legend__swatch {
@@ -4076,19 +4084,36 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   background: #eab308;
 }
 
+/* Two-direction scrim (lightens the very top edge slightly, darkens the
+   bottom third) rather than a bottom-only fade — keeps the tag/legend
+   row legible against bright sky in the basemap too, not just the
+   count/button row against the ground. */
 .storm-radar-scrim {
   position: absolute;
-  inset: auto 0 0 0;
+  inset: 0;
   z-index: 2;
-  height: 42%;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.85));
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.3) 0%,
+    transparent 21%,
+    transparent 54%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
+}
+
+.storm-radar-base {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .storm-radar-count {
-  position: absolute;
-  left: 18px;
-  bottom: 14px;
-  z-index: 3;
   margin: 0;
   line-height: 1;
 }
@@ -4096,8 +4121,8 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .storm-radar-count__number {
   display: block;
   font-family: var(--font-body);
-  font-size: 2.4rem;
-  font-weight: 700;
+  font-size: clamp(2.5rem, 3.7vw, 3.5rem);
+  font-weight: 760;
   color: #ffffff;
 }
 
@@ -4110,10 +4135,50 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   color: rgba(255, 255, 255, 0.72);
 }
 
+/* Manual sweep pause/resume, per the approved Phase 2 reference's
+   .radar-button — layered on top of the existing visibility-driven
+   auto-pause (script.js combines both into one is-radar-active state).
+   Hidden under reduced-motion: the sweep is already force-disabled
+   there (see that media query below), so a "pause" control for motion
+   that's already off would just be confusing chrome. */
+.storm-radar-pause {
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.37);
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(13px);
+  -webkit-backdrop-filter: blur(13px);
+  color: #ffffff;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 7px;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.storm-radar-pause:hover {
+  background: rgba(0, 0, 0, 0.73);
+  border-color: #ffffff;
+}
+
+.storm-radar-pause:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storm-radar-pause {
+    display: none;
+  }
+}
+
 /* Bottom-right, same corner Mapbox's own attribution control defaults
-   to. pointer-events re-enabled here specifically — .storm-radar-panel
-   sets pointer-events:none on the whole decorative panel, which would
-   otherwise make these required links unclickable. */
+   to. pointer-events re-enabled here specifically — most of this panel
+   is decorative chrome (see .storm-radar-panel [aria-hidden="true"]
+   above), which would otherwise make these required links unclickable. */
 .storm-radar-attribution {
   position: absolute;
   right: 6px;
@@ -4191,7 +4256,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 
 .storm-radar-rings circle {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.09);
+  stroke: rgba(255, 255, 255, 0.14);
   stroke-width: 0.5;
 }
 
@@ -4389,10 +4454,11 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    still var(--paper) via .storm-check's own rule. */
 
 .storm-check-inner .lede {
-  /* Color now falls through to the shared .lede rule (var(--slate)) —
-     the dark-specific 72%-white override is gone along with the dark
-     background it was tuned for. Size/leading (19/30 at the 1560px
-     reference) is still a deliberate override, not shared. */
+  /* Dark-section override, back per the approved Phase 2 reference —
+     shared .lede's var(--slate) is a dark gray, unreadable on this
+     section's #090909 background. Size/leading (19/30 at the 1560px
+     reference) is a deliberate override regardless, not shared. */
+  color: rgba(255, 255, 255, 0.77);
   font-size: clamp(1rem, 1.22vw, 1.1875rem);
   line-height: 1.579;
   /* ~60 characters, so the shortened copy wraps to two lines instead of
@@ -4408,7 +4474,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .storm-check-note {
   margin-top: var(--space-16);
   font-size: 0.875rem;
-  color: var(--slate);
+  color: rgba(255, 255, 255, 0.68);
 }
 
 .storm-check-note a {
@@ -4423,17 +4489,28 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   text-decoration-color: var(--signal-light);
 }
 
-/* Field now falls through to .sh-combo input's shared default (light
-   fill, dark text — storm-history.css) instead of the dark-translucent
-   override this used to need; a visible border is still added since
-   the shared default's transparent border assumes a page that already
-   has other chrome establishing the input's edges, which this section
-   doesn't. 60px fixed height on both input and button (not the shared
-   .btn's own padding-based height) so they match exactly and sit on
-   one row at the mock's size regardless of font metrics. */
+/* Dark-glass override, back per the approved Phase 2 reference — the
+   shared .sh-combo input default (light fill, dark text) is tuned for
+   storm-history.html's dark page with a light floating input card; this
+   section instead wants the input itself translucent against its own
+   dark/atmospheric background, per the reference's .search-input. 60px
+   fixed height on both input and button (not the shared .btn's own
+   padding-based height) so they match exactly and sit on one row at the
+   mock's size regardless of font metrics. */
 .storm-check-combo .sh-combo input {
   height: 60px;
-  border-color: var(--line-on-light);
+  background: rgba(0, 0, 0, 0.35);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+}
+
+.storm-check-combo .sh-combo input::placeholder {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.storm-check-combo .sh-combo input:focus {
+  background: rgba(0, 0, 0, 0.62);
+  box-shadow: 0 0 0 3px rgba(255, 130, 0, 0.12);
 }
 
 .storm-check-combo .btn {
