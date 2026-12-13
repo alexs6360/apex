@@ -3875,11 +3875,13 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   isolation: isolate;
   background: #090909;
   color: var(--paper);
-  /* Page-rhythm pass value: 30px top/bottom — a teaser/redirect
-     section, not a chapter. The seam pass's clearance bump (first
-     66px, then 95px) is gone along with the seams themselves. */
-  padding-top: 30px;
-  padding-bottom: 30px;
+  /* 30px (a "teaser/redirect, not a chapter" call) was tuned for the
+     light pass's deliberately minor treatment — the approved Phase 2
+     reference's own padding (clamp(66px,6vw,89px)) treats this as a
+     full chapter instead, which fits a full dark atmospheric section
+     better than the old tight spacing. */
+  padding-top: clamp(66px, 6vw, 89px);
+  padding-bottom: clamp(66px, 6vw, 89px);
 }
 
 /* Architectural grid (.apex-grid, see .hero__grid's comment) anchored
@@ -4138,9 +4140,10 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 /* Manual sweep pause/resume, per the approved Phase 2 reference's
    .radar-button — layered on top of the existing visibility-driven
    auto-pause (script.js combines both into one is-radar-active state).
-   Hidden under reduced-motion: the sweep is already force-disabled
-   there (see that media query below), so a "pause" control for motion
-   that's already off would just be confusing chrome. */
+   Stays visible-but-disabled under reduced-motion ("Motion disabled",
+   set in script.js) rather than hidden, matching the reference's own
+   choice: it tells a reduced-motion visitor why nothing is sweeping
+   instead of silently removing the control. */
 .storm-radar-pause {
   flex: none;
   border: 1px solid rgba(255, 255, 255, 0.37);
@@ -4156,7 +4159,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   font-weight: 700;
   letter-spacing: 0.045em;
   white-space: nowrap;
-  transition: background 0.2s, border-color 0.2s;
+  transition: background 0.2s, border-color 0.2s, opacity 0.2s;
 }
 
 .storm-radar-pause:hover {
@@ -4169,10 +4172,9 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .storm-radar-pause {
-    display: none;
-  }
+.storm-radar-pause:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 /* Bottom-right, same corner Mapbox's own attribution control defaults
@@ -4438,20 +4440,31 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .storm-check-inner > *:nth-child(3) { transition-delay: 0.25s; }
 .storm-check-inner > *:nth-child(4) { transition-delay: 0.35s; }
 
-/* Eyebrow above the h2 — not the shared .eyebrow class (that one's
-   orange with a triangle marker; the mock wants plain white, no icon).
-   Copy ("Storm Check") is my own placeholder, not pulled from Figma. */
-/* .storm-check-eyebrow removed — storm-check now uses the shared
-   .eyebrow class directly (see index.html), same bar device as every
-   other section instead of its own plain-text treatment. */
+/* Marker shape only (scoped to this section, not the shared .eyebrow
+   class, so every other section's vertical tick is untouched) — the
+   approved Phase 2 reference uses a short horizontal dash ahead of the
+   label instead of a vertical bar beside it. */
+.storm-check .eyebrow::before {
+  width: 30px;
+  height: 3px;
+}
 
-/* Font-size/weight/line-height override removed (homepage
-   consistency pass): this now falls through to the shared h2 rule
-   (clamp(2rem,4vw,3rem), 700, 1.05) like every other section. Safe
-   per the prior testing note this replaced — 48px (the shared
-   clamp's own ceiling) was already confirmed to hold 2 lines against
-   this section's 427px copy column; only 52px broke to 3. Color is
-   still var(--paper) via .storm-check's own rule. */
+/* Letter-spacing only, scoped tighter per the approved Phase 2
+   reference — font-size stays on the shared h2 clamp (2rem,4vw,3rem).
+   Tried matching the reference's own larger ceiling (up to 67px) first;
+   reverted after checking live: this section's copy column (~427px at
+   1372px viewport) is considerably narrower than the reference's own
+   (a different grid proportion/container width entirely), and anything
+   above the shared clamp's existing 48px ceiling broke "What storms
+   have hit" onto two lines by itself. Note for a future pass, not
+   introduced by this one: even at 48px, "What storms have hit" already
+   wraps to 2 lines under Inter (3 total with "your address?") — the
+   nearby comment claiming a confirmed 2-line fit predates the sitewide
+   Space-Grotesk-to-Inter switch and is now stale; character widths
+   differ enough between the two that the claim no longer holds. */
+.storm-check h2 {
+  letter-spacing: -0.052em;
+}
 
 .storm-check-inner .lede {
   /* Dark-section override, back per the approved Phase 2 reference —

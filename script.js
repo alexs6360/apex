@@ -676,28 +676,40 @@
   })();
 
   /* Radar sweep (homepage storm-check only): pauses via
-     animation-play-state whenever the panel is off-screen, using the same
-     threshold the lightning strike above uses to decide "arrived." Unlike
-     that observer this one never disconnects — the sweep needs to pause
-     and resume every time the section leaves and re-enters, not just
-     once. A spinning radar in a section nobody can see is pure battery
-     cost for no visible effect. No-ops on storm-history.html, which has
-     no .storm-check element.
-
-     The "Pause sweep" button (approved Phase 2 reference) layers a
-     manual override on top of this: .is-radar-active is only ever on
-     when the panel is actually visible AND the visitor hasn't paused it
-     themselves — either one being false stops the sweep. */
+     animation-play-state whenever the panel is off-screen, the tab itself
+     is hidden, reduced-motion is on, or the visitor pauses it manually —
+     matching the approved Phase 2 reference's own update() exactly
+     (same four conditions). Unlike a one-shot observer this never
+     disconnects — the sweep needs to pause and resume every time the
+     section leaves and re-enters, not just once. A spinning radar in a
+     section nobody can see (or a backgrounded tab) is pure battery cost
+     for no visible effect. No-ops on storm-history.html, which has no
+     .storm-check element. */
   (function () {
     var stormCheckEl = document.querySelector(".storm-check");
     var pauseBtn = document.getElementById("storm-radar-pause");
     if (!stormCheckEl) return;
 
+    var reduceMotionMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
     var isVisible = true; // correct default if IntersectionObserver is unavailable below
     var userPaused = false;
 
     function sync() {
-      stormCheckEl.classList.toggle("is-radar-active", isVisible && !userPaused);
+      var active =
+        isVisible &&
+        !userPaused &&
+        !document.hidden &&
+        !reduceMotionMQ.matches;
+      stormCheckEl.classList.toggle("is-radar-active", active);
+      if (pauseBtn) {
+        pauseBtn.disabled = reduceMotionMQ.matches;
+        pauseBtn.textContent = reduceMotionMQ.matches
+          ? "Motion disabled"
+          : active
+          ? "Pause sweep"
+          : "Resume sweep";
+        pauseBtn.setAttribute("aria-pressed", String(userPaused));
+      }
     }
 
     if ("IntersectionObserver" in window) {
@@ -709,18 +721,21 @@
         });
       }, { threshold: 0.3 });
       radarObserver.observe(stormCheckEl);
-    } else {
-      sync();
+    }
+
+    document.addEventListener("visibilitychange", sync);
+    if (typeof reduceMotionMQ.addEventListener === "function") {
+      reduceMotionMQ.addEventListener("change", sync);
     }
 
     if (pauseBtn) {
       pauseBtn.addEventListener("click", function () {
         userPaused = !userPaused;
-        pauseBtn.textContent = userPaused ? "Resume sweep" : "Pause sweep";
-        pauseBtn.setAttribute("aria-pressed", String(userPaused));
         sync();
       });
     }
+
+    sync();
   })();
 
   /* Radar panel dots (homepage only — storm-history.html has no
