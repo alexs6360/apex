@@ -182,24 +182,24 @@
   (function () {
     var feature = document.getElementById("symptom-feature");
     var tabs = Array.prototype.slice.call(document.querySelectorAll(".symptom-choice"));
-    var section = document.querySelector(".symptom-router");
+    var section = document.querySelector(".services");
     if (!feature || !tabs.length || !section) return;
 
     var states = [
       {
-        label: "Leaking or damaged",
+        label: "Leak or ceiling stain",
         title: "A leak shouldn&rsquo;t be<br>a guessing game.",
         detail: "Water stains, active drips, or missing shingles? Get an honest assessment of what needs attention.",
         caption: "Water stain &middot; reference photo"
       },
       {
-        label: "Old or worn out",
+        label: "Dark streaks or wear",
         title: "Know when it&rsquo;s time<br>to replace.",
         detail: "Worn patches, curling shingles, or an aging roof? Understand its condition before deciding what comes next.",
         caption: "Weathered shingles &middot; reference photo"
       },
       {
-        label: "Wind or hail damage",
+        label: "Storm damage concern",
         title: "After the storm,<br>get answers.",
         detail: "A storm came through. We can help check for visible damage and explain the next steps.",
         caption: "Roof surface &middot; reference photo"
@@ -218,11 +218,59 @@
     var toggle = document.getElementById("symptom-rotation-toggle");
     var status = document.getElementById("symptom-rotation-status");
     var numberEl = document.getElementById("symptom-issue-number");
+    var counterEl = document.getElementById("symptom-issue-counter");
     var headlineEl = document.getElementById("symptom-issue-headline");
     var detailEl = document.getElementById("symptom-issue-description");
     var captionEl = document.getElementById("symptom-photo-caption");
     var modal = document.getElementById("symptom-modal");
     if (!nav || !cta || !toggle || !status) return;
+
+    // Service category tabs (Roofing/Siding/Gutters) — new in the Phase 3
+    // reference, sharing this scope with the rotation below because
+    // switching categories has to pause/resume that same rotation
+    // (mayRotate() below gates on activeService === 0) and restart it
+    // fresh every time a visitor returns to Roofing.
+    var serviceTabs = Array.prototype.slice.call(document.querySelectorAll(".service-tab"));
+    var roofingPanel = document.getElementById("roofing-panel");
+    var altPanel = document.getElementById("alt-panel");
+    var stage = document.getElementById("service-stage");
+    var stageImage = document.getElementById("serviceStageImage");
+    var stageLabel = document.getElementById("serviceImageLabel");
+    var stageCaption = document.getElementById("serviceImageCaption");
+    var activeService = 0;
+
+    var ROOFING_STAGE_IMAGE = {
+      src: "/images/work/roof_1.jpg",
+      alt: "Aerial view of a completed Apex Exteriors roof replacement on a brick residence",
+      label: "01 / Residential Roofing",
+      caption: "Actual Apex Project / Roofing"
+    };
+    // Real Apex photography only — the siding photo is Featured Work's
+    // own finished chimney/dormer siding project; the gutters photo is
+    // the one real gutters asset in the repo. Neither is stock/AI/placeholder.
+    var ALT_SERVICES = [
+      null,
+      {
+        kicker: "02 / Residential Siding",
+        title: "Siding for your whole home.",
+        copy: "From complete exterior updates to focused siding work, Apex can help plan a solution that fits your home. The photograph shows detail work from a real Apex project.",
+        chips: ["Whole-Home Siding", "Targeted Siding Work"],
+        image: "/images/work/siding/02-after.webp",
+        alt: "Completed chimney and dormer siding on an Apex Exteriors project",
+        label: "02 / Residential Siding",
+        caption: "Actual Apex Siding Project / Detail Shown"
+      },
+      {
+        kicker: "03 / 6-Inch Black Gutters",
+        title: "A cleaner line. Better water control.",
+        copy: "Six-inch black gutters and downspouts complement this home’s roofline. Ask us about a system that suits your exterior.",
+        chips: ["6-Inch Gutters", "Black Finish"],
+        image: "/images/services/6-inch-black-gutters.webp",
+        alt: "Home exterior with six-inch black gutters and downspouts installed",
+        label: "03 / 6-Inch Black Gutters",
+        caption: "6-Inch Black Gutters / Real Home"
+      }
+    ];
 
     var reducedMotionMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
     var ROTATE_MS = 5000;
@@ -267,6 +315,7 @@
 
     function mayRotate() {
       return (
+        activeService === 0 &&
         inView &&
         !hovering &&
         !focusInside &&
@@ -329,10 +378,18 @@
       });
       feature.setAttribute("aria-labelledby", tabs[active].id);
       if (numberEl) numberEl.textContent = "0" + (active + 1) + " / " + state.label;
+      if (counterEl) counterEl.textContent = "0" + (active + 1) + " / 0" + states.length;
       if (headlineEl) headlineEl.innerHTML = state.title;
       if (detailEl) detailEl.textContent = state.detail;
       if (captionEl) captionEl.innerHTML = state.caption;
       cta.dataset.condition = condition;
+      // Separate from the condition value above — the reference shows
+      // the visitor's own polished wording ("Storm damage concern") as
+      // the modal heading, while the hidden field underneath still
+      // carries the legacy condition string ("Wind or hail damage") for
+      // backward-compatible lead routing. Same split as the reference's
+      // own concern.label vs mapped[] arrays.
+      cta.dataset.label = state.label;
       remaining = ROTATE_MS;
       setProgress(0, 0);
       if (focus) tabs[active].focus();
@@ -348,9 +405,24 @@
     tabs.forEach(function (tab) {
       tab.addEventListener("click", function () {
         selectManually(Number(tab.dataset.index), false);
+        // Per the approved reference: choosing a concern goes straight to
+        // the inspection modal rather than only previewing it — cta's own
+        // click handler (separate IIFE below) reads cta.dataset.condition,
+        // which select() above just set, so this is always in sync.
+        cta.click();
       });
       tab.addEventListener("keydown", function (e) {
-        var dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        // Accepts both axes — these rows render as a vertical list now
+        // (Up/Down is the natural key), but Left/Right still works too
+        // since the ARIA role is still "tab" (a horizontal-by-default
+        // widget) and some screen reader users will reach for those
+        // out of habit either way.
+        var dir =
+          e.key === "ArrowRight" || e.key === "ArrowDown"
+            ? 1
+            : e.key === "ArrowLeft" || e.key === "ArrowUp"
+            ? -1
+            : 0;
         if (dir) {
           e.preventDefault();
           selectManually(active + dir, true);
@@ -424,6 +496,76 @@
       });
     }
 
+    /* Service category tabs (Roofing/Siding/Gutters): swaps the big stage
+       photo/caption, shows the roofing concern-rotator or the simpler
+       alt-panel, and — only when actually arriving at Roofing from
+       elsewhere — restarts the rotation fresh at concern 0, matching the
+       approved reference's setService() exactly. */
+    if (!serviceTabs.length || !roofingPanel || !altPanel || !stage || !stageImage) return;
+
+    function setService(i, focus) {
+      i = ((i % serviceTabs.length) + serviceTabs.length) % serviceTabs.length;
+      var prior = activeService;
+      activeService = i;
+      serviceTabs.forEach(function (btn, n) {
+        var selected = n === i;
+        btn.setAttribute("aria-selected", String(selected));
+        btn.tabIndex = selected ? 0 : -1;
+      });
+      stage.setAttribute("aria-labelledby", serviceTabs[i].id);
+      stage.classList.toggle("is-roofing", i === 0);
+      stage.classList.toggle("is-siding", i === 1);
+      stage.classList.toggle("is-gutters", i === 2);
+      roofingPanel.hidden = i !== 0;
+      altPanel.hidden = i === 0;
+
+      var d = i === 0 ? ROOFING_STAGE_IMAGE : ALT_SERVICES[i];
+      stageImage.src = d.image || d.src;
+      stageImage.alt = d.alt;
+      if (stageLabel) stageLabel.textContent = d.label;
+      if (stageCaption) stageCaption.textContent = d.caption;
+
+      if (i > 0) {
+        var a = ALT_SERVICES[i];
+        var kickerEl = document.getElementById("altKicker");
+        var titleEl = document.getElementById("altTitle");
+        var copyEl = document.getElementById("altCopy");
+        var chip1El = document.getElementById("altChip1");
+        var chip2El = document.getElementById("altChip2");
+        if (kickerEl) kickerEl.textContent = a.kicker;
+        if (titleEl) titleEl.textContent = a.title;
+        if (copyEl) copyEl.textContent = a.copy;
+        if (chip1El) chip1El.textContent = a.chips[0];
+        if (chip2El) chip2El.textContent = a.chips[1];
+      }
+
+      if (i === 0 && prior !== 0) {
+        userPaused = false;
+        select(0, false);
+      }
+      syncRotation();
+      if (focus) serviceTabs[i].focus();
+    }
+
+    serviceTabs.forEach(function (btn, i) {
+      btn.addEventListener("click", function () {
+        setService(i);
+      });
+      btn.addEventListener("keydown", function (e) {
+        var dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (dir) {
+          e.preventDefault();
+          setService(i + dir, true);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          setService(0, true);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          setService(serviceTabs.length - 1, true);
+        }
+      });
+    });
+
     select(0, false);
     syncRotation();
   })();
@@ -486,13 +628,13 @@
       }
     }
 
-    function openModal(triggerEl, condition) {
+    function openModal(triggerEl, condition, label) {
       if (closeTimer) {
         window.clearTimeout(closeTimer);
         closeTimer = null;
       }
       lastFocused = triggerEl;
-      heading.textContent = condition;
+      heading.textContent = label || condition;
       conditionField.value = condition;
       modal.hidden = false;
       document.body.style.overflow = "hidden";
@@ -518,7 +660,7 @@
     }
 
     cta.addEventListener("click", function () {
-      openModal(cta, cta.dataset.condition || "");
+      openModal(cta, cta.dataset.condition || "", cta.dataset.label || "");
     });
 
     closeEls.forEach(function (el) {

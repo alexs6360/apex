@@ -1777,349 +1777,433 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 /* ============================================================
-   Symptom router (Figma node 45:3)
-   List left, photo right — replaces node 37:2's full-bleed-rows
-   layout entirely, not a patch on it: rows now live inside the 1180
-   container alongside the photo panel instead of bleeding to the
-   viewport edge, so nearly every row dimension changes along with the
-   layout (92px, not 118; smaller number/title/desc to match). id=
-   "services" is kept on the <section> itself (see index.html) purely
-   so the nav's #services anchor still resolves.
+   Services — replaces the earlier "What's going on at your home?"
+   assessment with the approved Phase 3 reference's Roofing/Siding/
+   Gutters shell. Same dark/48px-grid treatment every other section
+   already uses (.apex-grid, not a one-off background here anymore).
    ============================================================ */
-.symptom-router {
-  /* Same full-bleed black + 48px grid .services used — not asked to
-     change, and the section sits in the exact same spot in the
-     hero/storm-check/founder dark-light-dark rhythm, so there's no
-     reason to invent a different background here. */
-  background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.06) 0px, rgba(255, 255, 255, 0.06) 1px, transparent 1px, transparent 48px),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0px, rgba(255, 255, 255, 0.06) 1px, transparent 1px, transparent 48px),
-    #000000;
+.services {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #090909;
   color: #ffffff;
-  /* Page-rhythm pass: 140px top/bottom, up from the 116px standard —
-     the main interaction, let it breathe. Targets 1.10vh at 1280x800. */
-  padding-block: 140px;
+  padding-top: clamp(66px, 6vw, 89px);
+  padding-bottom: clamp(66px, 6vw, 89px);
 }
 
-/* Heading block (left) + one-line description (right), matching the
-   approved "What's going on at your home?" assessment design — a
-   fixed 350px description column at desktop so it never fights the
-   heading for width, dropping to a simple stack under 1000px. */
-.symptom-router-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 350px;
-  gap: 48px;
-  align-items: end;
-  margin-bottom: clamp(2rem, 4vw, 3rem);
+.services .apex-grid {
+  --grid-fade-pos: 28% 18%;
 }
 
-.symptom-router-lede {
-  /* .lede's shared --slate color assumes a light surface; this section
-     is black, same as .hero, so it gets the same dark-surface override
-     .hero .lede already uses rather than a new one-off value. */
-  color: rgba(255, 255, 255, 0.68);
-  max-width: 310px;
-  margin: 0;
+.services-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 23px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
 }
 
-@media (max-width: 1000px) {
-  .symptom-router-head {
-    grid-template-columns: 1fr 280px;
-    gap: 24px;
-  }
+.services-top__brand {
+  display: flex;
+  align-items: center;
 }
 
-@media (max-width: 720px) {
-  .symptom-router-head {
-    display: block;
-    margin-bottom: clamp(1.75rem, 7vw, 2.25rem);
-  }
-
-  .symptom-router-lede {
-    margin-top: 18px;
-    max-width: 340px;
-  }
+.services-top__bar {
+  display: inline-block;
+  width: 32px;
+  height: 2px;
+  background: var(--signal);
+  vertical-align: middle;
+  margin-right: 12px;
 }
 
-/* Composes with the shared .eyebrow (color/spacing/triangle marker) —
-   this only adds the uppercase treatment, matching how every other
-   all-caps eyebrow on the site (.storm-check-eyebrow, .hero .badge)
-   keeps title-case text in the HTML and uppercases it in CSS, not the
-   other way around. */
-/* .symptom-router-eyebrow's text-transform:uppercase removed —
-   homepage consistency pass: every section's eyebrow now renders
-   its label as typed (Title Case), not just this one in caps. */
-
-/* Renders at the plain sitewide h2 clamp (2rem, 4vw, 3rem) and the
-   shared rule's letter-spacing, same as every other section heading —
-   founder, area, contact — per the standing fix that gave this
-   heading back its one-off size. Two lines via a literal <br>, not
-   text-wrap:balance: this split is a fixed design decision (always
-   "What's going on" / "at your home?"), not natural wrap that needs
-   rebalancing if it changes width. */
-.symptom-router-head h2 .accent {
+.services-top__code {
   color: var(--signal);
 }
 
-/* Section box itself never animates, only the rows inside it — same
-   override services used and the same reason: (0,3,0) beats the base
-   .js-reveal .reveal rule's (0,2,0) outright regardless of source
-   order. The heading has no entrance of its own here (out of scope per
-   the brief — only the rows are specified to animate), so nothing else
-   needs gating above this. */
-.js-reveal .symptom-router.reveal {
-  opacity: 1;
-  transform: none;
+.services-heading-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 390px);
+  align-items: end;
+  gap: 36px;
+  margin-bottom: 36px;
 }
 
-/* ============================================================
-   Symptom feature — the approved "What's going on at your home?"
-   assessment: one large photo+text card plus a 4-way tab strip below
-   it, auto-rotating every 5s. Replaces the old scroll-linked row list
-   (symptom-row/symptom-router-photo, both removed) wholesale rather
-   than patched, since the interaction model itself changed from
-   "whichever row is nearest viewport center" to "a timer, overridable
-   by a manual choice" — approved reference design, adapted onto this
-   site's existing color tokens/type system instead of the reference's
-   own (Inter, bespoke hex values). The reference's own inspection
-   dialog is NOT used — the CTA opens the site's existing
-   #symptom-modal (see script.js), which already posts to the real
-   lead form. ============================================================ */
+.services-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  font-weight: 700;
+  line-height: 0.97;
+  letter-spacing: -0.03em;
+  margin: 0;
+  color: #ffffff;
+}
 
-/* min-height 520px, not the reference's 528px — immaterial 8px
-   difference, rounded to this file's usual 10px-ish step sizes.
-   isolation:isolate keeps the photo stack + gradient (z-index 1) from
-   ever competing with .feature__body (z-index 2) against anything
-   outside this card. */
-.symptom-feature {
-  position: relative;
-  min-height: 520px;
-  background: #000000;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  isolation: isolate;
+.services-title .accent {
+  color: var(--signal);
+}
+
+.services-heading-copy {
+  margin: 0;
+  padding-left: 22px;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* Service category tabs */
+.service-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
   overflow: hidden;
+  margin-bottom: 20px;
+  background: rgba(255, 255, 255, 0.028);
 }
 
-/* Right-hand 68% holds the photo stack; the left 60% (.feature__body)
-   overlaps it, readable against the gradient below rather than the
-   two columns sitting side by side with a hard seam. */
-.symptom-feature__visual {
+.service-tab {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 20px 22px;
+  text-align: left;
+  border: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.15);
+  background: none;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.25s var(--hx-ease, ease);
+}
+
+.service-tab:last-child {
+  border-right: 0;
+}
+
+.service-tab::before {
+  content: "";
   position: absolute;
   top: 0;
-  bottom: 0;
+  left: 0;
   right: 0;
-  width: 68%;
-  overflow: hidden;
-  background: #111111;
+  height: 2px;
+  background: transparent;
+  transition: background 0.2s;
 }
 
-/* Pre-processed/graded source photos — no CSS filters stacked on top
-   beyond the slight desaturation+contrast already tuned in the
-   approved reference, carried over as-is. Crossfade (opacity) plus a
-   gentle 1.02->1 scale settle on whichever photo just became active,
-   same curve family as the rest of the site's entrance easing. */
-.symptom-feature__photo {
+.service-tab[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.service-tab[aria-selected="true"]::before {
+  background: var(--signal);
+}
+
+.service-tab:hover,
+.service-tab:focus-visible {
+  background: rgba(255, 255, 255, 0.075);
+}
+
+.service-tab__index {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.service-tab[aria-selected="true"] .service-tab__index {
+  color: var(--signal);
+}
+
+.service-tab__label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.service-tab__label strong {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.service-tab__label small {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.service-tab__arrow {
+  margin-left: auto;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.45);
+  transition: color 0.2s, transform 0.2s;
+}
+
+.service-tab:hover .service-tab__arrow,
+.service-tab[aria-selected="true"] .service-tab__arrow {
+  color: var(--signal);
+  transform: translate(2px, -2px);
+}
+
+/* Stage: photo (left) + panel (right), one consistent two-column
+   treatment across all three categories rather than the reference's
+   three separately-tuned per-category layouts — close visual match
+   without the added maintenance surface of three bespoke layouts. */
+.service-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.9fr);
+  min-height: 620px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #101215;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.28);
+}
+
+/* Wrapper (not the <img> itself) is the grid item — a plain div has no
+   intrinsic aspect ratio to fight the row's own sizing with. Tried
+   min-height:0 directly on the <img> grid item first; didn't help
+   (confirmed live, still ~1336px tall) — the portrait Siding photo's
+   946:2048 ratio was still winning out. Absolutely positioning the
+   image inside a position:relative wrapper removes it from grid
+   sizing entirely, matching how the other photo panels on this site
+   (Hero's video panel, Featured Work's art box) already solve the
+   same problem. */
+.service-stage__image-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.service-stage__image {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 49%;
-  opacity: 0;
-  transform: scale(1.02);
-  filter: saturate(0.9) contrast(1.025);
-  transition:
-    opacity 500ms ease,
-    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  object-position: center 48%;
 }
 
-.symptom-feature__photo.is-active {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* Per-photo vertical crop — tuned per source image in the approved
-   reference (each photo's own point of interest sits at a different
-   height), not a single value applied to all four. */
-.symptom-feature__photo[data-photo="0"] { object-position: center 47%; }
-.symptom-feature__photo[data-photo="1"] { object-position: center 40%; }
-.symptom-feature__photo[data-photo="2"] { object-position: center 50%; }
-.symptom-feature__photo[data-photo="3"] { object-position: center 46%; }
-
-@media (prefers-reduced-motion: reduce) {
-  /* Swap instantly — no crossfade, no scale settle. */
-  .symptom-feature__photo {
-    transition: none;
-  }
-}
-
-/* Left-to-right fade so .feature__body's text reads against the photo
-   without a flat tint box behind it — solid black at the text's own
-   column, fully transparent by 75% across (the photo's own right
-   portion stays untouched). */
-.symptom-feature::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    #000000 0%,
-    #000000 25%,
-    rgba(0, 0, 0, 0.94) 37%,
-    rgba(0, 0, 0, 0.65) 54%,
-    rgba(0, 0, 0, 0.12) 75%,
-    rgba(0, 0, 0, 0) 100%
-  );
-}
-
-.symptom-feature__body {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-height: 520px;
-  width: min(640px, 60%);
-  padding: 52px 0 55px 56px;
-}
-
-.symptom-feature__number {
-  font-family: var(--font-body);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  color: var(--signal);
-  font-weight: 750;
-  text-transform: uppercase;
-  margin: 0 0 22px;
-}
-
-/* Sized clearly under the section's own h2 (clamp(2rem,4vw,3rem)) on
-   purpose — this is the card's own headline, not a second section
-   title, so it stays the smaller of the two even though it's the
-   bigger, bolder block on the page visually (photo + gradient do that
-   work, not type size). */
-.symptom-feature__headline {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.3vw, 2.75rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  margin: 0 0 18px;
-  text-wrap: balance;
-  max-width: 540px;
-}
-
-.symptom-feature__detail {
-  font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.68);
-  max-width: 410px;
-  margin: 0 0 32px;
-}
-
-/* Same orange-fill-to-white wipe as every other primary CTA on the
-   site (.pill/.btn-solid) — reused outright rather than re-invented so
-   this button reads as the same "primary action" language as the hero
-   form submit, not a one-off. */
-.symptom-feature__action {
-  position: relative;
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  gap: 28px;
-  justify-content: space-between;
-  background: var(--signal);
-  color: #000000;
-  border: 1px solid var(--signal);
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 750;
-  min-height: 52px;
-  padding: 0 21px;
-  cursor: pointer;
-  transition:
-    background 180ms,
-    color 180ms,
-    border-color 180ms;
-}
-
-.symptom-feature__action:hover,
-.symptom-feature__action:focus-visible {
-  background: #ffffff;
-  border-color: #ffffff;
-}
-
-.symptom-feature__arrow {
-  font-size: 20px;
-  line-height: 1;
-  font-weight: 400;
-}
-
-.symptom-feature__photo-note {
+.service-stage__overline,
+.service-stage__bottom {
   position: absolute;
   z-index: 2;
-  bottom: 20px;
-  right: 22px;
-  margin: 0;
   font-family: var(--font-body);
   font-size: 10px;
-  letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.85);
-  background: rgba(0, 0, 0, 0.46);
-  padding: 7px 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
-/* The 4-way tab strip under the feature card. Each tab carries its
-   own top-edge progress bar (.symptom-choice__progress) — the
-   currently-selected tab's bar fills left-to-right over the 5s
-   rotation window (script.js), the other three stay empty. */
+.service-stage__overline {
+  top: 25px;
+  left: 28px;
+}
+
+.service-stage__overline span::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 20px;
+  height: 2px;
+  background: var(--signal);
+  margin-right: 11px;
+}
+
+.service-stage__bottom {
+  bottom: 25px;
+  left: 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.service-stage__bottom .line {
+  height: 1px;
+  width: 28px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+/* Side panel shared base (roofing + alt) */
+.service-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 31px clamp(25px, 2.5vw, 38px) 28px;
+  background: linear-gradient(145deg, rgba(75, 85, 99, 0.24) 0%, rgba(19, 21, 24, 0.97) 38%);
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/* The HTML `hidden` attribute's own display:none loses to this class's
+   display:flex above on specificity grounds — caught live (alt-panel
+   rendered in flow, stacked below the roofing panel, despite [hidden]
+   being set). This is the fix every other hide-via-[hidden] element
+   sitewide already relies on. */
+.service-panel[hidden] {
+  display: none;
+}
+
+.service-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.27), transparent);
+  pointer-events: none;
+}
+
+.service-panel__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.service-panel__special {
+  color: var(--signal);
+}
+
+.service-roofing-panel h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 2.4vw, 2.4rem);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 18px 0 16px;
+}
+
+.service-panel__bottom {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+/* Shared CTA — "Get a Free Inspection" (button, opens the lead modal)
+   and "Ask Apex About This Service" (plain link to #estimate) both
+   use this, matching the reference's one .primary-link treatment. */
+.service-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 18px;
+  background: var(--signal);
+  color: #000000;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border: 1px solid var(--signal);
+  border-radius: 5px;
+  min-height: 51px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.25s, transform 0.25s, border-color 0.25s;
+}
+
+.service-cta:hover,
+.service-cta:focus-visible {
+  background: #ffffff;
+  border-color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.service-panel__utility {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 13px;
+  margin-top: 12px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.service-pause {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+  padding: 0 0 2px;
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.service-pause:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.service-pause:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Roofing's own 4-condition rotator — compact vertical rows, not the
+   old full-width 4-column grid (it now lives in a side panel, not the
+   whole section). Reuses the existing .symptom-choice/.symptom-feature
+   classes and their JS-driven progress bars/crossfade unchanged. */
 .symptom-choice-nav {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  flex-direction: column;
 }
 
 .symptom-choice {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 16px;
-  text-align: left;
-  min-height: 96px;
-  padding: 18px 20px 18px 8px;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 2px;
   border: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
   background: transparent;
-  color: #ffffff;
+  color: rgba(255, 255, 255, 0.85);
+  text-align: left;
   cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.symptom-choice + .symptom-choice {
-  padding-left: 20px;
+  overflow: hidden;
 }
 
 .symptom-choice::before {
-  position: absolute;
-  content: "";
-  height: 2px;
-  top: -1px;
-  left: 0;
-  right: 0;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.symptom-choice[aria-selected="true"]::before {
-  background: rgba(255, 130, 0, 0.24);
+  content: none;
 }
 
 .symptom-choice__progress {
   position: absolute;
-  top: -1px;
+  top: 0;
   left: 0;
   height: 2px;
   width: 0;
@@ -2130,279 +2214,285 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 
 .symptom-choice:hover,
 .symptom-choice:focus-visible {
-  background: rgba(255, 255, 255, 0.045);
+  color: #ffffff;
 }
 
 .symptom-choice__index {
+  flex: 0 0 22px;
   font-family: var(--font-display);
-  font-size: 13px;
-  letter-spacing: 0.05em;
-  font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.35);
-  font-weight: 700;
-  align-self: center;
+  font-size: 11px;
+  font-weight: 750;
+  color: rgba(255, 255, 255, 0.5);
 }
 
-.symptom-choice[aria-selected="true"] .symptom-choice__index {
+.symptom-choice[aria-selected="true"] .symptom-choice__index,
+.symptom-choice[aria-selected="true"] .symptom-choice__chevron {
   color: var(--signal);
 }
 
 .symptom-choice__title {
+  flex: 1;
   font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.28;
+  font-size: 14px;
+  line-height: 1.3;
   font-weight: 650;
-  letter-spacing: -0.01em;
+}
+
+.symptom-choice[aria-selected="true"] .symptom-choice__title {
+  color: #ffffff;
 }
 
 .symptom-choice__chevron {
-  font-size: 18px;
-  font-weight: 350;
-  margin-left: auto;
-  opacity: 0.45;
-  transition:
-    transform 0.2s,
-    opacity 0.2s;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.4);
 }
 
-.symptom-choice[aria-selected="true"] .symptom-choice__chevron {
-  opacity: 1;
+/* Selected concern's detail: small reference photo + headline/copy */
+.service-answer__tag {
+  margin: 15px 0 9px;
   color: var(--signal);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  font-weight: 750;
+  text-transform: uppercase;
 }
 
-.symptom-choice:hover .symptom-choice__chevron,
-.symptom-choice:focus-visible .symptom-choice__chevron {
-  transform: translateX(3px);
+.service-issue-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(12px, 1.2vw, 18px);
+  min-width: 0;
 }
+
+.symptom-feature__visual {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #252729;
+  border: 1px solid rgba(255, 255, 255, 0.19);
+}
+
+.symptom-feature__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.symptom-feature__photo.is-active {
+  opacity: 1;
+}
+
+.symptom-feature__photo[data-photo="0"] { object-position: center 47%; }
+.symptom-feature__photo[data-photo="1"] { object-position: center 40%; }
+.symptom-feature__photo[data-photo="2"] { object-position: center 50%; }
+.symptom-feature__photo[data-photo="3"] { object-position: center 46%; }
 
 @media (prefers-reduced-motion: reduce) {
-  .symptom-choice__chevron {
+  .symptom-feature__photo {
     transition: none;
-  }
-
-  .symptom-choice:hover .symptom-choice__chevron,
-  .symptom-choice:focus-visible .symptom-choice__chevron {
-    transform: none;
   }
 }
 
-.symptom-footer {
+.symptom-feature__visual::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 34%;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.58));
+}
+
+.symptom-feature__photo-note {
+  position: absolute;
+  z-index: 1;
+  left: 9px;
+  right: 6px;
+  bottom: 8px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  line-height: 1.2;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+.symptom-feature__body {
+  min-width: 0;
+}
+
+.symptom-feature__headline {
+  font-family: var(--font-display);
+  font-size: clamp(16px, 1.3vw, 20px);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.symptom-feature__detail {
+  font-family: var(--font-body);
+  font-size: clamp(12.5px, 1vw, 14px);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+  margin: 0;
+}
+
+/* Siding/Gutters: simpler static panel, no rotation */
+.service-alt-panel {
+  justify-content: space-between;
+}
+
+.service-alt-panel h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 24px 0 16px;
+}
+
+.service-alt-desc {
+  margin: 0;
+  max-width: 34ch;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.service-alt-line {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+  margin: 24px 0 20px;
+}
+
+.service-alt-meta {
+  display: flex;
+  gap: 11px;
+  flex-wrap: wrap;
+  margin: 0 0 20px;
+}
+
+.service-alt-meta span {
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.services-bottom {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 18px;
+  gap: 24px;
   flex-wrap: wrap;
-  margin-top: 19px;
-}
-
-.symptom-footnote {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.68);
-  line-height: 1.5;
-}
-
-.symptom-rotation-controls {
-  display: flex;
-  gap: 13px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.symptom-rotation-status {
-  font-family: var(--font-body);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.47);
-  font-weight: 650;
-}
-
-.symptom-rotation-toggle {
+  margin-top: 20px;
   font-family: var(--font-body);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.035em;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.services-bottom strong {
   color: #ffffff;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  padding: 9px 12px;
-  min-height: 36px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background 0.18s,
-    border-color 0.18s;
+  font-weight: 600;
 }
 
-.symptom-rotation-toggle:hover,
-.symptom-rotation-toggle:focus-visible {
-  border-color: rgba(255, 130, 0, 0.76);
-  background: rgba(255, 130, 0, 0.08);
+.services-bottom a {
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 4px;
 }
 
-@media (max-width: 1000px) {
-  .symptom-feature__body {
-    padding-left: 40px;
-    width: 65%;
+.services-bottom a:hover,
+.services-bottom a:focus-visible {
+  color: var(--signal);
+}
+
+@media (max-width: 1020px) {
+  .services-heading-row {
+    grid-template-columns: 1fr minmax(250px, 360px);
   }
 
-  .symptom-feature__headline {
-    font-size: clamp(1.6rem, 3.6vw, 2.25rem);
+  .service-stage {
+    grid-template-columns: 1fr;
+    min-height: 0;
   }
 
-  .symptom-choice {
-    gap: 10px;
-    padding-right: 7px;
+  /* The wrap, not the <img> — the <img> is absolutely positioned
+     (inset:0) inside it now, so a min-height on the <img> itself does
+     nothing; the wrap is what actually needs the floor in a stacked
+     single-column layout. */
+  .service-stage__image-wrap {
+    min-height: 360px;
   }
 
-  .symptom-choice + .symptom-choice {
-    padding-left: 11px;
-  }
-
-  .symptom-choice__title {
-    font-size: 13px;
+  .service-panel {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
   }
 }
 
-@media (max-width: 720px) {
-  .symptom-feature {
-    min-height: unset;
+@media (max-width: 760px) {
+  .services {
+    padding-top: 45px;
+    padding-bottom: 45px;
   }
 
-  /* Stacked: photo on top (fixed height, not the desktop absolute
-     right-column split), card copy below it — the same "photo above
-     the list" call the old layout made at this width, for the same
-     reason (keeps the photo responding to engagement on the device
-     most visitors actually use). */
-  .symptom-feature__visual {
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: auto;
-    width: 100%;
-    height: 260px;
-  }
-
-  .symptom-feature__photo[data-photo="0"] { object-position: center 49%; }
-  .symptom-feature__photo[data-photo="3"] { object-position: center 40%; }
-
-  .symptom-feature::before {
-    background: linear-gradient(
-      0deg,
-      #000000 0%,
-      #000000 37%,
-      rgba(0, 0, 0, 0.04) 65%
-    );
-  }
-
-  .symptom-feature__body {
-    min-height: unset;
-    width: 100%;
-    padding: 278px 22px 26px;
+  .services-heading-row {
     display: block;
+    margin-bottom: 24px;
   }
 
-  .symptom-feature__number {
-    font-size: 10px;
-    margin-bottom: 12px;
+  .services-heading-copy {
+    margin-top: 16px;
   }
 
-  .symptom-feature__headline {
-    font-size: clamp(1.45rem, 7vw, 1.9rem);
-    line-height: 1.12;
-    margin-bottom: 12px;
-    max-width: 440px;
+  .service-tabs {
+    margin-bottom: 14px;
   }
 
-  .symptom-feature__detail {
-    font-size: 14px;
-    line-height: 1.55;
-    margin-bottom: 22px;
-    max-width: 440px;
-  }
-
-  .symptom-feature__action {
-    min-height: 48px;
-    font-size: 12px;
-  }
-
-  .symptom-feature__photo-note {
-    top: 226px;
-    bottom: auto;
-    right: 9px;
-    font-size: 9px;
-    padding: 4px 6px;
-  }
-
-  .symptom-choice-nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .symptom-choice {
-    min-height: 78px;
-    padding: 13px 10px 13px 4px;
-  }
-
-  .symptom-choice + .symptom-choice {
-    padding-left: 10px;
-  }
-
-  .symptom-choice:nth-child(3),
-  .symptom-choice:nth-child(4) {
-    border-top: 1px solid rgba(255, 255, 255, 0.18);
-  }
-
-  .symptom-choice__title {
-    font-size: 12px;
-  }
-
-  .symptom-choice__index {
-    font-size: 12px;
-  }
-
-  .symptom-choice__chevron {
-    font-size: 15px;
-  }
-
-  .symptom-footer {
-    margin-top: 15px;
+  .service-tab {
+    flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
-  }
-
-  .symptom-rotation-controls {
-    gap: 9px;
-  }
-
-  .symptom-rotation-status {
-    font-size: 9px;
-    letter-spacing: 0.07em;
-  }
-
-  .symptom-rotation-toggle {
-    font-size: 10px;
-    padding: 7px 9px;
-    min-height: 32px;
-  }
-
-  .symptom-footnote {
-    font-size: 12px;
-  }
-}
-
-@media (max-width: 360px) {
-  .symptom-choice {
     gap: 7px;
+    padding: 13px 11px;
+    min-height: 74px;
   }
 
-  .symptom-choice__title {
-    font-size: 11px;
+  .service-tab__arrow {
+    position: absolute;
+    top: 15px;
+    right: 10px;
   }
 
-  .symptom-feature__headline {
-    font-size: 1.45rem;
+  .service-tab__label strong {
+    font-size: 16px;
+  }
+
+  .service-issue-feature {
+    grid-template-columns: 1fr;
+  }
+
+  .symptom-feature__visual {
+    aspect-ratio: 16 / 9;
   }
 }
 

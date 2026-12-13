@@ -341,65 +341,128 @@
     </div>
   </section>
 
-  <section class="symptom-router section-pad reveal" id="services">
+  <!-- Services: replaces the earlier "What's going on at your home?"
+       assessment (same #services anchor, same rotation/pause/modal
+       machinery) with the approved Phase 3 reference's three-category
+       (Roofing/Siding/Gutters) shell around it. Roofing keeps the real
+       4-condition rotator verbatim; Siding/Gutters are simpler static
+       panels per the reference (no rotation there). Condition labels
+       below are the reference's own copy where it maps to a condition
+       we have a real reference photo for; "Just Need An Inspection"
+       (no reference equivalent, but real content/photo) is kept rather
+       than the reference's unbacked "Missing or lifted shingles" —
+       see CLAUDE.md for the no-fabricated-imagery rule this follows.
+       Hidden `condition` values sent to the lead form are UNCHANGED
+       from before this rewrite, matching the reference's own `mapped`
+       array, which exists specifically to preserve them. -->
+  <section class="services reveal" id="services">
+    <div class="apex-grid apex-grid--fade-radial" aria-hidden="true"></div>
     <div class="wrap">
-      <div class="symptom-router-head">
-        <div>
-          <p class="eyebrow symptom-router-eyebrow rv-eyebrow">Start Here</p>
-          <h2><span class="rv-line-wrap"><span class="rv-line">What's going on</span></span> <span class="rv-line-wrap"><span class="rv-line rv-line--2"><span class="accent">at your home?</span></span></span></h2>
-        </div>
-        <p class="lede symptom-router-lede rv-lede">Choose what you're noticing. We'll help you understand the next step&mdash;without the sales pitch.</p>
+      <div class="services-top">
+        <span class="services-top__brand"><i class="services-top__bar"></i> Apex Exteriors &nbsp;/&nbsp; <span class="services-top__code">Our Services</span></span>
+        <span class="services-top__loc">Memphis &middot; North Mississippi</span>
+      </div>
+      <div class="services-heading-row">
+        <h2 class="services-title rv-eyebrow">Services<span class="accent">.</span></h2>
+        <p class="services-heading-copy rv-lede">Roofing, siding, and gutters. Explore our work, understand your options, and take the next step with confidence.</p>
       </div>
 
-      <div class="symptom-feature" id="symptom-feature" role="tabpanel" aria-live="off" aria-labelledby="symptom-tab-0">
-        <div class="symptom-feature__visual" aria-hidden="true">
-          <img class="symptom-feature__photo is-active" data-photo="0" src="/images/01-leaking.jpg" alt="" fetchpriority="high" width="1320" height="1200">
-          <img class="symptom-feature__photo" data-photo="1" src="/images/02-worn.jpg" alt="" loading="lazy" width="1320" height="1200">
-          <img class="symptom-feature__photo" data-photo="2" src="/images/03-wind.jpg" alt="" loading="lazy" width="1320" height="1200">
-          <img class="symptom-feature__photo" data-photo="3" src="/images/04-inspection.jpg" alt="" loading="lazy" width="1320" height="1200">
-        </div>
-        <div class="symptom-feature__body">
-          <p class="symptom-feature__number" id="symptom-issue-number">01 / Leaking or damaged</p>
-          <h3 class="symptom-feature__headline" id="symptom-issue-headline">A leak shouldn&rsquo;t be<br>a guessing game.</h3>
-          <p class="symptom-feature__detail" id="symptom-issue-description">Water stains, active drips, or missing shingles? Get an honest assessment of what needs attention.</p>
-          <button class="symptom-feature__action" id="symptom-inspection-trigger" type="button" data-condition="Leaking or damaged roof">Get a free inspection <span class="symptom-feature__arrow" aria-hidden="true">→</span></button>
-        </div>
-        <p class="symptom-feature__photo-note" id="symptom-photo-caption">Water stain &middot; reference photo</p>
-      </div>
-
-      <div class="symptom-choice-nav" role="tablist" aria-label="What's going on at your home?">
-        <button class="symptom-choice" id="symptom-tab-0" role="tab" aria-controls="symptom-feature" aria-selected="true" tabindex="0" data-index="0" data-condition="Leaking or damaged roof" type="button">
-          <span class="symptom-choice__progress" aria-hidden="true"></span>
-          <span class="symptom-choice__index" aria-hidden="true">01</span>
-          <span class="symptom-choice__title">Leaking Or Damaged</span>
-          <span class="symptom-choice__chevron" aria-hidden="true">→</span>
+      <div class="service-tabs" role="tablist" aria-label="Choose an Apex Exteriors service">
+        <button class="service-tab" id="service-tab-0" type="button" role="tab" aria-controls="service-stage" aria-selected="true" tabindex="0">
+          <span class="service-tab__index">01 /</span>
+          <span class="service-tab__label"><strong>Roofing</strong><small>Repair &middot; Replacement &middot; Inspection</small></span>
+          <span class="service-tab__arrow" aria-hidden="true">↗</span>
         </button>
-        <button class="symptom-choice" id="symptom-tab-1" role="tab" aria-controls="symptom-feature" aria-selected="false" tabindex="-1" data-index="1" data-condition="Old or worn-out roof" type="button">
-          <span class="symptom-choice__progress" aria-hidden="true"></span>
-          <span class="symptom-choice__index" aria-hidden="true">02</span>
-          <span class="symptom-choice__title">Old Or Worn Out</span>
-          <span class="symptom-choice__chevron" aria-hidden="true">→</span>
+        <button class="service-tab" id="service-tab-1" type="button" role="tab" aria-controls="service-stage" aria-selected="false" tabindex="-1">
+          <span class="service-tab__index">02 /</span>
+          <span class="service-tab__label"><strong>Siding</strong><small>Whole-home &middot; Targeted work</small></span>
+          <span class="service-tab__arrow" aria-hidden="true">↗</span>
         </button>
-        <button class="symptom-choice" id="symptom-tab-2" role="tab" aria-controls="symptom-feature" aria-selected="false" tabindex="-1" data-index="2" data-condition="Wind or hail damage" type="button">
-          <span class="symptom-choice__progress" aria-hidden="true"></span>
-          <span class="symptom-choice__index" aria-hidden="true">03</span>
-          <span class="symptom-choice__title">Wind Or Hail Damage</span>
-          <span class="symptom-choice__chevron" aria-hidden="true">→</span>
-        </button>
-        <button class="symptom-choice" id="symptom-tab-3" role="tab" aria-controls="symptom-feature" aria-selected="false" tabindex="-1" data-index="3" data-condition="Just need an inspection" type="button">
-          <span class="symptom-choice__progress" aria-hidden="true"></span>
-          <span class="symptom-choice__index" aria-hidden="true">04</span>
-          <span class="symptom-choice__title">Just Need An Inspection</span>
-          <span class="symptom-choice__chevron" aria-hidden="true">→</span>
+        <button class="service-tab" id="service-tab-2" type="button" role="tab" aria-controls="service-stage" aria-selected="false" tabindex="-1">
+          <span class="service-tab__index">03 /</span>
+          <span class="service-tab__label"><strong>Gutters</strong><small>6-inch &middot; Black &middot; Water control</small></span>
+          <span class="service-tab__arrow" aria-hidden="true">↗</span>
         </button>
       </div>
 
-      <div class="symptom-footer">
-        <p class="symptom-footnote">Not sure what's wrong? That's exactly what the inspection is for.</p>
-        <div class="symptom-rotation-controls">
-          <span class="symptom-rotation-status" id="symptom-rotation-status">Automatically changes every 5 seconds</span>
-          <button class="symptom-rotation-toggle" id="symptom-rotation-toggle" type="button" aria-pressed="false" aria-label="Pause automatic rotation">Pause rotation</button>
+      <div class="service-stage is-roofing" id="service-stage" role="tabpanel" aria-labelledby="service-tab-0">
+        <div class="service-stage__image-wrap">
+          <img class="service-stage__image" id="serviceStageImage" src="/images/work/roof_1.jpg" alt="Aerial view of a completed Apex Exteriors roof replacement on a brick residence" fetchpriority="high" width="1170" height="865">
+          <div class="service-stage__overline"><span id="serviceImageLabel">01 / Residential Roofing</span></div>
+          <div class="service-stage__bottom"><span class="line"></span><span id="serviceImageCaption">Actual Apex Project / Roofing</span></div>
         </div>
+
+        <div class="service-panel service-roofing-panel" id="roofing-panel">
+          <div class="service-panel__top"><span class="service-panel__special">Start With What You See</span><span id="symptom-issue-counter">01 / 04</span></div>
+          <h3>What&rsquo;s happening<br>with your roof?</h3>
+          <div class="symptom-choice-nav" role="tablist" aria-label="Common roofing concerns">
+            <button class="symptom-choice" id="symptom-tab-0" role="tab" aria-controls="symptom-feature" aria-selected="true" tabindex="0" data-index="0" data-condition="Leaking or damaged roof" type="button">
+              <span class="symptom-choice__progress" aria-hidden="true"></span>
+              <span class="symptom-choice__index" aria-hidden="true">01</span>
+              <span class="symptom-choice__title">Leak or ceiling stain</span>
+              <span class="symptom-choice__chevron" aria-hidden="true">↗</span>
+            </button>
+            <button class="symptom-choice" id="symptom-tab-1" role="tab" aria-controls="symptom-feature" aria-selected="false" tabindex="-1" data-index="1" data-condition="Old or worn-out roof" type="button">
+              <span class="symptom-choice__progress" aria-hidden="true"></span>
+              <span class="symptom-choice__index" aria-hidden="true">02</span>
+              <span class="symptom-choice__title">Dark streaks or wear</span>
+              <span class="symptom-choice__chevron" aria-hidden="true">↗</span>
+            </button>
+            <button class="symptom-choice" id="symptom-tab-2" role="tab" aria-controls="symptom-feature" aria-selected="false" tabindex="-1" data-index="2" data-condition="Wind or hail damage" type="button">
+              <span class="symptom-choice__progress" aria-hidden="true"></span>
+              <span class="symptom-choice__index" aria-hidden="true">03</span>
+              <span class="symptom-choice__title">Storm damage concern</span>
+              <span class="symptom-choice__chevron" aria-hidden="true">↗</span>
+            </button>
+            <button class="symptom-choice" id="symptom-tab-3" role="tab" aria-controls="symptom-feature" aria-selected="false" tabindex="-1" data-index="3" data-condition="Just need an inspection" type="button">
+              <span class="symptom-choice__progress" aria-hidden="true"></span>
+              <span class="symptom-choice__index" aria-hidden="true">04</span>
+              <span class="symptom-choice__title">Just need an inspection</span>
+              <span class="symptom-choice__chevron" aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <div class="symptom-feature" id="symptom-feature" role="tabpanel" aria-live="off" aria-labelledby="symptom-tab-0">
+            <p class="service-answer__tag" id="symptom-issue-number">01 / Leak or ceiling stain</p>
+            <div class="service-issue-feature">
+              <figure class="symptom-feature__visual">
+                <img class="symptom-feature__photo is-active" data-photo="0" src="/images/01-leaking.jpg" alt="" fetchpriority="high" width="1320" height="1200">
+                <img class="symptom-feature__photo" data-photo="1" src="/images/02-worn.jpg" alt="" loading="lazy" width="1320" height="1200">
+                <img class="symptom-feature__photo" data-photo="2" src="/images/03-wind.jpg" alt="" loading="lazy" width="1320" height="1200">
+                <img class="symptom-feature__photo" data-photo="3" src="/images/04-inspection.jpg" alt="" loading="lazy" width="1320" height="1200">
+                <figcaption class="symptom-feature__photo-note" id="symptom-photo-caption">Water stain &middot; reference photo</figcaption>
+              </figure>
+              <div class="symptom-feature__body">
+                <h4 class="symptom-feature__headline" id="symptom-issue-headline">A leak shouldn&rsquo;t be<br>a guessing game.</h4>
+                <p class="symptom-feature__detail" id="symptom-issue-description">Water stains, active drips, or missing shingles? Get an honest assessment of what needs attention.</p>
+              </div>
+            </div>
+          </div>
+          <div class="service-panel__bottom">
+            <button class="service-cta" id="symptom-inspection-trigger" type="button" data-condition="Leaking or damaged roof">Get a Free Inspection <span aria-hidden="true">↗</span></button>
+            <div class="service-panel__utility">
+              <span id="symptom-rotation-status">Changes every 5 seconds</span>
+              <button class="service-pause" id="symptom-rotation-toggle" type="button" aria-pressed="false" aria-label="Pause automatic rotation">Pause</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="service-panel service-alt-panel" id="alt-panel" hidden>
+          <div>
+            <div class="service-panel__top"><span class="service-panel__special" id="altKicker">02 / Residential Siding</span><span>Real Project</span></div>
+            <h3 id="altTitle">Siding for your whole home.</h3>
+            <p class="service-alt-desc" id="altCopy">From complete exterior updates to focused siding work, Apex can help plan a solution that fits your home. The photograph shows detail work from a real Apex project.</p>
+            <div class="service-alt-line"></div>
+            <div class="service-alt-meta"><span id="altChip1">Whole-Home Siding</span><span id="altChip2">Targeted Siding Work</span></div>
+          </div>
+          <div class="service-panel__bottom">
+            <a class="service-cta" id="altCta" href="#estimate">Ask Apex About This Service <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="services-bottom">
+        <span><strong>Real project photography.</strong> Clear guidance on your next step.</span>
+        <a href="#recent-work">View Actual Projects ↗</a>
       </div>
     </div>
   </section>
