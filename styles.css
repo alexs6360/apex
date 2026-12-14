@@ -3327,45 +3327,79 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 
 /* ============================================================
    Area
+   Approved glass-directory composition (corrects the earlier no-shell
+   layout): the bridge photo lives inside its own framed .area-stage
+   card rather than as a full-bleed section background, so the outer
+   .area shell around it can carry the sitewide .apex-grid without ever
+   competing with the photo — the stage's own opaque, rounded card
+   fully covers the grid wherever it sits. isolation:isolate — see
+   .storm-check's comment: required for .apex-grid's z-index:-1 to
+   paint above this section's own background rather than escaping to
+   the document root and rendering completely invisible.
    ============================================================ */
 .area {
-  /* Full-bleed photo, not a flat color — alternation against .founder
-     (also dark) still reads fine because a photo is visually distinct
-     from a flat fill regardless of luminance. Left stays .88 (where
-     the text column sits, needs the contrast); right eased from .62
-     to .42 so the bridge's lit arch actually reads instead of
-     disappearing into near-black — the one genuinely striking part of
-     this photo was being dimmed more than the text column needed. */
-  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.42)), url("/images/memphis-bridge.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  isolation: isolate;
+  background: #08090b;
   color: #ffffff;
-  /* Was 141px — notably taller than every other section's own
-     clamp(66px,6vw,89px) chapter padding, which combined with the
-     heavy gradient read as a lot of empty dark space rather than
-     "immersive." Brought in line with that sitewide standard; still a
-     full-bleed photo section, just no longer an oversized one. */
-  padding-top: clamp(66px, 6vw, 89px);
-  padding-bottom: clamp(66px, 6vw, 89px);
+  padding-top: clamp(28px, 4vw, 56px);
+  padding-bottom: clamp(28px, 4vw, 56px);
+}
+
+.area-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+}
+
+.area-stage__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% 48%;
+}
+
+/* Left stays heavy (where the text column sits, needs the contrast);
+   right eased off so the bridge's lit arch actually reads instead of
+   disappearing into near-black — the one genuinely striking part of
+   this photo was being dimmed more than the text column needed. */
+.area-stage__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, 0.87) 0%, rgba(0, 0, 0, 0.58) 38%, rgba(0, 0, 0, 0.14) 76%, rgba(0, 0, 0, 0.14) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0%, transparent 36%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+.area-stage__inner {
+  position: relative;
+  min-height: clamp(560px, 56vw, 720px);
+  padding: clamp(28px, 5vw, 64px);
+  display: flex;
+  flex-direction: column;
 }
 
 /* Section-level top bar (brand + location), matching the same device
-   Services/Founder already use. No .apex-grid pairing here on
-   purpose — see the comment above this section in index.html. */
+   Services/Founder already use. */
 .area-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--signal);
+  color: #ffffff;
 }
 
 .area-top__brand {
@@ -3381,13 +3415,17 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   margin-right: 12px;
 }
 
+.area-top__code {
+  color: var(--signal);
+}
+
 .area-top__loc {
   color: rgba(255, 255, 255, 0.75);
 }
 
 .area-head {
-  max-width: 42rem;
-  margin-bottom: 64px;
+  max-width: 38rem;
+  padding-top: clamp(32px, 5vw, 64px);
 }
 
 .area-head h2 .accent {
@@ -3399,70 +3437,172 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 .area-head .lede {
-  margin-top: 1rem;
-  color: rgba(255, 255, 255, 0.75);
+  margin-top: 1.5rem;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--signal);
+  color: rgba(255, 255, 255, 0.85);
 }
 
-/* Single column at a comfortable reading width rather than spanning the
-   section — the photo (and its brightest part, the lit arches) needs to
-   stay visible to the right of the text instead of getting covered. */
+/* Pushes the directory card to the bottom of the stage when content is
+   short, same device as the approved reference's own spacer — the
+   stage's height comes from its content (eyebrow + heading + spacer +
+   directory), not a fixed box, so this is what actually creates the
+   cinematic gap between headline and directory rather than a min-height
+   doing it. */
+.area-spacer {
+  flex: 1;
+  min-height: 48px;
+}
+
+/* Translucent "glass" directory card — same blurred/translucent-over-
+   photography device the fixed nav header and Featured Work's chooser
+   bar already use (see CLAUDE.md), not a new blur recipe. */
+.area-directory {
+  position: relative;
+  isolation: isolate;
+  background: rgba(10, 14, 20, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  padding: 28px 32px 24px;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .area-directory {
+    background: rgba(8, 11, 16, 0.86);
+  }
+}
+
+.area-directory-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.area-dir-label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--signal);
+  margin: 0;
+}
+
+.area-dir-instruction {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0;
+}
+
 .area-groups {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
-  max-width: 34rem;
-  margin-bottom: 2.5rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 36px;
+}
+
+.area-group + .area-group {
+  padding-left: 36px;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .area-group-label {
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 0.85rem;
-  /* #FF8200 column headings hold up fine against this dark a scrim. */
-  color: var(--signal);
-  margin-bottom: 1rem;
-}
-
-/* 0.4rem, down from 0.6rem — paired with the tighter chip padding below,
-   enough to fit all 6 names in a group on one row at this section's
-   544px column (checked live, both groups). flex-wrap still has no
-   balancing of its own, so this only works because the row now fits
-   outright, not because anything would rebalance a leftover one. */
-.area-cities {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 15px;
+  color: #ffffff;
+  margin-bottom: 10px;
 }
 
-/* Transparent instead of the old solid-white fill — a white box would
-   fight the photo behind it. Real links (to the estimate form, town
-   prefilled via script.js) rather than plain tags, so the hover state
-   needs to read as interactive, not just decorative. */
+.area-group-count {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.area-cities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 14px;
+}
+
+/* Underlined rows rather than the old outlined pill buttons — reads as
+   a directory list under the glass, not a cluster of chip controls
+   fighting the photo. Real links (to the estimate form, town prefilled
+   via script.js) so the hover/selected states need to read as
+   interactive, not just decorative. */
 .area-cities a {
-  display: inline-block;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 42px;
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: 13.5px;
   font-weight: 500;
-  padding: 0.4rem 0.65rem;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 2px;
-  color: #ffffff;
-  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
   text-decoration: none;
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+  outline-offset: 3px;
+  transition: color 0.18s ease, border-color 0.18s ease, padding-left 0.18s ease;
+}
+
+.area-cities a::after {
+  content: "\2197";
+  font-size: 14px;
+  color: var(--signal);
+  opacity: 0;
+  transform: translate(-3px, 3px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 .area-cities a:hover,
 .area-cities a:focus-visible {
+  color: #ffffff;
+  border-color: rgba(255, 130, 0, 0.7);
+  padding-left: 4px;
+}
+
+.area-cities a:hover::after,
+.area-cities a:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+
+.area-cities a:focus-visible {
+  outline: 2px solid var(--signal);
+}
+
+/* Set via script.js once a town is actually chosen — a quiet persistent
+   marker (not just the transient hover state) of which town the
+   estimate form below is now prefilled for. */
+.area-cities a.is-selected {
+  color: #ffffff;
   border-color: var(--signal);
-  background: rgba(255, 130, 0, 0.12);
-  transform: translateY(-2px);
+}
+
+.area-cities a.is-selected::after {
+  content: "\2713";
+  opacity: 1;
+  transform: none;
 }
 
 /* Staggered left-to-right on scroll via the shared .reveal mechanism —
-   each pill fades/rises in independently rather than as one block.
-   Two rows (TN, MS) share the same six delay steps since both groups
-   tend to enter the viewport together. */
+   each row fades/rises in independently rather than as one block. Two
+   groups (TN, MS) share the same six delay steps since both tend to
+   enter the viewport together. */
 .area-cities a:nth-child(1) { transition-delay: 0ms; }
 .area-cities a:nth-child(2) { transition-delay: 40ms; }
 .area-cities a:nth-child(3) { transition-delay: 80ms; }
@@ -3470,22 +3610,42 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .area-cities a:nth-child(5) { transition-delay: 160ms; }
 .area-cities a:nth-child(6) { transition-delay: 200ms; }
 
+/* Echoes script.js's aria-live selection announcement visually too —
+   empty by default (nothing selected yet), so it takes up no space
+   until a town is actually clicked. */
+.area-selection {
+  margin: 14px 0 0;
+  color: #ffffff;
+  font-size: 12px;
+  min-height: 0;
+}
+
+.area-selection:empty {
+  display: none;
+}
+
 .area-bottom {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
   flex-wrap: wrap;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  padding-top: 16px;
+  margin-top: 18px;
 }
 
 .area-note {
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(255, 255, 255, 0.78);
   margin: 0;
+  font-size: 13px;
 }
 
 /* Same "View X ↗" pattern Services' own bottom bar already uses —
-   pre-wired to /service-areas/, which has no live route yet (see the
-   comment on this link in index.html). */
+   pre-wired to /service-areas/, which has no live route yet. Kept
+   `hidden` in index.html until that route ships (see the comment on
+   this link there); this rule only governs its visible appearance for
+   whenever that attribute is removed. */
 .area-hub-link {
   color: #ffffff;
   font-family: var(--font-body);
@@ -3501,10 +3661,6 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   color: var(--signal);
 }
 
-/* Black-on-white (the fix for the previous light section) would fail
-   badly here — white text with an orange underline keeps the same
-   affordance and clears contrast easily against the .88 scrim this
-   column sits on. */
 .area-note a {
   color: #ffffff;
   text-decoration: underline;
@@ -3518,6 +3674,80 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .area-note a:hover,
 .area-note a:focus-visible {
   text-decoration-color: #ffffff;
+}
+
+@media (max-width: 1020px) {
+  .area-groups {
+    gap: 0 24px;
+  }
+  .area-group + .area-group {
+    padding-left: 24px;
+  }
+  .area-cities {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .area {
+    padding: 14px 14px 32px;
+  }
+  .area-stage {
+    border-radius: 14px;
+  }
+  .area-stage__photo {
+    object-position: 60% 38%;
+  }
+  .area-stage__inner {
+    min-height: 0;
+    padding: 26px 20px 22px;
+  }
+  .area-top__loc {
+    display: none;
+  }
+  .area-head {
+    padding-top: 6px;
+  }
+  .area-head h2 {
+    font-size: clamp(2.1rem, 9vw, 2.8rem);
+  }
+  .area-spacer {
+    min-height: 140px;
+  }
+  .area-directory {
+    margin: 0 -6px -8px;
+    padding: 22px 16px 18px;
+  }
+  .area-directory-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .area-groups {
+    grid-template-columns: 1fr;
+    gap: 20px 0;
+  }
+  .area-group + .area-group {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    padding-top: 18px;
+  }
+  .area-cities {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .area-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area-cities a,
+  .area-cities a::after {
+    transition: none;
+  }
 }
 
 /* ============================================================

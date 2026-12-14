@@ -676,17 +676,30 @@
      town, rather than linking to a per-town landing page that doesn't
      exist yet. Same real-href-plus-click-handler pattern as the service
      tiles above, for the same reason: works with JS disabled too. */
-  document.querySelectorAll(".area-cities a[data-town]").forEach(function (pill) {
-    pill.addEventListener("click", function (e) {
-      e.preventDefault();
-      var target = document.getElementById("estimate");
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-      var cityField = document.getElementById("city");
-      if (cityField) cityField.value = pill.dataset.town;
-      var nameField = document.getElementById("name");
-      if (nameField) nameField.focus({ preventScroll: true });
+  (function () {
+    var pills = document.querySelectorAll(".area-cities a[data-town]");
+    var selectionMsg = document.getElementById("area-selection");
+    pills.forEach(function (pill) {
+      pill.addEventListener("click", function (e) {
+        e.preventDefault();
+        pills.forEach(function (item) {
+          item.classList.remove("is-selected");
+          item.removeAttribute("aria-current");
+        });
+        pill.classList.add("is-selected");
+        pill.setAttribute("aria-current", "true");
+        if (selectionMsg) {
+          selectionMsg.textContent = "Selected: " + pill.dataset.town + " — continuing to your free inspection.";
+        }
+        var target = document.getElementById("estimate");
+        if (target) target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        var cityField = document.getElementById("city");
+        if (cityField) cityField.value = pill.dataset.town;
+        var nameField = document.getElementById("name");
+        if (nameField) nameField.focus({ preventScroll: true });
+      });
     });
-  });
+  })();
 
   /* Storm sky treatment: falling rain streaks, drifting clouds, and
      occasional lightning — shared between storm-history.html's page

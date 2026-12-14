@@ -499,52 +499,70 @@
     </div>
   </section>
 
-  <!-- No .apex-grid here — intentional, standing decision (see
-       styles.css): this section is built around one dominant photo
-       with no surrounding shell, and the grid is for a section's
-       shell, not for competing with photography that's already the
-       point. -->
+  <!-- Approved Service Area redesign (corrects the previous no-shell
+       layout to the finalized glass-directory composition). The photo
+       now lives inside its own framed .area-stage card, so .apex-grid
+       lives in the section's outer margin as a real shell — it never
+       touches the bridge photo itself, since the stage's own opaque,
+       rounded card fully covers it wherever it sits. -->
   <section class="area section-pad" id="area">
+    <div class="apex-grid" aria-hidden="true"></div>
     <div class="wrap">
-      <div class="area-top rv-eyebrow">
-        <span class="area-top__brand"><i class="area-top__bar"></i> Service Area</span>
-        <span class="area-top__loc">Southwest TN &middot; Northwest MS</span>
-      </div>
-      <div class="area-head reveal">
-        <h2><span class="rv-line-wrap"><span class="rv-line">Proudly serving Southwest Tennessee</span></span> <span class="rv-line-wrap"><span class="rv-line rv-line--2">&amp; Northwest Mississippi<span class="accent">.</span></span></span></h2>
-        <p class="lede rv-lede">Based in the Memphis Mid-South, covering the metro and the surrounding counties on both sides of the state line.</p>
-      </div>
-      <div class="area-groups">
-        <div class="area-group">
-          <p class="area-group-label">Southwest Tennessee</p>
-          <div class="area-cities">
-            <a href="#estimate" data-town="Memphis">Memphis</a>
-            <a href="#estimate" data-town="Collierville">Collierville</a>
-            <a href="#estimate" data-town="Bartlett">Bartlett</a>
-            <a href="#estimate" data-town="Germantown">Germantown</a>
-            <a href="#estimate" data-town="Millington">Millington</a>
-            <a href="#estimate" data-town="Cordova">Cordova</a>
+      <div class="area-stage">
+        <img class="area-stage__photo" src="/images/memphis-bridge.jpg" alt="The historic Memphis bridge spanning the Mississippi River at dusk" loading="lazy" width="1024" height="683">
+        <div class="area-stage__shade" aria-hidden="true"></div>
+        <div class="area-stage__inner">
+          <div class="area-top rv-eyebrow">
+            <span class="area-top__brand"><i class="area-top__bar"></i> Apex Exteriors &nbsp;/&nbsp; <span class="area-top__code">Service Area</span></span>
+            <span class="area-top__loc">Memphis Mid-South &middot; TN + MS</span>
+          </div>
+          <div class="area-head reveal">
+            <h2><span class="rv-line-wrap"><span class="rv-line">Proudly serving</span></span> <span class="rv-line-wrap"><span class="rv-line rv-line--2">the Mid-South<span class="accent">.</span></span></span></h2>
+            <p class="lede rv-lede">Rooted in Memphis. Serving homeowners throughout Southwest Tennessee and Northwest Mississippi.</p>
+          </div>
+          <div class="area-spacer" aria-hidden="true"></div>
+          <div class="area-directory reveal" aria-label="Our service area towns">
+            <div class="area-directory-top">
+              <p class="area-dir-label">Find your town</p>
+              <p class="area-dir-instruction">Choose your community to start a free inspection.</p>
+            </div>
+            <div class="area-groups">
+              <div class="area-group">
+                <p class="area-group-label">Southwest Tennessee <span class="area-group-count">TN &middot; 06</span></p>
+                <div class="area-cities">
+                  <a href="#estimate" data-town="Memphis">Memphis</a>
+                  <a href="#estimate" data-town="Collierville">Collierville</a>
+                  <a href="#estimate" data-town="Bartlett">Bartlett</a>
+                  <a href="#estimate" data-town="Germantown">Germantown</a>
+                  <a href="#estimate" data-town="Millington">Millington</a>
+                  <a href="#estimate" data-town="Cordova">Cordova</a>
+                </div>
+              </div>
+              <div class="area-group">
+                <p class="area-group-label">Northwest Mississippi <span class="area-group-count">MS &middot; 06</span></p>
+                <div class="area-cities">
+                  <a href="#estimate" data-town="Southaven">Southaven</a>
+                  <a href="#estimate" data-town="Olive Branch">Olive Branch</a>
+                  <a href="#estimate" data-town="Hernando">Hernando</a>
+                  <a href="#estimate" data-town="Horn Lake">Horn Lake</a>
+                  <a href="#estimate" data-town="Walls">Walls</a>
+                  <a href="#estimate" data-town="Nesbit">Nesbit</a>
+                </div>
+              </div>
+            </div>
+            <p class="area-selection" id="area-selection" aria-live="polite"></p>
+            <div class="area-bottom">
+              <p class="area-note">Don't see your town? <a href="tel:__PHONE_TEL__">Give us a call</a> — we likely serve you.</p>
+              <!-- Pre-wired for the approved Service Area hub + Memphis
+                   city SEO page, both still a future phase (no route
+                   exists yet). Hidden per explicit instruction until
+                   /service-areas/ is actually live — do not remove
+                   `hidden` until that route ships, and confirm before
+                   merging to main either way. -->
+              <a class="area-hub-link" href="/service-areas/" hidden>View Full Service Area &#8599;</a>
+            </div>
           </div>
         </div>
-        <div class="area-group">
-          <p class="area-group-label">Northwest Mississippi</p>
-          <div class="area-cities">
-            <a href="#estimate" data-town="Southaven">Southaven</a>
-            <a href="#estimate" data-town="Olive Branch">Olive Branch</a>
-            <a href="#estimate" data-town="Hernando">Hernando</a>
-            <a href="#estimate" data-town="Horn Lake">Horn Lake</a>
-            <a href="#estimate" data-town="Walls">Walls</a>
-            <a href="#estimate" data-town="Nesbit">Nesbit</a>
-          </div>
-        </div>
-      </div>
-      <div class="area-bottom">
-        <p class="area-note">Don't see your town? <a href="tel:__PHONE_TEL__">Give us a call</a> — we likely serve you.</p>
-        <!-- Pre-wired for the approved Service Area hub + Memphis city
-             SEO page, both still a future phase (no route exists yet).
-             Do not merge this to main until /service-areas/ is actually
-             live — confirm before that merge rather than assuming. -->
-        <a class="area-hub-link" href="/service-areas/">View Full Service Area &#8599;</a>
       </div>
     </div>
   </section>
