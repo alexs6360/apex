@@ -1786,7 +1786,14 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: #090909;
+  /* #121212 ("elevated charcoal" in the design system's own token set,
+     defined alongside #090909/#0B0B0C but never actually used anywhere
+     until now) rather than the same #090909 Storm Check and Featured
+     Work both use — four sections in a row at the identical black read
+     as one undifferentiated block scrolling past; this one step up
+     gives Services its own tonal identity without reintroducing a
+     light band or touching any of those three approved sections. */
+  background: #121212;
   color: #ffffff;
   padding-top: clamp(66px, 6vw, 89px);
   padding-bottom: clamp(66px, 6vw, 89px);
@@ -2277,6 +2284,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   border: 1px solid rgba(255, 255, 255, 0.19);
 }
 
+/* Color grading + scale-settle restored from the original Homeowner
+   Assessment version — dropped by accident when this was resized into
+   a small reference-photo frame for the new Services panel. Same
+   values as before: a slight desaturation/contrast lift graded into
+   the source photos already, not a new look, plus a 1.02->1 scale
+   settle on whichever photo just became active. */
 .symptom-feature__photo {
   position: absolute;
   inset: 0;
@@ -2284,11 +2297,16 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transition: opacity 400ms ease;
+  transform: scale(1.02);
+  filter: saturate(0.9) contrast(1.025);
+  transition:
+    opacity 500ms ease,
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .symptom-feature__photo.is-active {
   opacity: 1;
+  transform: scale(1);
 }
 
 .symptom-feature__photo[data-photo="0"] { object-position: center 47%; }
