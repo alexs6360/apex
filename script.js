@@ -199,7 +199,7 @@
         caption: "Weathered shingles &middot; reference photo"
       },
       {
-        label: "Storm damage concern",
+        label: "Wind or hail damage",
         title: "After the storm,<br>get answers.",
         detail: "A storm came through. We can help check for visible damage and explain the next steps.",
         caption: "Roof surface &middot; reference photo"
@@ -386,12 +386,12 @@
       if (detailEl) detailEl.textContent = state.detail;
       if (captionEl) captionEl.innerHTML = state.caption;
       cta.dataset.condition = condition;
-      // Separate from the condition value above — the reference shows
-      // the visitor's own polished wording ("Storm damage concern") as
-      // the modal heading, while the hidden field underneath still
-      // carries the legacy condition string ("Wind or hail damage") for
-      // backward-compatible lead routing. Same split as the reference's
-      // own concern.label vs mapped[] arrays.
+      // Separate from the condition value above — the modal heading
+      // shows the visitor's own polished wording (e.g. "Leak or ceiling
+      // stain"), while the hidden field underneath carries the legacy
+      // condition string ("Leaking or damaged roof") for backward-
+      // compatible lead routing. Same split as the reference's own
+      // concern.label vs mapped[] arrays.
       cta.dataset.label = state.label;
       remaining = ROTATE_MS;
       setProgress(0, 0);
