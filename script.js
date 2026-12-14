@@ -239,9 +239,12 @@
     var stageCaption = document.getElementById("serviceImageCaption");
     var activeService = 0;
 
+    // Confirmed byte-identical (MD5) to the approved Phase 3 reference's
+    // own embedded Roofing stage photo — same completed tan-brick home
+    // already used as Featured Work's Project 02 cover, not a new asset.
     var ROOFING_STAGE_IMAGE = {
-      src: "/images/work/roof_1.jpg",
-      alt: "Aerial view of a completed Apex Exteriors roof replacement on a brick residence",
+      src: "/images/work/roof2/01.webp",
+      alt: "Real Apex Exteriors roofing project: brick residence with gray shingles and established landscaping",
       label: "01 / Residential Roofing",
       caption: "Actual Apex Project / Roofing"
     };
