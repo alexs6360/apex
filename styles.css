@@ -3752,6 +3752,14 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 
 /* ============================================================
    Contact / estimate
+   Signature Editorial pass: adopts the approved "Start with answers.
+   Not a pitch." homeowner-first messaging and three-step reassurance
+   list, with the same eyebrow/location-bar device Services, Founder,
+   and Area all already use. Deliberately NOT a dark surface (see the
+   rejected V4/V5 references) — Area above is already dark and Footer
+   below is dark, so this section staying light is what keeps the
+   sitewide light/dark alternation intact (CLAUDE.md: avoid repetitive
+   dark sections back to back).
    ============================================================ */
 .contact {
   /* Flipped light: it's the last section before the footer and the
@@ -3771,11 +3779,8 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   background: #ffffff;
   background-image: linear-gradient(rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0.03));
   color: #000000;
-  /* Page-rhythm pass value: 27px top/bottom (confirmed live: the form
-     card holds without crowding) — a form doesn't need 1.22 screens.
-     The seam pass's clearance bump (63px, then 95px) is gone along
-     with the seams themselves. */
-  padding-block: 27px;
+  padding-top: clamp(40px, 5vw, 72px);
+  padding-bottom: clamp(40px, 5vw, 72px);
 }
 
 /* Architectural grid, anchored toward the info column (left) — the
@@ -3785,22 +3790,125 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   --grid-fade-pos: 25% 50%;
 }
 
-.contact .wrap {
+/* Section-level top bar (brand + location), matching the same device
+   Services/Founder/Area already use. */
+.contact-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+
+.contact-top__brand {
+  display: flex;
+  align-items: center;
+}
+
+.contact-top__bar {
+  display: inline-block;
+  width: 28px;
+  height: 2px;
+  background: var(--signal);
+  margin-right: 12px;
+}
+
+/* Non-breaking spaces around the slash, not plain ones — a flex
+   formatting context (.contact-top__brand) trims ordinary leading/
+   trailing whitespace from its anonymous text item, which silently
+   collapsed the gap here until this same fix (already used on
+   Services' top bar) was applied. */
+.contact-top__code {
+  color: #000000;
+}
+
+.contact-top__loc {
+  color: #4b5563;
+}
+
+.contact-grid {
   display: grid;
   gap: clamp(2.5rem, 5vw, 4rem);
 }
 
 @media (min-width: 900px) {
-  .contact .wrap {
+  .contact-grid {
     grid-template-columns: 1fr 1.15fr;
     align-items: start;
   }
+}
+
+.contact-side h2 {
+  font-size: clamp(2.5rem, 4.4vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+}
+
+.contact-side h2 .accent {
+  color: var(--signal);
 }
 
 .contact-side .lede {
   color: #4b5563;
   margin-top: 1.1rem;
   margin-bottom: 2rem;
+  max-width: 46ch;
+}
+
+/* Three-step reassurance list — the approved "homeowner-first" device:
+   tells the visitor what happens after they submit before asking for
+   their information, rather than only promising "no pressure" after
+   the fact. */
+.contact-steps {
+  border-top: 1px solid rgba(75, 85, 99, 0.2);
+  margin-bottom: 1.75rem;
+}
+
+.contact-step {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(75, 85, 99, 0.2);
+}
+
+.contact-step__n {
+  padding-top: 2px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--signal);
+}
+
+.contact-step__text strong {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.2rem;
+}
+
+.contact-step__text p {
+  color: #4b5563;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.contact-direct {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.75rem;
 }
 
 /* Orange text on this section's white background measures ~2.5:1 and
@@ -3812,13 +3920,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   display: block;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-size: clamp(1.4rem, 2.2vw, 1.8rem);
   color: #000000;
   text-decoration: underline;
   text-decoration-color: var(--signal);
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
-  margin-bottom: 0.4rem;
 }
 
 .contact-phone:hover,
@@ -3833,23 +3940,17 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   color: #4b5563;
 }
 
-/* Fills the ~500px of empty space that used to end right after the
-   phone number — hours, service area, the same trust points as the
-   hero, and what actually happens after someone submits. */
 .contact-extra {
-  margin-top: 2.5rem;
-  padding-top: 2rem;
+  padding-top: 1.75rem;
   border-top: 1px solid rgba(75, 85, 99, 0.15);
   display: grid;
   gap: 1.25rem;
 }
 
-.contact-hours,
-.contact-service-area,
-.contact-next {
+.contact-hours {
   color: #4b5563;
-  font-size: 0.95rem;
-  max-width: 40ch;
+  font-size: 0.9rem;
+  max-width: 44ch;
 }
 
 .contact-hours strong {
@@ -3891,45 +3992,166 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .contact-extra .trust-row li:nth-child(2) { transition-delay: 560ms; }
 .contact-extra .trust-row li:nth-child(3) { transition-delay: 620ms; }
 
-/* White card on the section's own faint black-alpha tint (the inverse
-   of the previous white-card-on-white), a shadow instead of a hairline
-   border, and a 4px orange top bar — this is what actually reads as
-   "raised" rather than as a barely-there box. */
+/* White card on the section's own faint black-alpha tint, a shadow
+   instead of a hairline border, and a short orange top accent (left-
+   aligned, not full-width — the Signature Editorial reference's own
+   device) — this is what reads as "raised" rather than a barely-there
+   box. */
 .form-card {
   position: relative;
   overflow: hidden;
   background: #ffffff;
-  border: none;
-  border-radius: 6px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.08);
-  padding: 48px;
+  border: 1px solid rgba(75, 85, 99, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 28px 75px rgba(17, 24, 32, 0.1), 0 2px 6px rgba(17, 24, 32, 0.03);
+  padding: 44px;
 }
 
 .form-card::before {
   content: "";
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
+  left: 44px;
+  width: 76px;
   height: 4px;
   background: var(--signal);
 }
 
+.form-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 1.5rem;
+}
+
+.form-card-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 0.9rem;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #414b53;
+}
+
+.form-card-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  flex: none;
+}
+
 .form-card-heading {
   font-family: var(--font-display);
-  font-size: 1.3rem;
-  margin: 0 0 1.5rem;
+  font-size: clamp(1.7rem, 2.3vw, 2.1rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.form-card-heading .accent {
+  color: var(--signal);
+}
+
+.form-card-intro {
+  margin-top: 0.6rem;
+  color: #5e6870;
+  font-size: 0.9rem;
+}
+
+.form-card-mark {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #e1e4df;
+  background: #f6f6f3;
+  color: var(--signal);
+  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+}
+
+.form-card-overline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #e5e6e4;
+  padding-top: 1.1rem;
+  margin: 0 0 1.1rem;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #586167;
+}
+
+.form-card-overline span:last-child {
+  font-weight: 550;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #8c9194;
 }
 
 /* Scoped to this form specifically rather than the shared .field rule —
    the hero form reuses .field too, and this focus treatment wasn't
    asked for there. Ring instead of a default outline, per spec. */
+.form-card .field label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #384149;
+}
+
+.form-card .field input,
+.form-card .field select,
+.form-card .field textarea {
+  background: #fafbf9;
+  border-color: rgba(75, 85, 99, 0.22);
+  border-radius: 7px;
+}
+
 .form-card .field input:focus,
 .form-card .field select:focus,
 .form-card .field textarea:focus {
   outline: none;
+  background: #ffffff;
   border-color: var(--signal);
   box-shadow: 0 0 0 3px rgba(255, 130, 0, 0.15);
+}
+
+@media (max-width: 700px) {
+  .contact-top__loc {
+    display: none;
+  }
+  .contact-step {
+    grid-template-columns: 1.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.85rem 0;
+  }
+  .form-card {
+    padding: 30px 22px;
+    border-radius: 14px;
+  }
+  .form-card::before {
+    left: 22px;
+    width: 55px;
+  }
+  .form-card-top {
+    gap: 12px;
+  }
+  .form-card-mark {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
 }
 
 /* Orange text fails contrast on the form card's light fill — black text
@@ -4131,6 +4353,23 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
      the boundaries need once momentum + reveals are seen on their
      own first. */
   padding-block: 59px 26px;
+  /* position:relative + isolation:isolate — every other section using
+     .apex-grid is a <section>, which gets position:relative for free
+     from the shared `section { position: relative; }` base rule.
+     <footer> gets no such rule, so .apex-grid's position:absolute had
+     no containing block here and isolation:isolate alone (a stacking-
+     context fix, not a positioning one) wasn't enough — confirmed live,
+     the grid was rendering completely invisible until both were added.
+     Footer was previously the one section with none of the sitewide
+     texture devices at all; this is a quiet refinement (static, no
+     reveal/animation), not a rebuild — the grid fades toward the brand
+     column, same device Founder/Area/Contact already use. */
+  position: relative;
+  isolation: isolate;
+}
+
+.footer .apex-grid {
+  --grid-fade-pos: 20% 15%;
 }
 
 .footer-grid {
@@ -4155,7 +4394,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 .logo-lockup--full {
-  height: 64px;
+  height: 72px;
 }
 
 .footer-col--brand p {
@@ -5828,6 +6067,9 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 .js-reveal .rv-line.is-visible.rv-line--2 {
   transition-delay: 85ms;
+}
+.js-reveal .rv-line.is-visible.rv-line--3 {
+  transition-delay: 150ms;
 }
 
 /* Photos: outer clips the reveal, inner image scales back down —

@@ -567,85 +567,125 @@
     </div>
   </section>
 
+  <!-- Approved Contact redesign (Signature Editorial, light) — adopts
+       the homeowner-first "Start with answers. Not a pitch." messaging
+       and three-step reassurance list. Form fields, the estimate-request
+       Netlify form name, Service Area prefill, and validation are all
+       unchanged from the previous implementation — this is a
+       presentation layer over the same working submission, with the
+       one real fix being the added action="/thanks" below (verified
+       live: that page exists and returns 200). -->
   <section class="contact section-pad" id="estimate">
     <div class="apex-grid apex-grid--on-light apex-grid--fade-radial" aria-hidden="true"></div>
     <div class="wrap">
-      <div class="contact-side reveal">
-        <h2><span class="rv-line-wrap"><span class="rv-line">Tell us what's going on.</span></span></h2>
-        <p class="lede rv-lede">Fill out the form and we'll follow up to schedule a free inspection. Prefer to talk now?</p>
-        <span class="contact-phone-label">Call</span>
-        <a class="contact-phone" href="tel:__PHONE_TEL__">__PHONE_DISPLAY__</a>
-
-        <div class="contact-extra">
-          <p class="contact-hours"><strong>Hours:</strong> Mon–Fri 7am–6pm, Sat 8am–2pm</p>
-          <p class="contact-service-area">Serving Memphis metro and North Mississippi</p>
-          <ul class="trust-row">
-            <li>Licensed &amp; Insured</li>
-            <li>Free Inspections</li>
-            <li>Insurance Claim Help</li>
-          </ul>
-          <p class="contact-next">I'll call you within one business day to schedule your free inspection — no obligation, no pressure.</p>
-        </div>
+      <div class="contact-top rv-eyebrow">
+        <span class="contact-top__brand"><i class="contact-top__bar"></i> Apex Exteriors &nbsp;/&nbsp; <span class="contact-top__code">Get In Touch</span></span>
+        <span class="contact-top__loc">Memphis Mid-South &middot; TN + MS</span>
       </div>
+      <div class="contact-grid">
+        <div class="contact-side reveal">
+          <h2><span class="rv-line-wrap"><span class="rv-line">Start with</span></span><span class="rv-line-wrap"><span class="rv-line rv-line--2 accent">answers.</span></span><span class="rv-line-wrap"><span class="rv-line rv-line--3">Not a pitch.</span></span></h2>
+          <p class="lede rv-lede">Not sure whether your home needs a repair, replacement, or just a closer look? Tell us what&rsquo;s going on &mdash; we&rsquo;ll help you understand your options.</p>
 
-      <form class="form-card" name="estimate-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-        <h3 class="form-card-heading">Request Your Free Inspection</h3>
-        <input type="hidden" name="form-name" value="estimate-request">
-        <p class="hidden-field">
-          <label>Don't fill this out: <input name="bot-field"></label>
-        </p>
-
-        <div class="form-row two">
-          <div class="field">
-            <label for="name">Name <span class="field-required" aria-hidden="true">*</span></label>
-            <input id="name" name="name" type="text" required placeholder="Your name">
-            <p class="field-error" id="name-error" hidden>Enter your name.</p>
+          <div class="contact-steps reveal">
+            <div class="contact-step">
+              <span class="contact-step__n">01</span>
+              <div class="contact-step__text"><strong>Tell us what&rsquo;s happening.</strong><p>No need to know exactly what&rsquo;s wrong.</p></div>
+            </div>
+            <div class="contact-step">
+              <span class="contact-step__n">02</span>
+              <div class="contact-step__text"><strong>Talk with a local exterior specialist.</strong><p>We&rsquo;ll start with your questions, not a sales pitch.</p></div>
+            </div>
+            <div class="contact-step">
+              <span class="contact-step__n">03</span>
+              <div class="contact-step__text"><strong>Understand your options.</strong><p>Know what makes sense before making decisions.</p></div>
+            </div>
           </div>
-          <div class="field">
-            <label for="phone">Phone <span class="field-required" aria-hidden="true">*</span></label>
-            <input id="phone" name="phone" type="tel" required placeholder="(901) 555-0100">
-            <p class="field-error" id="phone-error" hidden>Enter a phone number.</p>
+
+          <div class="contact-direct">
+            <span class="contact-phone-label">Rather talk first?</span>
+            <a class="contact-phone" href="tel:__PHONE_TEL__">__PHONE_DISPLAY__</a>
+          </div>
+
+          <div class="contact-extra">
+            <p class="contact-hours"><strong>Hours:</strong> Mon–Fri 7am–6pm, Sat 8am–2pm &middot; serving Memphis metro and North Mississippi</p>
+            <ul class="trust-row">
+              <li>Licensed &amp; Insured</li>
+              <li>Free Inspections</li>
+              <li>Insurance Claim Help</li>
+            </ul>
           </div>
         </div>
 
-        <div class="form-row two">
-          <div class="field">
-            <label for="email">Email (Optional)</label>
-            <input id="email" name="email" type="email" placeholder="you@email.com">
-            <p class="field-error" id="email-error" hidden>Enter a valid email.</p>
+        <form class="form-card reveal" name="estimate-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/thanks" novalidate>
+          <div class="form-card-top">
+            <div>
+              <p class="form-card-eyebrow"><span class="form-card-dot" aria-hidden="true"></span>Request A Free Inspection</p>
+              <h3 class="form-card-heading">Tell us a little<br>about your home<span class="accent">.</span></h3>
+              <p class="form-card-intro">A few details are all we need to get started.</p>
+            </div>
+            <span class="form-card-mark" aria-hidden="true">&#8599;</span>
           </div>
-          <div class="field">
-            <label for="city">Address / City</label>
-            <input id="city" name="city" type="text" placeholder="City or full address">
+
+          <input type="hidden" name="form-name" value="estimate-request">
+          <p class="hidden-field">
+            <label>Don't fill this out: <input name="bot-field"></label>
+          </p>
+
+          <div class="form-card-overline"><span>Start Here</span><span>Required <span class="field-required" aria-hidden="true">*</span></span></div>
+
+          <div class="form-row two">
+            <div class="field">
+              <label for="name">Name <span class="field-required" aria-hidden="true">*</span></label>
+              <input id="name" name="name" type="text" required placeholder="Your name">
+              <p class="field-error" id="name-error" hidden>Enter your name.</p>
+            </div>
+            <div class="field">
+              <label for="phone">Phone <span class="field-required" aria-hidden="true">*</span></label>
+              <input id="phone" name="phone" type="tel" required placeholder="(901) 555-0100">
+              <p class="field-error" id="phone-error" hidden>Enter a phone number.</p>
+            </div>
           </div>
-        </div>
 
-        <div class="field">
-          <label for="service">Service Needed <span class="field-required" aria-hidden="true">*</span></label>
-          <select id="service" name="service" required>
-            <option value="" selected disabled hidden>What do you need?</option>
-            <option value="Roofing">Roofing</option>
-            <option value="Siding">Siding</option>
-            <option value="Gutters">Gutters</option>
-            <option value="Storm damage">Storm Damage</option>
-            <option value="Inspection">Inspection</option>
-            <option value="Not sure">Not Sure</option>
-          </select>
-          <p class="field-error" id="service-error" hidden>Choose one so we know how to help.</p>
-        </div>
+          <div class="form-row two">
+            <div class="field">
+              <label for="email">Email (Optional)</label>
+              <input id="email" name="email" type="email" placeholder="you@email.com">
+              <p class="field-error" id="email-error" hidden>Enter a valid email.</p>
+            </div>
+            <div class="field">
+              <label for="city">Address / City</label>
+              <input id="city" name="city" type="text" placeholder="City or full address">
+            </div>
+          </div>
 
-        <div class="field">
-          <label for="details">Details</label>
-          <textarea id="details" name="details" rows="4" placeholder="What's going on with your roof or gutters?"></textarea>
-        </div>
+          <div class="field">
+            <label for="service">Service Needed <span class="field-required" aria-hidden="true">*</span></label>
+            <select id="service" name="service" required>
+              <option value="" selected disabled hidden>What do you need?</option>
+              <option value="Roofing">Roofing</option>
+              <option value="Siding">Siding</option>
+              <option value="Gutters">Gutters</option>
+              <option value="Storm damage">Storm Damage</option>
+              <option value="Inspection">Inspection</option>
+              <option value="Not sure">Not Sure</option>
+            </select>
+            <p class="field-error" id="service-error" hidden>Choose one so we know how to help.</p>
+          </div>
 
-        <button class="btn btn-solid btn-sans form-submit" type="submit">
-          <span class="tri"></span>
-          <span class="btn-label">Send Request</span>
-          <span class="btn-spinner" aria-hidden="true"></span>
-        </button>
-        <p class="form-consent">By submitting this form, you consent to be contacted by phone, text, and email about your request. See our <a href="/privacy.html">Privacy Policy</a>.</p>
-      </form>
+          <div class="field">
+            <label for="details">Details</label>
+            <textarea id="details" name="details" rows="4" placeholder="What's going on with your roof or gutters?"></textarea>
+          </div>
+
+          <button class="btn btn-solid btn-sans form-submit" type="submit">
+            <span class="tri"></span>
+            <span class="btn-label">Send Request</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+          <p class="form-consent">By submitting this form, you consent to be contacted by phone, text, and email about your request. See our <a href="/privacy.html">Privacy Policy</a>.</p>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -653,6 +693,7 @@
 </main>
 
 <footer class="footer">
+  <div class="apex-grid apex-grid--fade-radial" aria-hidden="true"></div>
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-col footer-col--brand">
