@@ -3331,22 +3331,67 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .area {
   /* Full-bleed photo, not a flat color — alternation against .founder
      (also dark) still reads fine because a photo is visually distinct
-     from a flat fill regardless of luminance. Gradient goes darker on
-     the left (.88) where the text column sits than the right (.62)
-     where the bridge's lit arches show through unobstructed. */
-  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.62)), url("/images/memphis-bridge.jpg");
+     from a flat fill regardless of luminance. Left stays .88 (where
+     the text column sits, needs the contrast); right eased from .62
+     to .42 so the bridge's lit arch actually reads instead of
+     disappearing into near-black — the one genuinely striking part of
+     this photo was being dimmed more than the text column needed. */
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.42)), url("/images/memphis-bridge.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   color: #ffffff;
-  /* Page-rhythm pass: 135px top/bottom, up from the 116px standard —
-     immersive photography, held at a full 1.0vh at 1280x800. */
-  padding-block: 141px;
+  /* Was 141px — notably taller than every other section's own
+     clamp(66px,6vw,89px) chapter padding, which combined with the
+     heavy gradient read as a lot of empty dark space rather than
+     "immersive." Brought in line with that sitewide standard; still a
+     full-bleed photo section, just no longer an oversized one. */
+  padding-top: clamp(66px, 6vw, 89px);
+  padding-bottom: clamp(66px, 6vw, 89px);
+}
+
+/* Section-level top bar (brand + location), matching the same device
+   Services/Founder already use. No .apex-grid pairing here on
+   purpose — see the comment above this section in index.html. */
+.area-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+
+.area-top__brand {
+  display: flex;
+  align-items: center;
+}
+
+.area-top__bar {
+  display: inline-block;
+  width: 28px;
+  height: 2px;
+  background: var(--signal);
+  margin-right: 12px;
+}
+
+.area-top__loc {
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .area-head {
   max-width: 42rem;
   margin-bottom: 64px;
+}
+
+.area-head h2 .accent {
+  color: var(--signal);
 }
 
 .area-head h2 {
@@ -3425,8 +3470,35 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .area-cities a:nth-child(5) { transition-delay: 160ms; }
 .area-cities a:nth-child(6) { transition-delay: 200ms; }
 
+.area-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
 .area-note {
   color: rgba(255, 255, 255, 0.75);
+  margin: 0;
+}
+
+/* Same "View X ↗" pattern Services' own bottom bar already uses —
+   pre-wired to /service-areas/, which has no live route yet (see the
+   comment on this link in index.html). */
+.area-hub-link {
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 4px;
+}
+
+.area-hub-link:hover,
+.area-hub-link:focus-visible {
+  color: var(--signal);
 }
 
 /* Black-on-white (the fix for the previous light section) would fail

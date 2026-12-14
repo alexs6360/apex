@@ -499,10 +499,19 @@
     </div>
   </section>
 
+  <!-- No .apex-grid here — intentional, standing decision (see
+       styles.css): this section is built around one dominant photo
+       with no surrounding shell, and the grid is for a section's
+       shell, not for competing with photography that's already the
+       point. -->
   <section class="area section-pad" id="area">
     <div class="wrap">
+      <div class="area-top rv-eyebrow">
+        <span class="area-top__brand"><i class="area-top__bar"></i> Service Area</span>
+        <span class="area-top__loc">Southwest TN &middot; Northwest MS</span>
+      </div>
       <div class="area-head reveal">
-        <h2><span class="rv-line-wrap"><span class="rv-line">Proudly serving Southwest Tennessee</span></span> <span class="rv-line-wrap"><span class="rv-line rv-line--2">&amp; Northwest Mississippi.</span></span></h2>
+        <h2><span class="rv-line-wrap"><span class="rv-line">Proudly serving Southwest Tennessee</span></span> <span class="rv-line-wrap"><span class="rv-line rv-line--2">&amp; Northwest Mississippi<span class="accent">.</span></span></span></h2>
         <p class="lede rv-lede">Based in the Memphis Mid-South, covering the metro and the surrounding counties on both sides of the state line.</p>
       </div>
       <div class="area-groups">
@@ -529,7 +538,14 @@
           </div>
         </div>
       </div>
-      <p class="area-note">Don't see your town? <a href="tel:__PHONE_TEL__">Give us a call</a> — we likely serve you.</p>
+      <div class="area-bottom">
+        <p class="area-note">Don't see your town? <a href="tel:__PHONE_TEL__">Give us a call</a> — we likely serve you.</p>
+        <!-- Pre-wired for the approved Service Area hub + Memphis city
+             SEO page, both still a future phase (no route exists yet).
+             Do not merge this to main until /service-areas/ is actually
+             live — confirm before that merge rather than assuming. -->
+        <a class="area-hub-link" href="/service-areas/">View Full Service Area &#8599;</a>
+      </div>
     </div>
   </section>
 
