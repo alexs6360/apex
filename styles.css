@@ -3785,9 +3785,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 
 /* Architectural grid, anchored toward the info column (left) — the
    form card (right) is an opaque white surface with its own border/
-   shadow and paints over this layer wherever it sits regardless. */
+   shadow and paints over this layer wherever it sits regardless.
+   Vertical anchor nudged down from center (50% -> 68%) so the grid
+   is still visible in the lower band of the section, near the seam
+   into Footer, rather than having already faded out by then. */
 .contact .apex-grid {
-  --grid-fade-pos: 25% 50%;
+  --grid-fade-pos: 25% 68%;
 }
 
 /* Section-level top bar (brand + location), matching the same device
