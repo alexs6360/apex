@@ -1846,6 +1846,54 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
     );
   }
 }
+
+/* Nav-overlap fix. Deliberately NOT in the max-width:1240px block
+   above: that block also matches phones, and margin-top:0 there
+   changed the stacked layout's chips-to-video gap from 16px to 40px
+   (measured at 390px). Gated to >=1041px so it only covers the
+   two-column desktop range, leaving the stacked layout untouched. */
+@media (min-width: 1041px) and (max-width: 1240px) {
+  .hero .panel {
+    /* Diagnosis: the margin-left in the block above pins the panel's
+       LEFT edge at 280px from the
+       viewport, so in this tier the panel takes 73-77% of the
+       viewport width (vs ~51% at the approved 1347px) — and
+       aspect-ratio:16/9 turns that width straight into height. At
+       shorter viewport heights that computed height exceeds the space
+       between the nav and the form band, .media's ::before spacer
+       runs out of slack to absorb the base rule's margin-top:-64px,
+       and the panel's top edge lands physically above the nav's
+       bottom — measured overlap of 3.5-33px across 1045-1240px wide
+       at 756-800px tall, worst at 1080-1100x756. It is a height
+       collision caused by width, not a nav sizing bug, which is why
+       nothing about the nav itself is touched here.
+
+       Two parts, both needed — verified independently, neither alone
+       clears the whole range:
+       - max-width capped by AVAILABLE HEIGHT, re-expressed as width
+         through the same 16/9 ratio, so the ratio is preserved
+         exactly and the footage is neither stretched nor cropped
+         (width shrinks, height follows). A width-only floor bump was
+         tried first and can't fix 1200-1240px, where the
+         100vw-880px term wins and height is the binding constraint.
+       - margin-top:0 instead of -64px. That offset is a wide-screen
+         device that relies on spacer slack this tier doesn't have;
+         with no slack it translates directly into nav overlap.
+         Alone it still left -1.2px at 1080-1100x756.
+
+       360px = nav (112) + form band + breathing room, fitted against
+       live measurements rather than derived. Verified at
+       1041x700, 1045/1080/1100x756, 1100x820, 1100x900, 1200x800,
+       and 1240x760/900/1000: nav clearance +23 to +108px and form-band
+       clearance +19 to +109px at every one. The min(880px, ...) keeps
+       the base rule's own ceiling; the 1x-DPR 1180px variant is
+       unreachable in this tier (the panel is left-pinned well below
+       it at these widths), so it isn't restated. >=1241px — the
+       approved view — never enters this block and is untouched. */
+    max-width: min(880px, calc((100vh - 360px) * 16 / 9));
+    margin-top: 0;
+  }
+}
 /* On desktop the form band is already on screen, so this button scrolls
    you to something you can see — it does nothing. Below 1040 the band is
    several scrolls down and this is the only route to it, so it stays. */
