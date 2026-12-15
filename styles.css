@@ -1181,6 +1181,29 @@ html.past-hero .nav-cta__quote {
   max-height: 24px;
 }
 
+/* Hero refinement pass: on tall desktop viewports, ::before (the
+   spacer above the panel) was absorbing enough leftover vertical
+   space that the video's top edge sat ~50-65px below the headline's
+   own top line — not balanced against the left column the way the
+   design intends. Raising ::after's cap gives the BOTTOM spacer more
+   of that same leftover pool instead, which — since the pool itself
+   is fixed — pulls that much directly off ::before, moving the panel
+   up without changing anything about its own size, aspect ratio, or
+   the bottom fade it already had. A plain transform would have left
+   dead space behind instead of closing it, which is why this tunes
+   the actual layout lever instead.
+
+   Confirmed live, not assumed: below ~880px tall, the existing
+   height-based overrides already tighten .stage enough that the
+   panel and headline land close together on their own (checked at
+   789px and 793px, ~16-19px apart, same before and after this rule);
+   it's specifically the taller tier (checked at 896px: 64px apart
+   before, 24px after) where the gap was real. Scoped to min-height
+   so the already-tuned shorter tiers are untouched. */
+@media (min-width: 1041px) and (min-height: 881px) {
+  .media::after { max-height: 64px; }
+}
+
 .hero .panel {
   position: relative;
   /* Source footage is 1280x720. At 4/3 the box ran 21% narrower than
@@ -1331,7 +1354,16 @@ html.past-hero .nav-cta__quote {
   position: relative;
   z-index: 4;
   padding-top: 15px;
-  margin-bottom: 36px;
+  /* Hero refinement pass: 36px -> 48px. At common desktop heights the
+     form's own content (fields + fine print) was landing with only
+     ~28px of clearance above the hero's own 100vh/overflow:hidden
+     floor — not clipped, but tight enough to read as "right at the
+     edge." Checked live at 716px, 797px, and the hero's own
+     min-height:660px floor: .stage's flex:1 (it can still shrink
+     further at every one of those) absorbs the extra 12px with zero
+     clipping or overlap at any of them, so this is headroom .stage
+     already had to give, not space taken from something else. */
+  margin-bottom: 48px;
   transform-origin: 0 50%;
   transform: scale(calc(1 - var(--p) * 0.022));
   opacity: calc(1 - var(--p) * 0.72);
@@ -1514,10 +1546,11 @@ body.go .hero .fx {
 }
 
 body.go .hero .badge      { animation-name: apexEyebrowY, apexEyebrowO; }
-/* h1's own entrance (apexHeadY/apexHeadO) removed: the per-character
-   reveal below replaces it entirely, starting at the same moment the
-   hero-intro overlay finishes fading (HERO_FX_DELAY in script.js) —
-   not run alongside it, which would animate the headline twice. */
+/* h1's own entrance (apexHeadY/apexHeadO) removed: the per-line
+   reveal below (.js-head-reveal) replaces it entirely, starting at
+   the same moment the hero-intro overlay finishes fading
+   (HERO_FX_DELAY in script.js) — not run alongside it, which would
+   animate the headline twice. */
 body.go .hero .lede       { animation-name: apexLedeY, apexLedeO; }
 body.go .hero .cta        { animation-name: apexCtaY, apexCtaO; }
 body.go .hero .chips      { animation-name: apexChipsY, apexChipsO; }
@@ -1690,7 +1723,10 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 @media (min-width: 1041px) and (max-height: 880px) {
   .stage { padding-top: 20px; padding-bottom: 30px; }
   .hero .lede { margin-bottom: 26px; }
-  .hero .chips { padding-top: 22px; }
+  /* No .chips padding-top override here anymore — the shared
+     min-width:1040px rule below already sets 8px, which is tighter
+     than this tier's old 22px ever was, so there's nothing left for
+     a short-viewport-specific value to improve on. */
 }
 @media (max-width: 1180px) {
   .hero .barform__in { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 26px; }
@@ -1731,6 +1767,14 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    several scrolls down and this is the only route to it, so it stays. */
 @media (min-width: 1040px) {
   .hero .cta { display: none; }
+  /* With .cta hidden above, .chips sits directly under .lede here —
+     24px of padding-top on top of .lede's own 24px margin-bottom read
+     as a wider gap than the rest of the column's rhythm once there
+     was no button between them to justify it. Tightened by 16px.
+     Scoped to this same breakpoint (not the shared base rule) so
+     tablet/mobile — where .cta is still visible and the gap reads
+     differently — are untouched. */
+  .hero .chips { padding-top: 8px; }
 }
 @media (max-width: 1040px) {
   /* single column: everything back into normal flow, no overhang */
@@ -6265,34 +6309,45 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 }
 
 /* ============================================================
-   Hero headline — per-character reveal, page load only
+   Hero headline — per-line reveal, page load only
    ============================================================
-   .js-chars-split is the opt-in gate (fifth JS-revealed element,
-   same pattern as .js-reveal): every hiding style below is scoped
-   under it, added by script.js only once splitting has actually
-   succeeded. If that never runs — JS disabled, throws first,
-   reduced motion — the h1's real, unsplit text is what's in the
-   DOM and it just renders normally, fully visible, no hidden state
-   to fail open from. */
-.js-chars-split .hero h1 .char {
-  display: inline-block;
+   .js-head-reveal is the opt-in gate (same pattern as .js-reveal):
+   every hiding style below is scoped under it, added by script.js
+   only once this has actually run. If that never runs — JS
+   disabled, throws first, reduced motion — the h1's real markup is
+   what's in the DOM and it just renders normally, fully visible, no
+   hidden state to fail open from.
+
+   Each line is its own .ln > span inside the already overflow:hidden
+   .ln wrapper (see .hero h1 .ln above) — translateY never causes
+   layout shift since the clipping box's own size never changes, only
+   its content's position within it. 24px up + opacity is a smaller,
+   quieter move than the sitewide .rv-line system's 105%-of-own-height
+   slide elsewhere: that distance reads right for a scroll-triggered
+   reveal arriving from off-screen, but was overshoot for a page-load
+   headline that's simply settling into place a beat after the Apex
+   mark lands. Second line starts 180ms after the first — an
+   overlapping cascade, not a strict wait-your-turn sequence. */
+.js-head-reveal .hero h1 .ln span {
   opacity: 0;
-  transform: translateY(0.4em);
+  transform: translateY(24px);
 }
-.js-chars-split .hero h1.is-visible .char {
+.js-head-reveal .hero h1.is-visible .ln span {
   opacity: 1;
   transform: translateY(0);
-  transition: opacity 700ms cubic-bezier(0.19, 0.9, 0.22, 1),
-    transform 700ms cubic-bezier(0.19, 0.9, 0.22, 1);
-  transition-delay: calc(var(--char-i, 0) * 22ms);
+  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.js-head-reveal .hero h1.is-visible .ln .accent {
+  transition-delay: 180ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* No splitting happens at all under reduced motion (script.js
-     bails out before creating a single .char span) — this is a
-     second, independent safety net on top of that, same convention
-     as every other reduced-motion override in this file. */
-  .js-chars-split .hero h1 .char {
+  /* script.js bails out before adding .js-head-reveal at all under
+     reduced motion — this is a second, independent safety net on top
+     of that, same convention as every other reduced-motion override
+     in this file. */
+  .js-head-reveal .hero h1 .ln span {
     opacity: 1;
     transform: none;
     transition: none;
