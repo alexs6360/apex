@@ -1212,9 +1212,40 @@ html.past-hero .nav-cta__quote {
    fade (not a hard edge) absorbing the larger — but still contained,
    checked live — gap above the form band on the tallest screens. The
    200px ceiling just bounds the one input (vh) this scales on, for
-   viewports taller than anything tested. */
+   viewports taller than anything tested.
+
+   Round 3 adds ~9% more panel size on top of this (see .hero .panel's
+   own margin-right below) — gated separately, directly below, rather
+   than folded into this formula, since the two needed opposite-signed
+   corrections at the short end (see that comment for why). */
 @media (min-width: 1041px) {
   .media::after { max-height: clamp(24px, calc(50.75vh - 334.5px), 200px); }
+}
+
+/* Round 3: the panel's own margin-right (below) makes it ~9%
+   wider/taller, which — confirmed live — shrinks ::before (not
+   ::after) by that same growth amount, pushing the panel's top edge
+   back up out of alignment with the headline. The fix isn't a flat
+   addition to the formula above: growth is driven by width, not
+   viewport height, so the needed compensation is a CONSTANT px
+   amount (31.8px, measured live at 1347px wide), and a clamp's floor
+   and ceiling need that constant subtracted too, not just its middle
+   formula — adding it instead (tried first) pushed the panel further
+   UP at every height, including into the nav at the 660px floor
+   (confirmed live: 4px of clearance left, not a real margin).
+   Subtracting it correctly across all three clamp() arguments
+   restores the ~0-3px gap from round 2 at 716-992px tall (re-checked
+   live), but the floor can't go negative (0px is the practical
+   minimum), so full compensation isn't achievable all the way down
+   to the hero's absolute 660px min-height floor even with this fix.
+   Rather than ship a residual ~55px of overlap risk there, round 3's
+   two changes (this override and the panel's own margin-right) share
+   one min-height gate: below 760px tall, the panel stays its
+   original round-2 size entirely (proven safe at the 660px floor —
+   12px of clearance, confirmed live) instead of attempting a partial,
+   unsafe compensation. */
+@media (min-width: 1041px) and (min-height: 760px) {
+  .media::after { max-height: clamp(0px, calc(50.75vh - 366.3px), 168.2px); }
 }
 
 .hero .panel {
@@ -1282,6 +1313,37 @@ html.past-hero .nav-cta__quote {
 }
 @media (max-resolution: 1.5dppx) {
   .hero .panel { max-width: 1180px; }
+}
+
+/* Hero refinement pass (round 3): +9% visible size, requested to give
+   the footage more presence. Grown via margin-right alone, not
+   margin-left or max-width — this panel's width is actually set by
+   flex stretch (.media's own width, cross-axis) plus these two
+   margins, confirmed live (max-width wasn't even binding at 880px:
+   measured panel width was 630px with max-width raised to 1600px, no
+   change). Growing margin-right only extends the bleed further past
+   the viewport's right edge — already fully off-screen there, so it
+   adds size without pulling closer to the text column (which
+   margin-left governs) or touching max-width's own DPR ceiling.
+   "9% + 7px", not a flat px bump: a flat px added to margin-right
+   would be a bigger fraction of a narrow panel than a wide one, so
+   this scales with the column's own resolved width (the 9% term)
+   plus a small flat correction (7px) fit at 1347px wide — reproduces
+   +8.98% there, confirmed live, and stays close across the practical
+   desktop width range without a second, width-keyed formula.
+
+   Gated at the same min-height:760px as the compensating change to
+   .media::after's cap just above .hero .panel's own rule — growing
+   the panel pushes its top edge up (confirmed live, by the panel's
+   exact growth amount), and that compensation can't fully reach all
+   the way down to the hero's 660px min-height floor without risking
+   the panel overlapping the nav there (checked live: 4px of
+   clearance left, not a real margin). Below 760px tall, the panel
+   keeps its original round-2 size instead — proven safe at that
+   floor (12px of clearance, confirmed live) — rather than ship a
+   partial, unsafe growth. */
+@media (min-width: 1041px) and (min-height: 760px) {
+  .hero .panel { margin-right: calc(-1 * var(--hx-pad) - 9% - 7px); }
 }
 
 /* The page's blueprint grid continues across the footage, tying the
