@@ -1478,12 +1478,34 @@
     var active = 0;
     var swapTimer = 0;
 
+    /* Gallery modal always opens on frame 0 of whichever project is
+       active — but frame 0 is the ORIGINAL first photo in that
+       project's own sequence, not necessarily the cover photo shown
+       in the art box above (see the comment on PROJECTS), so for two
+       of the three projects it's a file the browser has never
+       fetched. Confirmed live: opening the gallery on the default
+       project showed the main photo at naturalWidth 0 (genuinely not
+       loaded yet) and 4 of 5 thumbnails still blank at that exact
+       instant — a real cold-fetch delay, not a design choice to
+       preserve. Warming frame 0 here (on load, for the default
+       project, and again whenever a different project becomes
+       active) means it's very likely already cached by the time
+       Explore Project Gallery is actually clicked, with no change to
+       photo order, navigation, or the gallery's own markup. */
+    function preloadGalleryFirstFrame(project) {
+      var first = project.photos[0];
+      if (!first || !first.src) return;
+      new Image().src = first.src;
+    }
+    preloadGalleryFirstFrame(PROJECTS[active]);
+
     function selectProject(i) {
       var next = ((i % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
       if (next === active) return;
       window.clearTimeout(swapTimer);
       active = next;
       var p = PROJECTS[active];
+      preloadGalleryFirstFrame(p);
 
       slides.forEach(function (el, n) {
         el.classList.toggle("is-active", n === active);
@@ -1618,6 +1640,16 @@
           photo.caption;
       }
       if (thumbsEl) {
+        /* No loading="lazy" here (unlike the thumbnails this same
+           markup shape appears with elsewhere): this whole strip is
+           injected into a dialog that was display:none a moment ago
+           and is already fully in view the instant it un-hides, so
+           lazy-loading has nothing to defer — it only adds the delay
+           of a layout pass before the browser's intersection check
+           even runs, which is what produced the blank-thumbnail flash
+           reported on open. Confirmed live: 4 of 5 thumbnails still
+           unloaded at the instant the modal became visible, with this
+           attribute present. */
         thumbsEl.innerHTML = photos
           .map(function (ph, n) {
             return (
@@ -1629,7 +1661,7 @@
               (n + 1) +
               '" aria-current="' +
               (n === frame ? "true" : "false") +
-              '"><img loading="lazy" src="' +
+              '"><img src="' +
               ph.src +
               '" alt=""></button>'
             );
