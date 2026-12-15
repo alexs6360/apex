@@ -1181,27 +1181,40 @@ html.past-hero .nav-cta__quote {
   max-height: 24px;
 }
 
-/* Hero refinement pass: on tall desktop viewports, ::before (the
-   spacer above the panel) was absorbing enough leftover vertical
-   space that the video's top edge sat ~50-65px below the headline's
-   own top line — not balanced against the left column the way the
-   design intends. Raising ::after's cap gives the BOTTOM spacer more
-   of that same leftover pool instead, which — since the pool itself
-   is fixed — pulls that much directly off ::before, moving the panel
-   up without changing anything about its own size, aspect ratio, or
-   the bottom fade it already had. A plain transform would have left
-   dead space behind instead of closing it, which is why this tunes
-   the actual layout lever instead.
+/* Hero refinement pass (round 2): ::before (the spacer above the
+   panel) absorbs whatever leftover vertical space ::after doesn't
+   take, so growing ::after's cap pulls that same amount directly off
+   ::before, moving the panel up with zero dead space left behind — a
+   plain transform would have left a gap in its place instead of
+   closing it, which is why this tunes the actual layout lever.
 
-   Confirmed live, not assumed: below ~880px tall, the existing
-   height-based overrides already tighten .stage enough that the
-   panel and headline land close together on their own (checked at
-   789px and 793px, ~16-19px apart, same before and after this rule);
-   it's specifically the taller tier (checked at 896px: 64px apart
-   before, 24px after) where the gap was real. Scoped to min-height
-   so the already-tuned shorter tiers are untouched. */
-@media (min-width: 1041px) and (min-height: 881px) {
-  .media::after { max-height: 64px; }
+   A single fixed px cap (round 1 used 64px, only above 881px tall)
+   couldn't track this correctly: how much slack ::before accumulates
+   scales with the hero's own height (100vh), not a constant — on a
+   716px-tall viewport the uncorrected gap between panel-top and the
+   headline's top line measures ~3px (already fine on its own), but
+   by 992px tall it's grown to ~147px. A flat cap big enough to close
+   the gap at 992px would push the panel ABOVE the headline (and risk
+   overlapping the nav) on anything short of ~820px tall.
+
+   calc(50.75vh - 334.5px) scales with that same growth instead of
+   fighting it — coefficients solved from two live measurements
+   (716px tall -> needed cap ~29px; 992px tall -> needed cap ~169px)
+   rather than guessed. clamp()'s floor holds it at the original 24px
+   below ~706px tall, which matters: at the hero's own 660px
+   min-height floor the panel already sits ABOVE the headline with no
+   help at all (confirmed live, gap -51px), so any additional raise
+   there is pure overlap risk, not an improvement — the floor keeps
+   this rule inert exactly where it would do harm. Re-verified live
+   after this change at 656/716/793/860/992px tall: gap from the
+   headline's top line lands within ~0-3px at every tier from 716px
+   up, with zero nav overlap anywhere and the panel's existing bottom
+   fade (not a hard edge) absorbing the larger — but still contained,
+   checked live — gap above the form band on the tallest screens. The
+   200px ceiling just bounds the one input (vh) this scales on, for
+   viewports taller than anything tested. */
+@media (min-width: 1041px) {
+  .media::after { max-height: clamp(24px, calc(50.75vh - 334.5px), 200px); }
 }
 
 .hero .panel {
