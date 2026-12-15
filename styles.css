@@ -1539,6 +1539,15 @@ body.anim .hero .fx {
   opacity: 0;
 }
 
+/* The headline's two inner lines are hidden/revealed by .js-head-reveal.
+   Do not also hide their h1 parent: the old .fx opacity:0 remained
+   active until body.anim was cleared at 2200ms, concealing the entire
+   650ms stagger and making both lines snap visible afterward. Keep the
+   parent painted so each clipped child transition is actually visible. */
+body.anim .hero h1.fx {
+  opacity: 1;
+}
+
 body.go .hero .fx {
   animation-duration: 2s;
   animation-timing-function: linear;
