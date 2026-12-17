@@ -1082,20 +1082,34 @@
      visible, and whichever guard returns early still calls
      startHeroFx() immediately after, so the normal (non-entrance)
      reveal always still happens. */
+  function releaseIntroPaintGuard() {
+    if (typeof window.__apexIntroBootRelease === "function") {
+      window.__apexIntroBootRelease();
+    }
+  }
+  function skipHeroEntrance() {
+    releaseIntroPaintGuard();
+    startHeroFx();
+  }
+
   function runHeroEntrance(opts) {
     opts = opts || {};
-    if (!opts.force && reduceMotion) return startHeroFx();
+    // The head's first-paint curtain is a safety layer, not part of the
+    // animation. If slow external scripts exceed its fallback deadline,
+    // never start a late logo intro over a page already revealed.
+    if (!opts.force && window.__apexIntroBootExpired) return skipHeroEntrance();
+    if (!opts.force && reduceMotion) return skipHeroEntrance();
     if (!document.body.classList.contains("anim")) return; // index.html only
 
     var SESSION_KEY = "apex:heroIntroSeen";
     if (!opts.force) {
       try {
-        if (sessionStorage.getItem(SESSION_KEY)) return startHeroFx();
+        if (sessionStorage.getItem(SESSION_KEY)) return skipHeroEntrance();
       } catch (e) {
         // Storage blocked (private browsing, locked-down profile, etc.) —
         // skip the entrance rather than risk replaying it every single
         // page view for visitors in that state.
-        return startHeroFx();
+        return skipHeroEntrance();
       }
     }
 
@@ -1103,12 +1117,12 @@
     var mark = document.getElementById("heroIntroMark");
     var hero = document.querySelector(".hero");
     var navLogo = document.querySelector(".logo-lockup");
-    if (!intro || !mark || !hero || !navLogo) return startHeroFx();
-    if (typeof mark.animate !== "function") return startHeroFx(); // no Web Animations API
+    if (!intro || !mark || !hero || !navLogo) return skipHeroEntrance();
+    if (typeof mark.animate !== "function") return skipHeroEntrance(); // no Web Animations API
 
     var heroRect = hero.getBoundingClientRect();
     var navRect = navLogo.getBoundingClientRect();
-    if (!heroRect.width || !navRect.width) return startHeroFx(); // hero/nav not laid out yet
+    if (!heroRect.width || !navRect.width) return skipHeroEntrance(); // hero/nav not laid out yet
 
     // Cancel anything left over from a previous run — only reachable
     // via .replay(), since a normal visit only ever gets here once,
@@ -1243,6 +1257,11 @@
       ),
     ];
 
+    // All four entrance animations now exist and are ready for their
+    // first paint. Hand off from the early black curtain to the real
+    // intro overlay without exposing a frame of the Homepage.
+    releaseIntroPaintGuard();
+
     var heroFxTimer = window.setTimeout(startHeroFx, HERO_FX_DELAY);
 
     var finished = false;
@@ -1273,7 +1292,10 @@
     // Any of these, anywhere on the page, jumps straight to final
     // state — a visitor who's already doing something doesn't wait
     // out a decorative intro to do it.
-    var interruptEvents = ["click", "keydown", "touchstart", "scroll", "wheel"];
+    // "scroll" can fire on browser scroll restoration before anyone
+    // interacts, which previously ended (and marked as seen) a fresh intro.
+    // Wheel/touch/key/click still let real visitors skip immediately.
+    var interruptEvents = ["click", "keydown", "touchstart", "wheel"];
     interruptEvents.forEach(function (evt) {
       window.addEventListener(evt, finish, { passive: true, capture: true });
     });
