@@ -5,6 +5,47 @@
 <title>Apex Exteriors — Roofing & Gutters | Southwest TN & Northwest MS</title>
 <meta name="description" content="Apex Exteriors provides roofing and gutter installation, repair, and storm damage service across Southwest Tennessee and Northwest Mississippi. Free inspections.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- First-paint safety curtain. Decide synchronously, before stylesheets
+     and before the body is rendered, whether this tab should play the
+     logo entrance. The cinematic animation is still owned by script.js;
+     this only prevents the already-rendered Homepage flashing first. -->
+<style>
+  html.apex-intro-pending::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: #000;
+    pointer-events: none;
+  }
+</style>
+<script>
+(function () {
+  var root = document.documentElement;
+  var eligible = false;
+  try {
+    eligible = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      && !sessionStorage.getItem("apex:heroIntroSeen")
+      && typeof Element.prototype.animate === "function";
+  } catch (e) {
+    // Match the main intro's existing storage-unavailable fallback.
+  }
+  if (!eligible) return;
+  root.classList.add("apex-intro-pending");
+  // Never trap someone behind a black screen if the main script fails
+  // to load. If this expires, script.js will skip a late introduction.
+  var fallback = window.setTimeout(function () {
+    if (!root.classList.contains("apex-intro-pending")) return;
+    window.__apexIntroBootExpired = true;
+    root.classList.remove("apex-intro-pending");
+    if (document.body) document.body.classList.remove("anim", "go");
+  }, 6000);
+  window.__apexIntroBootRelease = function () {
+    window.clearTimeout(fallback);
+    root.classList.remove("apex-intro-pending");
+  };
+})();
+</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Apex Exteriors — Roofing & Gutters">
 <meta property="og:description" content="Elevating your home's exterior. Roofing and gutter installation, repair, and storm damage service across Southwest Tennessee and Northwest Mississippi.">
@@ -34,6 +75,7 @@
      the nearest loaded cut, which is what the old fixed Space Grotesk
      500/700 request did for anything in between. -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..900&display=swap" rel="stylesheet">
+<link rel="preload" as="script" href="/script.js?v=__ASSET_VER__">
 <link rel="stylesheet" href="/styles.css?v=__ASSET_VER__">
 <link rel="stylesheet" href="/storm-weather.css?v=20261122-1">
 </head>
@@ -812,17 +854,12 @@
   </div>
 </div>
 
-<!-- Hero entrance overlay — painted on top of the already-fully-rendered
-     hero and nav, never a replacement for them. Starts `hidden` via the
-     plain HTML attribute, not a CSS class: script.js is the only thing
-     that ever removes it, after confirming reduced-motion is off and
-     this session hasn't already played it. If that script never runs,
-     this stays hidden forever and nothing about the real hero or nav
-     changes — same safety principle as the .js-reveal pattern used for
-     scroll-reveals elsewhere, applied here to a decorative addition
-     instead of real content. aria-hidden and pointer-events:none (see
-     styles.css) throughout: it never gains focus and never blocks a
-     click on whatever real element happens to sit underneath it. -->
+<!-- Hero entrance overlay, launched by script.js once layout is ready.
+     The tiny first-paint curtain in <head> prevents an initial Homepage
+     flash before this late-parsed overlay can be displayed. The curtain
+     is released only after the original animations are constructed.
+     First-visit/session, reduced-motion, and failure fallbacks are
+     preserved. aria-hidden and pointer-events:none remain unchanged. -->
 <div class="hero-intro" id="heroIntro" aria-hidden="true" hidden>
   <div class="hero-intro__backdrop"></div>
   <div class="hero-intro__grid"></div>
