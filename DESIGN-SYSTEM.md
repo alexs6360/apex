@@ -422,11 +422,25 @@ meta description's stray "estimate" was corrected to "inspection"; a
 `preview-noindex.js` edge function now sets `X-Robots-Tag: noindex, nofollow`
 on non-production deploy contexts only (production and the existing
 coming-soon gate are untouched — see `netlify.toml`); `styles.css`/`script.js`
-(the only two assets with a build-time content-hash query string) now get
-`Cache-Control: public, max-age=31536000, immutable` via a new root-level
-`_headers` file — every other asset (manually-versioned or unversioned CSS/JS,
-all images/video) was deliberately left alone, since long-lived caching on a
+(the only two assets with a build-time content-hash query string) get
+`Cache-Control: public, max-age=31536000, immutable`, applied only when the
+request's own `?v=` matches that hash's exact shape and the response is a
+plain 200 — every other asset (manually-versioned or unversioned CSS/JS, all
+images/video) was deliberately left alone, since long-lived caching on a
 swappable, non-hash-versioned URL would serve stale content indefinitely.
+
+**Correction (same day):** that Cache-Control header is set directly inside
+`preview-noindex.js`, not via the root `_headers` file originally shipped
+with this pass. Root cause, confirmed live: both edge functions in
+`netlify.toml` match `path = "/*"`, and Netlify's own docs are explicit that
+custom headers never apply to a URL "handled by... an edge function" —
+confirmed twice by deploy, including with a `_headers` file stripped to zero
+comments, which still produced "No header rules processed." `_headers`
+itself is kept in the repo as a documentation-only explanation of this,
+not as active config — see its own comment for the full story. If a future
+change ever narrows either edge function's path match so some asset is no
+longer edge-function-handled, a `_headers` rule for it will work immediately.
+
 LocalBusiness structured data remains an intentionally deferred follow-up
 until real business details are confirmed — not implemented here.
 

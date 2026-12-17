@@ -1,61 +1,49 @@
-# Static-asset caching (quality-audit fix). Netlify's own default for
-# every file not covered here — Cache-Control: public, max-age=0,
-# must-revalidate — was confirmed (curl -I, live) applying uniformly to
-# every asset type on this site: HTML, CSS, JS, images, and the 5MB
-# Hero video alike. Confirmed too that the CDN edge doesn't reliably
-# honor conditional revalidation (a direct curl with a matching
-# If-None-Match still returned a full 200, not 304), so in practice
-# that default means a repeat visitor re-downloads everything, every
-# time, with no caching benefit at all.
+# THIS FILE IS CURRENTLY INERT — read this before adding a rule to it.
 #
-# The two rules below are scoped deliberately narrow, not a blanket
-# override, because not every asset on this site is safe to cache
-# long-lived: styles.css and script.js are the ONLY two files loaded
-# through a query string this project computes automatically, as a
-# content hash, at build time (ASSET_VER in tools/netlify-build.sh —
-# sha256 of both files' concatenated content, first 8 chars, baked
-# into every HTML page's own <link>/<script> tag as ?v=<hash>). A
-# future edit to either file is guaranteed to produce a different
-# hash, which is a URL neither this CDN nor any visitor's browser has
-# ever cached before — so caching the exact querystring'd URL forever
-# is safe by construction, not an assumption: the only way a given
-# ?v=<hash> URL's content can ever change is to also change its own
-# URL. Netlify's own deploy model backs this further — a new deploy
-# invalidates Netlify's edge cache for every path immediately,
-# independent of whatever Cache-Control says, so this header only
-# ever governs BROWSER (and any downstream proxy) caching, never
-# risks Netlify itself serving a stale deploy.
+# Both edge functions declared in netlify.toml (coming-soon-gate and
+# preview-noindex) are matched to path "/*", which means EVERY request
+# on this site is "handled by" an edge function. Netlify's own docs
+# state plainly that custom headers do not apply to a URL handled by a
+# function or edge function: "In those cases, the site being proxied
+# to or the function should return any required headers instead."
+# Confirmed live, twice: a deploy summary with this exact file present
+# and syntactically valid (even stripped down to zero comments, as a
+# test) still reported "No header rules processed," and curl against
+# the live preview URL showed Netlify's bare default Cache-Control on
+# every asset, with no change from either test. As long as those two
+# edge functions exist and match "/*", nothing in this file can ever
+# take effect, for any path, not just the two below — so don't spend
+# time debugging a new rule's syntax here before checking that first.
 #
-# Every other asset type on this site does NOT have that same
-# guarantee, and is deliberately left alone here, at this default
-# (must-revalidate), on purpose:
-#   - storm-history.css / storm-weather.css carry a version query
-#     string too, but a HAND-bumped one ("bump it... whenever this
-#     file changes" — see the top of styles.css) rather than a
-#     computed hash; a missed bump would silently mean long-lived
-#     immutable caching serving stale CSS indefinitely, which is
-#     exactly the risk this pass is here to avoid, not introduce.
-#   - home-storm-search.js, storm-autocomplete.js, storm-events.js,
-#     storm-grid.js, storm-history.js all load by a bare path with NO
-#     version string at all — genuinely unversioned, confirmed by
-#     grepping every HTML page's own <script src> for one.
-#   - /images/* and /videos/* are real, unversioned file paths a
-#     future project photo or clip could be swapped in at in place —
-#     long immutable caching here would mean a repeat visitor keeps
-#     seeing the OLD file for up to a year after a real swap. Left at
-#     the site's existing default rather than touched at all in this
-#     pass, since a moderate-but-real cache window here still needs
-#     the same "won't go stale if swapped" guarantee the two rules
-#     below have and this pass didn't invent a substitute for that.
+# The two rules this file used to carry (Cache-Control:
+# public, max-age=31536000, immutable for /styles.css and /script.js)
+# now live in code instead: see
+# netlify/edge-functions/preview-noindex.js, which sets that header
+# directly on the response, exactly as Netlify's docs recommend for
+# this situation. That function's own comment carries the full
+# reasoning for which two files qualify and why every other asset on
+# this site is deliberately left out — summarized here for when you're
+# looking at this file specifically, not that one:
 #
-# The gallery's own preload + placeholder fix (script.js /
-# .recent-work-modal-stage) is unrelated to and unaffected by any of
-# this — it already works regardless of what Cache-Control says, since
-# it only ever depends on the request completing once, not on the
-# browser's HTTP cache reusing it a second time.
-
-/styles.css
-  Cache-Control: public, max-age=31536000, immutable
-
-/script.js
-  Cache-Control: public, max-age=31536000, immutable
+#   styles.css and script.js are the ONLY two files loaded through a
+#   query string this project computes automatically, as a content
+#   hash, at build time (ASSET_VER in tools/netlify-build.sh — sha256
+#   of both files' concatenated content, first 8 chars, baked into
+#   every HTML page's own <link>/<script> tag as ?v=<hash>). A future
+#   edit to either file is guaranteed to produce a different hash,
+#   which is a URL neither this CDN nor any visitor's browser has ever
+#   cached before — so caching the exact querystring'd URL forever is
+#   safe by construction. Every other asset on this site does NOT have
+#   that same guarantee and is deliberately left at Netlify's default:
+#   storm-history.css/storm-weather.css are hand-bumped (a missed bump
+#   would silently serve stale CSS forever); the storm-*.js files and
+#   every page's own HTML carry no version string at all; /images/*
+#   and /videos/* are real paths a future project photo could be
+#   swapped into in place.
+#
+# If a future change ever narrows those edge functions' own path match
+# (an excludedPath for specific static files, for instance) such that
+# some path is no longer "handled by" either one, a rule for that path
+# CAN go here and will work immediately — this file itself was never
+# the problem, only the catch-all routing in netlify.toml. Until then,
+# treat this file as documentation of that fact, not as active config.
