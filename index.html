@@ -3,13 +3,21 @@
 <head>
 <meta charset="utf-8">
 <title>Apex Exteriors — Roofing & Gutters | Southwest TN & Northwest MS</title>
-<meta name="description" content="Apex Exteriors provides roofing and gutter installation, repair, and storm damage service across Southwest Tennessee and Northwest Mississippi. Free estimates.">
+<meta name="description" content="Apex Exteriors provides roofing and gutter installation, repair, and storm damage service across Southwest Tennessee and Northwest Mississippi. Free inspections.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Apex Exteriors — Roofing & Gutters">
 <meta property="og:description" content="Elevating your home's exterior. Roofing and gutter installation, repair, and storm damage service across Southwest Tennessee and Northwest Mississippi.">
 <meta property="og:image" content="https://apexexteriorsmidsouth.com/images/og-image.png">
 <meta property="og:url" content="https://apexexteriorsmidsouth.com">
+<!-- Verified before adding: curl -I https://apexexteriorsmidsouth.com
+     returns 200 and resolves to the trailing-slash root
+     (https://apexexteriorsmidsouth.com/), which is what this points
+     at — the real, live production domain, not a guess. Quality-audit
+     fix: this page previously had no canonical tag at all, on either
+     the production domain or the preview branch-deploy mirror that
+     serves this same file. -->
+<link rel="canonical" href="https://apexexteriorsmidsouth.com/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Apex Exteriors — Roofing & Gutters">
 <meta name="twitter:description" content="Elevating your home's exterior. Roofing and gutter installation, repair, and storm damage service across Southwest Tennessee and Northwest Mississippi.">
@@ -491,7 +499,7 @@
             <p class="lede rv-lede">After managing operations for a major regional roofing contractor, he founded Apex Exteriors to raise the standard&mdash;delivering competitive, honest pricing without ever compromising on elite material systems, precision installation, or an entirely transparent customer experience.</p>
           </div>
           <div class="founder-ctas">
-            <a class="btn btn-solid btn-sans" href="#estimate"><span class="tri"></span><span class="btn-label">Request A Free Estimate</span></a>
+            <a class="btn btn-solid btn-sans" href="#estimate"><span class="tri"></span><span class="btn-label">Get A Free Inspection</span></a>
             <a class="btn btn-outline btn-sans btn-outline--on-light" href="tel:__PHONE_TEL__"><span class="tri"></span>Call __PHONE_DISPLAY__</a>
           </div>
         </div>

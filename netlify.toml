@@ -14,3 +14,16 @@
   path = "/*"
   excludedPath = ["/.netlify/*"]
   function = "coming-soon-gate"
+
+# Preview/branch-deploy noindex guard — see
+# netlify/edge-functions/preview-noindex.js. A second, independent
+# edge function on the same path rather than logic folded into the
+# gate above: this one only ever adds a response header and only on
+# non-production deploys, the gate only ever redirects and only on
+# production — zero overlap, so there's no reason to entangle them in
+# one file. Netlify chains multiple edge functions declared on
+# overlapping paths in file order, each via its own context.next().
+[[edge_functions]]
+  path = "/*"
+  excludedPath = ["/.netlify/*"]
+  function = "preview-noindex"

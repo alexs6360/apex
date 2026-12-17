@@ -92,10 +92,10 @@ on the right):
 ```css
 .{section}-top { display:flex; justify-content:space-between; align-items:center; gap:16px;
   flex-wrap:wrap; margin-bottom:24-32px; font-family:var(--font-body); font-size:11px;
-  font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--signal) /* or #fff on photo backgrounds */; }
+  font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#000 (light surface) or var(--signal) (on photo/dark backgrounds, where it's large enough or backed by enough contrast to pass — never on a light surface, see §13); }
 .{section}-top__brand { display:flex; align-items:center; }
-.{section}-top__bar { display:inline-block; width:28px; height:2px; background:var(--signal); margin-right:12px; }
-.{section}-top__code { color: var(--signal) or #000 /* match contrast to surface */; }
+.{section}-top__bar { display:inline-block; width:28px; height:2px; background:var(--signal); margin-right:12px; /* bar itself stays orange — it's a decorative, non-text accent, not subject to text-contrast rules */ }
+.{section}-top__code { color: #000 (light surface) or var(--signal) (dark/photo); }
 .{section}-top__loc { color: #4b5563 (light) or rgba(255,255,255,.75) (dark); }
 ```
 
@@ -104,6 +104,14 @@ flex container trims ordinary leading/trailing whitespace from its anonymous
 text nodes, silently collapsing the gap around a plain slash. This bit us
 twice (Services, then Area) before being documented here — don't reintroduce
 it on a new page.
+
+**Second known gotcha (fixed 2026-12-16, see §13)**: `--signal` (#ff8200) is
+~2.49:1 against white — it fails WCAG AA for small text on a light surface.
+`.founder-top` and `.contact-top` both shipped with `color:var(--signal)` and
+had to be corrected to `#000`. The *decorative* `__bar` accent is unaffected
+(non-text, no contrast requirement) — only the text color changed. When
+building a new page's section-top on a light surface, start from `#000`, not
+`var(--signal)`.
 
 ---
 
@@ -360,6 +368,67 @@ behind it needs it.
 9. Don't invent a second glassmorphism blur recipe — reuse the nav's.
 10. Don't lower the 1199px nav breakpoint without re-measuring real content
     width at that tier.
+
+---
+
+## 13. Accessibility & responsive corrections (quality-audit pass, 2026-12-16)
+
+A read-only audit of the APPROVED FINAL Homepage found four small-text
+contrast failures, one high-priority Hero line-wrap bug, and two
+non-text-contrast focus-outline gaps. All were corrected as a targeted
+technical/accessibility pass — no section composition, copy, layout, or
+animation was changed. Verified live via `getComputedStyle` + the real WCAG
+contrast formula, not estimated.
+
+**Contrast fixes — all reused an existing token/value already proven
+elsewhere, per the "no fifth color" rule in §1:**
+
+| Element | Was | Now | Verified ratio | Precedent reused |
+|---|---|---|---|---|
+| `.founder-top` text | `var(--signal)` (~2.49:1) | `#000000` | 21:1 | matches `.contact-top__code`'s existing black |
+| `.contact-top` text | `var(--signal)` (~2.49:1) | `#000000` | 21:1 | same |
+| `.symptom-modal-eyebrow` | unset (inherited ~2.49:1) | `#414b53` | 8.91:1 | matches `.form-card-eyebrow`'s existing value |
+| `.contact-side h2 .accent` ("answers.") | `var(--signal)` (~2.49:1) | `var(--signal-dim)` (#D96F00) | 3.39:1 (passes AA large-text, 45.9px/700) | `--signal-dim` already existed as a hover token (§1) — reused, not invented |
+
+`.founder-top__bar` / `.contact-top__bar` (the decorative 2px accent bars)
+were deliberately left on `var(--signal)` — they're non-text, not subject to
+the 4.5:1/3:1 text-contrast rules. See §3's second gotcha for the general
+rule this establishes for future pages.
+
+**Focus-visible outlines (WCAG 1.4.11 non-text contrast, 3:1 minimum):** two
+buttons on light surfaces (`.founder-ctas .btn`, `.form-card .form-submit`)
+had a `:focus-visible` outline color that also failed on white. Both now use
+`outline-color: var(--signal-dim)` — same token as the headline fix above,
+confirmed live as `color(srgb 0.85 0.433333 0)` on focus.
+
+**Hero headline line-wrap (high-priority visual fix):** `.hero h1`'s
+`clamp()` ceiling was `4.2rem`, which let the second line ("Home's
+Exterior") split onto a third line at wide-but-not-max desktop widths
+(measured wrap range: clean at 1347px/1410px, wrapped to 3 lines at
+1425px–1920px+, against the column's 495px cap). Ceiling lowered to `4rem` —
+the *same* ceiling the short-viewport tier already used elsewhere in this
+rule, not a new value. Re-verified post-fix at 1347/1410/1425/1440/1600/1920px
+desktop and 390/414/768/834/1024/1180px tablet/mobile: exactly two lines at
+every width, original 650ms/180ms staggered line-reveal animation, logo
+entrance, video sizing, and form untouched.
+
+**Founder CTA label:** the one inconsistent button (`Request A Free
+Estimate`) now reads `Get A Free Inspection`, matching every other CTA on the
+page. `href="#estimate"` and all behavior unchanged.
+
+**Launch-readiness (non-visual):** a production `<link rel="canonical">` was
+added (verified against the live, resolving production domain first); the
+meta description's stray "estimate" was corrected to "inspection"; a
+`preview-noindex.js` edge function now sets `X-Robots-Tag: noindex, nofollow`
+on non-production deploy contexts only (production and the existing
+coming-soon gate are untouched — see `netlify.toml`); `styles.css`/`script.js`
+(the only two assets with a build-time content-hash query string) now get
+`Cache-Control: public, max-age=31536000, immutable` via a new root-level
+`_headers` file — every other asset (manually-versioned or unversioned CSS/JS,
+all images/video) was deliberately left alone, since long-lived caching on a
+swappable, non-hash-versioned URL would serve stale content indefinitely.
+LocalBusiness structured data remains an intentionally deferred follow-up
+until real business details are confirmed — not implemented here.
 
 ---
 
