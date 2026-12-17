@@ -3131,6 +3131,24 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   align-items: center;
   justify-content: center;
   padding: 16px clamp(50px, 7vw, 90px);
+  /* Same #1b1b1b already used for .recent-work-modal-thumb below, not
+     a new color: a visible placeholder for the real gap between the
+     modal opening and its first photo finishing loading. On first
+     open specifically, .recent-work-modal-photo has no previous frame
+     to keep showing while the new src loads (unlike stepping between
+     photos in an already-open modal, where the browser holds the
+     prior image until the next one is ready) — confirmed live that
+     src returns naturalWidth:0/complete:false for a measurable stretch
+     immediately after open. This container reliably fills real space
+     the instant the dialog un-hides (flex:1 1 auto against the
+     dialog's own 100dvh), regardless of whether the <img> itself has
+     resolved any intrinsic size yet — unlike backgrounding the <img>
+     directly, which can stay invisible until it has dimensions to
+     paint into. Sits behind object-fit:contain's own letterboxing too,
+     so this only reads as a hair lighter than the backdrop's pure
+     black in the gutters beside non-square photos once loaded — not a
+     visual change worth calling a redesign. */
+  background: #1b1b1b;
 }
 .recent-work-modal-photo {
   max-width: 100%;
