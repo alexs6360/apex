@@ -61,6 +61,14 @@ deliberately removed sitewide (see the comment at the top of `styles.css`).
 heading unless the heading is hand-broken into manual line spans already
 (like the Hero's).
 
+**Micro-label tiers** (component-consistency pass, 2026-12-19) — see §3 for
+the full writeup. In short: a small-caps label introducing a block of content
+is `font-size:11px; font-weight:700; letter-spacing:0.14em` ("Utility
+Kicker"); a small-caps label captioning one photo/item within a gallery is
+`font-size:10px; font-weight:700; letter-spacing:0.14em` ("Gallery Caption").
+Both keep `text-transform:uppercase` and whatever color/margin/layout its own
+context needs — only size/weight/spacing are shared.
+
 ---
 
 ## 3. The eyebrow / section-top-bar device
@@ -112,6 +120,45 @@ had to be corrected to `#000`. The *decorative* `__bar` accent is unaffected
 (non-text, no contrast requirement) — only the text color changed. When
 building a new page's section-top on a light surface, start from `#000`, not
 `var(--signal)`.
+
+**C. Micro-label tiers** (component-consistency pass, 2026-12-19) — a third,
+smaller device, for a one-off label that isn't a full `.eyebrow` or
+`.{section}-top` bar. Before this pass, nine of these existed across the
+Homepage, each with its own independently hand-picked font-size/weight/
+letter-spacing — no two identical. Consolidated into two shared rules (near
+`.eyebrow` in `styles.css`); each consumer keeps only its own color + layout
+properties (margin/gap/display), never its own size/weight/spacing:
+
+```css
+/* Tier 1 — "Utility Kicker": introduces a block of content (a card, a
+   sub-section). */
+.founder-kicker, .area-dir-label, .form-card-eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+}
+
+/* Tier 2 — "Gallery Caption": captions one photo/project within a
+   gallery/modal — one size down from Tier 1, matching its narrower,
+   per-item role. */
+.recent-work-modal-label, .featured-work__category, .featured-work__eyebrow-r {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+}
+```
+
+**Deliberately NOT folded into either tier** — different roles, not missed
+drift:
+- **`.form-card-overline`** ("Start Here" / "Required *") — a single-use
+  divider *inside* the form card, not a repeated label; forcing a one-off
+  into a shared tier just to reduce the count would be the wrong kind of
+  consistency.
+- **`.hero .badge`** (the "Memphis · Germantown · ..." location line) — part
+  of the Hero's own self-contained visual language, which is locked
+  (`CLAUDE.md`); not touched by this or any future consistency pass without a
+  direct instruction to open the Hero back up.
+
+When a new page needs a small-caps label and it's introducing a block of
+content, reach for Tier 1 first; if it's captioning one item in a gallery,
+reach for Tier 2. Don't hand-pick a third set of numbers unless the role is
+genuinely neither of these.
 
 ---
 
@@ -223,14 +270,46 @@ Two separate button families — don't cross-wire them.
 modifiers exist for size/transparency). Don't reuse `.pill` for ordinary
 in-page CTAs — that's `.btn`'s job.
 
+**Control radius token: `2px`.** Every rectangular button/control on the
+Homepage — `.btn`, `.pill`, `.symptom-modal-submit`, and (as of the
+component-consistency pass, 2026-12-19) `.service-cta` — uses `border-radius:
+2px`. This is a real, binding standard now, not a coincidence: a new button
+component must use `2px` unless it has a documented, specific reason not to
+(the only such exception on the Homepage is `.storm-radar-pause` at `7px`,
+matching the Phase-2-reference radar frame it sits inside — see §13).
+
+**`.service-cta`** (Services' "Get a Free Inspection" button) was `5px`
+before the consistency pass — brought to `2px` to match this standard. Height,
+padding, font-size/weight, uppercase casing, and its white hover/focus fill
+are unchanged; only the radius and a new focus-visible outline changed. That
+outline uses `var(--signal-dim)`, not `.btn`'s own `var(--signal)` — because
+`.service-cta`'s fill turns white on focus (unlike `.btn-solid`, which only
+brightens), so the ring has to pass contrast against a white fill, not just a
+dark section. Confirmed live: 3.39:1.
+
 ---
 
 ## 7. Layout rhythm
 
-- **`.section-pad`**: flat `116px` top/bottom padding — the sitewide standard.
-  A section with its own hero-style content (Area's photo stage, Contact's
-  form) may override this locally, but default to `.section-pad` first and
-  only deviate with a documented reason.
+- **Section vertical padding is NOT a single shared value.** `.section-pad`
+  (`padding-block: 116px`) is still declared in `styles.css` and still on
+  Founder/Area/Contact's own `class` lists in `index.html`, but a later
+  page-rhythm pass gave each of those three its own, different, deliberate
+  override — `.section-pad`'s 116px has not actually applied to any of them
+  for some time, and the comment that used to claim otherwise was corrected
+  (component-consistency pass, 2026-12-19). The three *actual*, current,
+  approved values:
+  - **Founder**: flat `46px` top/bottom. Documented in its own rule as "a
+    statement, not a chapter" — deliberately tighter than its neighbors.
+  - **Service Area**: `clamp(28px, 4vw, 56px)`.
+  - **Contact**: `clamp(40px, 5vw, 72px)`.
+  None of these three match each other, and that's confirmed intentional
+  (not an oversight to fix) — don't "correct" them to agree with each other
+  or with `.section-pad`'s 116px. When building a new page's section, start
+  from whichever of these three reads closest to that section's own content
+  density, or from `.section-pad`'s 116px if the section has no reason to
+  deviate — but if you do deviate, leave a comment saying why, the same way
+  Founder's rule does, so the next audit doesn't have to reverse-engineer it.
 - **Dark/light alternation**: the Homepage's approved rhythm is Hero(dark) →
   Storm Check(dark) → Featured Work(dark) → Services(dark) → Founder(light) →
   Service Area(dark) → Contact(light) → Footer(dark). Four dark sections in a
@@ -278,6 +357,33 @@ card-form, modal forms):
   (`action="/thanks"`, verified to return 200) — a missing `action` silently
   reloads the current page with no confirmation on success. Check this on any
   new form before shipping it.
+
+**Field radius token: `4px`.** This is already the base `.field input/select/
+textarea` rule's own declared value — not a new number. Contact's form card
+had drifted to `7px` with no comment explaining why (component-consistency
+pass, 2026-12-19: reconciled back to the shared `4px` by removing the
+override rather than re-declaring it). A new page's boxed text field should
+simply never declare its own `border-radius` and let it inherit `4px`.
+
+**Two documented exceptions — do not "fix" these to 4px:**
+- **Hero's fields (`.hero .field`, `8px`)** — matches `.hero .chips span`'s
+  own `8px`, forming one self-consistent "glass" sub-system local to the
+  Hero. The Hero is locked (`CLAUDE.md`); this radius is part of that.
+- **Modal underline fields (`.symptom-modal-form .field input`, `0px`)** — a
+  deliberate underline style (`border-bottom` only, no box) where a corner
+  radius has nothing to apply to. Its focus state is the border-bottom itself
+  widening and changing color (`var(--signal-dim)`, not `--signal` — see
+  below), not an outline.
+
+**Focus-indicator color, as a rule going forward**: any focus indicator
+(outline *or* border-color change) on a light/white surface must use
+`var(--signal-dim)`, never raw `var(--signal)` — raw signal measures
+~2.49:1 against white and fails WCAG 1.4.11's 3:1 non-text minimum. This
+already governs `.founder-ctas .btn`, `.form-card .form-submit`, and (as of
+2026-12-19) `.service-cta` and the symptom modal's underline field. On a dark
+surface, raw `--signal` is fine and is what `.btn`'s own default
+`:focus-visible` rule uses — don't swap it to `--signal-dim` sitewide, only
+on light/white-surface indicators.
 
 ---
 
@@ -368,6 +474,23 @@ behind it needs it.
 9. Don't invent a second glassmorphism blur recipe — reuse the nav's.
 10. Don't lower the 1199px nav breakpoint without re-measuring real content
     width at that tier.
+11. Don't give a new rectangular button its own `border-radius` — it's `2px`
+    (§6), full stop, unless it has a documented reason like
+    `.storm-radar-pause`'s.
+12. Don't give a new boxed text field its own `border-radius` — it's `4px`
+    (§8) via the shared `.field` rule; just don't declare one.
+13. Don't hand-pick a new font-size/weight/letter-spacing for a small-caps
+    label — it's Tier 1 or Tier 2 (§3C), unless the role is genuinely neither.
+14. Don't use raw `var(--signal)` for a focus indicator (outline or
+    border-color) on a light/white surface — it's `var(--signal-dim)` (§8).
+15. **The general rule behind 11-14**: before writing a new rule for a
+    button, field, or label, check whether an existing shared pattern already
+    does that job. Reusing it is not optional polish — a new one-off is a
+    design-system violation on this project, the same as introducing a 5th
+    color would be. This is why the Homepage needed a dedicated
+    consistency pass (§14) after shipping "approved" — nothing here was a
+    visual mistake, it was N independent, reasonable-looking decisions with
+    no shared source of truth behind any of them.
 
 ---
 
@@ -443,6 +566,75 @@ longer edge-function-handled, a `_headers` rule for it will work immediately.
 
 LocalBusiness structured data remains an intentionally deferred follow-up
 until real business details are confirmed — not implemented here.
+
+---
+
+## 14. Component-consistency pass (2026-12-19)
+
+A full component-by-component audit (every button, field, label, panel, and
+shadow across all eight Homepage sections, verified with live computed
+styles at multiple breakpoints, not just read from source) found a handful
+of components that had each independently drifted off an existing shared
+standard — not a design problem, a *reuse* problem. Fixed, all covered above
+in their own sections:
+
+- `.service-cta` radius `5px → 2px` + new accessible focus-visible outline (§6).
+- Contact form fields `7px → 4px`, reconciled to the existing shared default,
+  not a new value (§8).
+- Two new shared micro-label tiers replacing nine independent one-offs (§3C).
+- `.section-pad`'s comment corrected — it no longer applies to
+  Founder/Area/Contact, each of which has its own real, intentional value
+  (§7).
+- Modal field focus-indicator color `var(--signal)` → `var(--signal-dim)`
+  (§8) — the same contrast failure already fixed on every outline-based
+  focus indicator in the prior pass (§13), just implemented as a border
+  instead, which is why it wasn't caught then.
+- `.badge-card` removed — confirmed, repo-wide (every `.html` file, not just
+  the Homepage), zero usage. `.badge-grid` (declared immediately above it)
+  also appears unused but was left alone, out of scope for this pass.
+
+**Explicitly reviewed and left unchanged** (confirmed intentional, not
+drift — see each section above for why): Hero's `8px` field radius, the
+modal's `0px` underline field, `.founder-ctas .btn`'s uppercase treatment,
+`.storm-radar-panel`'s `18px` radius, `.hero .badge`, `.form-card-overline`,
+Founder/Area/Contact's three different (and mutually different) section
+paddings.
+
+**Shadows/glass**: reviewed every `box-shadow`/`backdrop-filter` recipe on
+the Homepage (8 distinct shadow recipes, blur values from 6px to 14px). None
+were changed — each sits in a different context (light card vs. dark photo
+panel vs. modal overlay vs. small dropdown) with a plausibly deliberate
+difference in strength, and none were similar enough to merge without a real
+risk of visibly flattening one of them. No shared elevation token was
+introduced this pass; if a future page needs a shadow for a new panel,
+reach for whichever of the existing 8 recipes is already used on the most
+visually-similar existing panel, rather than inventing a 9th.
+
+### Component consistency checklist (use this before shipping any new page)
+
+Before marking a new interior page (Roof System, How It Works, Why Us,
+Storm History, Service Area hub, a city page, etc.) ready for review:
+
+- [ ] Every rectangular button uses `border-radius: 2px` (§6), or has a
+      one-line comment explaining why not.
+- [ ] Every boxed text input/select/textarea uses `border-radius: 4px`
+      (§8) — i.e., declares no `border-radius` of its own at all.
+- [ ] Every focus indicator (outline or border-color) on a light/white
+      surface uses `var(--signal-dim)`, confirmed live via
+      `getComputedStyle`, not assumed from the CSS alone.
+- [ ] Every small-caps label is `.eyebrow`, a `.{section}-top` bar, Tier 1
+      "Utility Kicker," or Tier 2 "Gallery Caption" (§3) — not a new
+      hand-picked font-size/weight/letter-spacing combination.
+- [ ] Any new section's vertical padding either uses `.section-pad` as-is,
+      or has a comment explaining its own value the way Founder/Area/
+      Contact's do (§7).
+- [ ] Any new panel's shadow/blur reuses the closest existing recipe (above)
+      rather than inventing a new one, unless the visual context is
+      genuinely different.
+- [ ] Spot-check computed styles (not just source) for at least one instance
+      of every repeated component family — two elements sharing a class name
+      is not proof they render identically once per-section overrides are
+      considered.
 
 ---
 

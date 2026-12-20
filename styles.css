@@ -169,6 +169,57 @@ textarea {
   flex: none;
 }
 
+/* ============================================================
+   Shared micro-typography tiers (consistency-audit fix)
+
+   Nine small-caps "label" components across the Homepage had each
+   hand-picked their own close-but-not-identical font-size/weight/
+   letter-spacing, with no shared value behind any of them — not
+   visible drift so much as nine independent decisions that happened
+   to land near each other. These two tiers consolidate the ones that
+   share the same ROLE, by size/weight/spacing only; each consumer
+   keeps its own color (that variation is real and contextual — an
+   orange label on a dark card is not the same situation as a grey
+   label on white) plus whatever layout properties it already had
+   (margin, gap, display, etc).
+
+   Left alone, deliberately: .form-card-overline ("Start Here" —
+   single-use divider, a different role, not a repeated label) and
+   .hero .badge (Hero's own location line, locked with the rest of the
+   Hero). The already-consistent .eyebrow above and the .{section}-top
+   bar device (see DESIGN-SYSTEM.md §3) are untouched — neither was
+   part of the drift this fixes. */
+
+/* Tier 1 — "Utility Kicker": a short label introducing a block of
+   content (a card, a sub-section). Was: .founder-kicker (10/700/
+   .16em), .area-dir-label (12/800/.14em), .form-card-eyebrow (11/800/
+   .1em) — three different sizes/weights/spacings for the same job. */
+.founder-kicker,
+.area-dir-label,
+.form-card-eyebrow {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Tier 2 — "Gallery Caption": a small label identifying one photo or
+   project within a gallery/modal, not a section. Was:
+   .recent-work-modal-label (10/750/.14em), .featured-work__category
+   (11/700/.14em), .featured-work__eyebrow-r (11/700/.12em) — smaller
+   and one notch down from Tier 1, matching its narrower, per-item
+   role rather than a section-level statement. */
+.recent-work-modal-label,
+.featured-work__category,
+.featured-work__eyebrow-r {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
 h1,
 h2,
 h3 {
@@ -220,10 +271,20 @@ section {
 }
 
 .section-pad {
-  /* Flat 116px, not a clamp (homepage consistency pass): a shared
-     design token now, not a fluid value — founder/area/contact's own
-     overrides on top of this are removed too (see each rule), so
-     this is the one place the standard actually lives. */
+  /* Consistency-audit correction: this comment used to claim
+     founder/area/contact's own padding overrides were removed in
+     favor of this one shared 116px value. That's no longer true — a
+     later page-rhythm pass gave each of those three its own
+     deliberate, different padding-top/padding-bottom (46px flat for
+     Founder, a 28-56px clamp for Area, a 40-72px clamp for Contact —
+     see each section's own rule), and this value has not actually
+     applied to any of them since. Left in place rather than deleted,
+     since the class is still on all three in index.html and removing
+     the rule out from under it would be a visual no-op today but a
+     silent trap later if a section's own override is ever removed
+     without someone checking what it'd fall back to. See
+     DESIGN-SYSTEM.md's section-spacing entry for the three actual,
+     current, intentional values. */
   padding-block: 116px;
 }
 
@@ -1549,6 +1610,12 @@ html.past-hero .nav-cta__quote {
 .hero .field {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.17);
+  /* 8px is intentional (consistency-audit review, confirmed — not
+     drift): it matches .hero .chips span's own 8px, so this and the
+     chips form one self-consistent glass sub-system that's local to
+     the Hero. The sitewide field standard elsewhere is 4px; Hero's
+     dark glass fields are a documented exception to it, not an
+     oversight, and the Hero is locked (CLAUDE.md) regardless. */
   border-radius: 8px;
   padding: 5px 13px 6px;
   /* The base .field rule (below, for the stacked contact-form fields) sets
@@ -2310,7 +2377,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 
 /* Shared CTA — "Get a Free Inspection" (button, opens the lead modal)
    and "Ask Apex About This Service" (plain link to #estimate) both
-   use this, matching the reference's one .primary-link treatment. */
+   use this, matching the reference's one .primary-link treatment.
+   Radius 2px (consistency-audit fix, was 5px): matches .btn/.pill/
+   .symptom-modal-submit — this button does the identical job as
+   those, so it now shares their corner geometry too. Height, padding,
+   font-size/weight, uppercase, and the white hover/focus fill are all
+   untouched — that visual emphasis is intentional, not drift. */
 .service-cta {
   display: flex;
   align-items: center;
@@ -2326,7 +2398,7 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   letter-spacing: 0.02em;
   text-transform: uppercase;
   border: 1px solid var(--signal);
-  border-radius: 5px;
+  border-radius: 2px;
   min-height: 51px;
   cursor: pointer;
   text-decoration: none;
@@ -2338,6 +2410,20 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   background: #ffffff;
   border-color: #ffffff;
   transform: translateY(-1px);
+}
+
+/* Consistency-audit fix: this button had no custom focus-visible
+   outline at all — keyboard focus fell through to the browser's bare
+   default ring (confirmed live: 1px auto rgb(0,95,204), Chrome's own
+   blue). --signal-dim, not raw --signal: the rule above turns this
+   button's own fill white on focus, so the ring needs to read against
+   a white fill as much as against the dark section behind it — raw
+   --signal measures 2.49:1 on white (the same failure already fixed
+   everywhere else on this page), --signal-dim measures ~3.37:1 and
+   passes on both. */
+.service-cta:focus-visible {
+  outline: 2px solid var(--signal-dim);
+  outline-offset: 3px;
 }
 
 .service-panel__utility {
@@ -2954,6 +3040,10 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   font: inherit;
   font-size: 17px;
   padding: 0 0 9px;
+  /* 0 is correct, not an oversight (consistency-audit review): this is
+     a deliberate underline field, border-bottom only, no box — a
+     corner radius has nothing to round. Left at 0 rather than removed,
+     so it's explicit that this was checked, not forgotten. */
   border-radius: 0;
   transition: border-color 0.2s var(--hx-ease), border-width 0.2s var(--hx-ease), padding-bottom 0.2s var(--hx-ease);
 }
@@ -2962,8 +3052,16 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   color: rgba(75, 85, 99, 0.6);
 }
 
+/* --signal-dim, not --signal (consistency-audit fix): this border IS
+   this field's focus indicator (see the outline:none rule below), so
+   WCAG 1.4.11's 3:1 non-text-contrast minimum applies to it the same
+   as any focus outline. Raw --signal measured 2.49:1 against this
+   modal's white background — the same failure already fixed on every
+   outline-based focus indicator elsewhere; this one used a border
+   instead of an outline, which is why it wasn't caught in that pass.
+   --signal-dim measures ~3.37:1 here and passes. */
 .symptom-modal-form .field:focus-within input {
-  border-bottom: 2px solid var(--signal);
+  border-bottom: 2px solid var(--signal-dim);
   padding-bottom: 8px;
 }
 
@@ -3116,13 +3214,11 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
 .recent-work-modal-top-text {
   min-width: 0;
 }
+/* Size/weight/spacing/case come from the shared Tier 2 "Gallery
+   Caption" rule near .eyebrow (was 750 weight, now the shared 700) —
+   this keeps only its own margin + color. */
 .recent-work-modal-label {
   margin: 0 0 4px;
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--signal);
 }
 .recent-work-modal-title {
@@ -3311,30 +3407,11 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   }
 }
 
-.badge-card {
-  /* A subtle border, not a lighter fill — the section is already white,
-     so a lighter card background would have nothing to read against. */
-  background: transparent;
-  border: 1px solid rgba(75, 85, 99, 0.25);
-  border-radius: 4px;
-  padding: clamp(1.5rem, 2.5vw, 2rem);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-}
-
-.badge-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--signal);
-  box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.2);
-}
-
-.badge-card h3 {
-  font-size: 1.05rem;
-  margin: 0.75rem 0 0.5rem;
-}
-
-.badge-card p {
-  color: #4b5563;
-}
+/* .badge-card removed (consistency-audit cleanup): confirmed unused
+   repo-wide — no .html file anywhere in the project referenced it,
+   not just the Homepage. .badge-grid above is still declared but also
+   appears unused; left alone since only .badge-card was in scope for
+   removal here. */
 
 .why-us-ctas {
   display: flex;
@@ -3479,13 +3556,10 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
    two-tier "MEET THE FOUNDER" / "THE STORY" hierarchy. Deliberately
    not the shared orange .eyebrow device a second time in the same
    section. */
+/* Size/weight/spacing/case come from the shared Tier 1 "Utility
+   Kicker" rule near .eyebrow — this keeps only its own margin + color. */
 .founder-kicker {
   margin: 0 0 14px;
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: #444444;
 }
 
@@ -3728,12 +3802,9 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   margin-bottom: 22px;
 }
 
+/* Size/weight/spacing/case come from the shared Tier 1 "Utility
+   Kicker" rule near .eyebrow — this keeps only its own margin + color. */
 .area-dir-label {
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--signal);
   margin: 0;
 }
@@ -4290,16 +4361,13 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   margin-bottom: 1.5rem;
 }
 
+/* Size/weight/spacing/case come from the shared Tier 1 "Utility
+   Kicker" rule near .eyebrow — this keeps its own layout + color. */
 .form-card-eyebrow {
   display: flex;
   align-items: center;
   gap: 9px;
   margin: 0 0 0.9rem;
-  font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: #414b53;
 }
 
@@ -4375,12 +4443,17 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   color: #384149;
 }
 
+/* Consistency-audit fix: no border-radius override here anymore (was
+   7px) — the shared .field input/select/textarea rule below already
+   specifies 4px, which is the site's actual standard; this form had
+   quietly drifted off it with no comment explaining why. Letting it
+   inherit instead of re-declaring keeps this one place from drifting
+   again on its own. */
 .form-card .field input,
 .form-card .field select,
 .form-card .field textarea {
   background: #fafbf9;
   border-color: rgba(75, 85, 99, 0.22);
-  border-radius: 7px;
 }
 
 .form-card .field input:focus,
@@ -5846,14 +5919,12 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   object-fit: contain;
   object-position: right center;
 }
+/* Size/weight/spacing/case come from the shared Tier 2 "Gallery
+   Caption" rule near .eyebrow (was 11px/.12em, now the shared 10px/
+   .14em) — this keeps only its own margin + color. */
 .featured-work__eyebrow-r {
   margin: 11px 0 0;
   color: rgba(255, 255, 255, 0.55);
-  font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 .featured-work__headline {
   font-family: var(--font-display);
@@ -5952,13 +6023,11 @@ body.go .hero .band       { animation-name: apexCardY, apexCardO; }
   opacity: 0;
   transform: translateY(9px);
 }
+/* Size/weight/spacing/case come from the shared Tier 2 "Gallery
+   Caption" rule near .eyebrow (was 11px, now the shared 10px) — this
+   keeps only its own margin + color. */
 .featured-work__category {
   margin: 0;
-  font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--signal);
 }
 .featured-work__title {
