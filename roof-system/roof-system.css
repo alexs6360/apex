@@ -85,20 +85,19 @@
   z-index: 0;
 }
 
-/* Fades out before the hero's bottom edge so the pattern dissolves rather
-   than cutting off hard against the next section. */
-.rs-hero-grid {
-  position: absolute;
-  inset: 0;
-  /* Raised back to 0.07 — 0.05 was reported still too hard to see live.
-     The 55%-100% fade below also means the visible top portion is
-     carrying the full weight of that opacity alone, since the bottom
-     half fades toward nothing regardless of the base value. */
-  background-image:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07) 0px, rgba(255, 255, 255, 0.07) 1px, transparent 1px, transparent 80px),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0px, rgba(255, 255, 255, 0.07) 1px, transparent 1px, transparent 80px);
-  -webkit-mask-image: linear-gradient(to bottom, #000000 0%, #000000 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000000 0%, #000000 55%, transparent 100%);
+/* Consistency-audit fix: the bespoke 80px/0.07-opacity grid this
+   section used to draw itself is gone -- replaced in index.html with
+   the shared .apex-grid (48px, same 6% white-on-dark as the Homepage
+   hero's own .hero__grid) so this page reads as the same architectural
+   system, not a visibly coarser one-off. .rs-hero-bg's existing
+   z-index:0 already gives .apex-grid's z-index:-1 a stacking context
+   to sit behind the mark SVG in, so no isolation/position change was
+   needed on .rs-hero-bg itself. --grid-fade-pos is scoped here rather
+   than left at the shared default, matching this hero's own left-
+   weighted copy (the Homepage hero's .hero__grid fades from 25% 46%
+   for the same reason -- its own copy also sits left). */
+.rs-hero .apex-grid {
+  --grid-fade-pos: 32% 42%;
 }
 
 /* One opacity on the <svg> itself, one fill on all three paths — the
@@ -253,6 +252,18 @@
    bottom of this file for the alternation check this triggered against
    .rs-hero and .rs-intro. */
 .rs-layers {
+  /* position:relative + isolation:isolate (consistency-audit fix,
+     required for .apex-grid): without both, the grid's z-index:-1 has
+     no local stacking context to sit inside and renders completely
+     invisible rather than merely faint -- confirmed elsewhere on this
+     site (see CLAUDE.md), not assumed here. No fade modifier on the
+     grid itself (unlike the Hero's) -- deliberately uniform, so the
+     texture stays visible in the wide 1920px margins either side of
+     the explorer, not just near it. The explorer's own opaque white/
+     dark panels already sit above the grid and fully cover it where
+     they overlap, the same way any opaque content on this site does. */
+  position: relative;
+  isolation: isolate;
   background: #ffffff;
   color: #000000;
   padding-block: clamp(96px, 9vw, 120px);
