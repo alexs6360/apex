@@ -857,8 +857,14 @@
   margin-left: auto;
 }
 
+/* --signal, not --signal-dim (audit correction): this button sits on
+   the dark navigator panel, not a light surface -- raw --signal is
+   both sufficient (~7.8:1 here) and the documented standard for
+   dark-background focus indicators; --signal-dim is specifically for
+   light surfaces where raw signal's ~2.49:1 fails (see
+   DESIGN-SYSTEM.md's focus-indicator rule). */
 .rs-tour button:focus-visible {
-  outline: 2px solid var(--signal-dim);
+  outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
 
@@ -1002,8 +1008,11 @@
   transform: translate(2px, -2px);
 }
 
+/* --signal, not --signal-dim (audit correction) -- same reasoning as
+   .rs-tour button:focus-visible above: this is a dark-surface
+   indicator, where raw --signal is the documented standard. */
 .rs-layer-item:focus-visible {
-  outline: 2px solid var(--signal-dim);
+  outline: 2px solid var(--signal);
   outline-offset: -2px;
 }
 
