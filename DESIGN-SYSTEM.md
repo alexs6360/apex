@@ -610,6 +610,90 @@ introduced this pass; if a future page needs a shadow for a new panel,
 reach for whichever of the existing 8 recipes is already used on the most
 visually-similar existing panel, rather than inventing a 9th.
 
+## 15. City/interior-page patterns (Service Area hub + Memphis, 2026-12-30)
+
+Patterns below are extracted from `/service-areas/` and
+`/service-areas/memphis-tn/` specifically so a future city page (or any
+other interior page ending on a CTA-before-footer) can reuse them
+without re-deriving. None of these touch `styles.css`, `script.js`, or
+the shared `.footer`/`.area` rules — every one is scoped to the new
+page's own CSS file, the same discipline `roof-system.css` already
+follows.
+
+**Scope every hero's `.apex-grid` fade focal point.** The shared
+default (`--grid-fade-pos: 50% 42%`) is a reasonable fallback, not a
+finished value — it was never meant to be left as-is on a new hero.
+Every hero on the site scopes it toward its own headline (`.hero__grid`
+at `25% 46%`, Roof System's `.rs-hero .apex-grid` at `32% 42%`,
+`service-areas.css`'s `.sa-hero .apex-grid` at `27% 44%`, `memphis.css`'s
+`.mt-hero .apex-grid` at `24% 42%`). Pick a position roughly over where
+the copy column sits (usually left-weighted, since every hero on the
+site is left-aligned, not centered), verify live via `getComputedStyle`
+or a zoomed screenshot behind the actual headline text — not just
+"grid div is present in the markup."
+
+**Light CTA-before-footer, not a third dark section.** CLAUDE.md
+already says not to stack dark sections back-to-back; a page's own
+final CTA landing directly on the dark `.footer` is the same mistake
+one level down (two dark blocks with no transition, even though the
+footer is a separate element). Both `.contact` (Homepage) and the new
+`.sa-final-cta`/`.mt-final-cta` use the same light recipe: `background:
+#ffffff` plus a flat `rgba(0,0,0,0.03)` tint overlay, `color: #000000`,
+and a `.apex-grid--on-light` + `--fade-radial` scoped toward the
+section's own heading (`.contact .apex-grid` at `25% 68%`;
+`.sa-final-cta`/`.mt-final-cta` at `22% 55%`). Do not touch the shared
+`.footer` rule to build the transition — add a `::after` on the CTA
+section's own bottom edge instead: a `clamp(28px,4vw,48px)` band,
+`background: #000000` (the footer's own exact hex — check `.footer`'s
+current value rather than assuming), masked with
+`linear-gradient(to top, black 0%, rgba(0,0,0,.55) 30%, rgba(0,0,0,.18)
+60%, transparent 100%)`. This is the same shape Roof System's
+`.rs-cta::before` already uses for a dark-into-light seam, just run in
+the opposite direction and attached to the opposite section — reused,
+not reinvented.
+
+**FAQ sections get the light grid too, kept plain.** A section built
+entirely from body copy (no cards, no photography) still gets
+`<div class="apex-grid apex-grid--on-light" aria-hidden="true">` as its
+first child, same as `.sa-approach`/`.mt-issues` — just without
+`--fade-radial`, since a uniform 4–5% texture across a mostly-empty
+text column doesn't need a focal point the way a hero or CTA does. Omit
+the grid only on sections built around one dominant visual element that
+would fight with it (see §4's original Service Area photo-stage
+exception) — never silently, by just forgetting the div.
+
+**Inspection-dialog community indicator.** When a popup's hidden
+`condition` field is used to carry non-obvious context (a selected
+town, a specific page's fixed location), surface that same value
+visibly inside the dialog too — a small chip (`.sa-inspection-community`
+/ `.mt-inspection-community`: `rgba(255,130,0,.1)` fill, `rgba(255,130,0,.3)`
+border, 4px radius) reading "Community: **{town}, {state}**" above the
+form fields. Pair it with a dynamic address-field *placeholder* only
+("Street address in {town}, {state}") — never set the field's `.value`,
+and never remove its persistent `<label>`. The visible chip and the
+hidden `condition` field should be kept in sync by the same function
+(see `selectTown()` in `service-areas.js`) so they can't drift apart.
+
+**A third focus-outline case: controls on an orange surface.** The
+sitewide rule (§13/14: `--signal-dim` on light, raw `--signal` on
+dark/photo) assumes the surface itself is light or dark — it has no
+answer for a control sitting directly on `var(--signal)` itself (e.g.
+`.mt-ribbon`'s orange wayfinding strip), since neither orange token
+outlines visibly against an orange background. Raw `#000000` is the
+deliberate, documented exception for exactly this case — leave a
+one-line comment at the rule explaining why, the same way
+`.mt-ribbon-inner a:focus-visible` does, so it reads as a considered
+third case instead of a missed instance of the two-surface rule.
+
+**Announce filtered-list result counts.** A search/filter control that
+hides and shows items (the Service Area directory's town search +
+region tabs) should update a visually-hidden `aria-live="polite"`
+element with a plain count ("6 communities shown") on every filter
+change — separate from any visible empty-state message, which only
+covers the zero-results case. See `#townResultCount` in
+`service-areas/index.html` and the `refreshTowns()` function in
+`service-areas.js`.
+
 ### Component consistency checklist (use this before shipping any new page)
 
 Before marking a new interior page (Roof System, How It Works, Why Us,

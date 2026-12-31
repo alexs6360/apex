@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=__ASSET_VER__">
-<link rel="stylesheet" href="/service-areas/service-areas.css?v=20261230">
+<link rel="stylesheet" href="/service-areas/service-areas.css?v=20261230-2">
 </head>
 <body>
 
@@ -127,6 +127,7 @@
           <button type="button" class="sa-town" data-town="Nesbit" data-state="MS" aria-pressed="false">Nesbit<span class="sa-town-type">Community &middot; MS</span></button>
         </div>
         <p class="sa-empty" id="emptySearch" hidden>No matching community in this directory. Call us to confirm your address.</p>
+        <p class="visually-hidden" id="townResultCount" aria-live="polite"></p>
 
         <div class="sa-selection" id="selectionPanel" aria-live="polite">
           <div>
@@ -193,6 +194,7 @@
   </section>
 
   <section class="sa-faq section-pad" id="questions">
+    <div class="apex-grid apex-grid--on-light" aria-hidden="true"></div>
     <div class="wrap">
       <p class="eyebrow">Questions Homeowners Ask</p>
       <div class="sa-faq-head reveal">
@@ -210,7 +212,7 @@
         </div>
         <div class="sa-faq-item">
           <button type="button" aria-expanded="false" aria-controls="faq2">What if my community isn&rsquo;t listed?<span class="sa-faq-plus" aria-hidden="true">+</span></button>
-          <div class="sa-faq-answer" id="faq2">The directory above lists our current service communities. Call or request an inspection to confirm whether your specific address is within the service area.</div>
+          <div class="sa-faq-answer" id="faq2">The <a href="#coverage">community directory above</a> lists our current service communities. Call or request an inspection to confirm whether your specific address is within the service area.</div>
         </div>
         <div class="sa-faq-item">
           <button type="button" aria-expanded="false" aria-controls="faq3">Do you work on more than roofing?<span class="sa-faq-plus" aria-hidden="true">+</span></button>
@@ -221,7 +223,7 @@
   </section>
 
   <section class="sa-final-cta">
-    <div class="apex-grid apex-grid--fade-radial" aria-hidden="true"></div>
+    <div class="apex-grid apex-grid--on-light apex-grid--fade-radial" aria-hidden="true"></div>
     <div class="wrap sa-final-inner">
       <div class="reveal">
         <p class="eyebrow">Your Home / Your Community</p>
@@ -299,6 +301,7 @@
     <p class="sa-inspection-eyebrow">Free Roof Inspection</p>
     <h2 class="sa-inspection-title" id="saInspectionTitle">Let&rsquo;s take a closer look.</h2>
     <p class="sa-inspection-intro" id="saInspectionDescription">Tell us where to look and we&rsquo;ll call to schedule your free inspection. No obligation, no pressure.</p>
+    <p class="sa-inspection-community" id="saInspectionCommunity" aria-live="polite">Community: <strong id="saInspectionCommunityName">Memphis, TN</strong></p>
     <form id="saInspectionForm" name="apex-estimate" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="bot-field">
       <input type="hidden" name="form-name" value="apex-estimate">
       <input type="hidden" name="condition" id="saInspectionCondition" value="Service Area directory — free inspection">
@@ -306,7 +309,7 @@
       <div class="sa-inspection-fields">
         <div class="field"><label for="saInspectionName">Your name <span class="field-required" aria-hidden="true">*</span></label><input id="saInspectionName" type="text" name="name" placeholder="First and last name" autocomplete="name" required></div>
         <div class="field"><label for="saInspectionPhone">Phone number <span class="field-required" aria-hidden="true">*</span></label><input id="saInspectionPhone" type="tel" name="phone" placeholder="(901) 555-0100" autocomplete="tel" required></div>
-        <div class="field field--wide"><label for="saInspectionAddress">Property address <span class="field-required" aria-hidden="true">*</span></label><input id="saInspectionAddress" type="text" name="address" placeholder="Street address" autocomplete="street-address" required></div>
+        <div class="field field--wide"><label for="saInspectionAddress">Property address <span class="field-required" aria-hidden="true">*</span></label><input id="saInspectionAddress" type="text" name="address" placeholder="Street address in Memphis, TN" autocomplete="street-address" required></div>
       </div>
       <button class="btn btn-solid btn-sans" type="submit" style="width:100%;justify-content:space-between;margin-top:18px;">Request my free inspection <span aria-hidden="true">&#8599;</span></button>
     </form>
@@ -316,6 +319,6 @@
 </dialog>
 
 <script src="/script.js?v=__ASSET_VER__"></script>
-<script src="/service-areas/service-areas.js?v=20261230"></script>
+<script src="/service-areas/service-areas.js?v=20261230-2"></script>
 </body>
 </html>

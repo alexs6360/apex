@@ -25,6 +25,17 @@
   padding-bottom: clamp(64px, 8vw, 96px);
 }
 
+/* Scoped fade focal point (consistency-audit fix): the shared default
+   (50% 42%) centers the grid's peak roughly between the copy and the
+   finder card, leaving it nearly invisible right behind the headline.
+   Every other hero on the site scopes this toward its own left-weighted
+   copy column instead — .hero__grid at 25% 46%, Roof System's .rs-hero
+   at 32% 42% — so this one now does too, matching that family rather
+   than sitting on the unscoped default. */
+.sa-hero .apex-grid {
+  --grid-fade-pos: 27% 44%;
+}
+
 .sa-hero-photo {
   position: absolute;
   inset: 0;
@@ -598,21 +609,64 @@
   padding: 0 0 22px;
 }
 
+.sa-faq-answer a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 3px;
+}
+
 .sa-faq-item.is-open .sa-faq-answer {
   display: block;
 }
 
 /* ============================================================
-   Final CTA
+   Final CTA — refined light treatment (consistency-audit fix).
+   Was a third dark section landing directly on the dark footer with
+   no transition, reading as two stacked dark blocks (CLAUDE.md:
+   "avoid repetitive black sections back-to-back"). Every other page
+   that ends this way flips light right before the footer instead —
+   the Homepage's .contact (#ffffff + a 3% black tint, --grid-fade-pos
+   scoped to its own heading) is the closest precedent reused below,
+   not a new recipe.
    ============================================================ */
 .sa-final-cta {
+  position: relative;
   isolation: isolate;
-  background: #08090b;
-  color: #ffffff;
+  background: #ffffff;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0.03));
+  color: #000000;
   padding-block: clamp(64px, 8vw, 96px);
 }
 
+/* Scoped toward the heading column (left, roughly mid-height) rather
+   than the shared default — same device as .contact .apex-grid. */
+.sa-final-cta .apex-grid {
+  --grid-fade-pos: 22% 55%;
+}
+
+/* Deliberate seam into the dark footer immediately below, rather than
+   a flat cut from white to black. Same clamp(28px,4vw,48px) band and
+   mask shape Roof System's .rs-cta::before already uses for a dark-
+   into-light seam, just run in the other direction (fading TOWARD
+   the footer's own #000000, not away from a preceding dark section),
+   and placed on this section's own bottom edge instead of touching
+   the shared .footer rule. */
+.sa-final-cta::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(28px, 4vw, 48px);
+  pointer-events: none;
+  background: #000000;
+  -webkit-mask-image: linear-gradient(to top, black 0%, rgba(0, 0, 0, 0.55) 30%, rgba(0, 0, 0, 0.18) 60%, transparent 100%);
+  mask-image: linear-gradient(to top, black 0%, rgba(0, 0, 0, 0.55) 30%, rgba(0, 0, 0, 0.18) 60%, transparent 100%);
+}
+
 .sa-final-inner {
+  position: relative;
   display: grid;
   gap: 32px;
   align-items: end;
@@ -628,10 +682,11 @@
   font-size: clamp(2rem, 4vw, 2.9rem);
   margin: 16px 0 14px;
   max-width: 24ch;
+  color: #000000;
 }
 
 .sa-final-cta .lede {
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--slate);
   margin: 0;
 }
 
@@ -773,6 +828,30 @@ dialog.sa-inspection-modal::backdrop {
   color: var(--slate);
   margin: 0 0 20px;
   max-width: 420px;
+}
+
+/* Visible community indicator — the hidden "condition" field already
+   carries the selected town into the Netlify submission; this just
+   surfaces that same value to the visitor so the popup confirms what
+   was actually selected, without touching the address field's real
+   value (see service-areas.js). */
+.sa-inspection-community {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: rgba(255, 130, 0, 0.1);
+  border: 1px solid rgba(255, 130, 0, 0.3);
+  border-radius: 4px;
+  padding: 7px 12px;
+  margin: 0 0 18px;
+}
+
+.sa-inspection-community strong {
+  font-weight: 700;
 }
 
 .sa-inspection-fields {

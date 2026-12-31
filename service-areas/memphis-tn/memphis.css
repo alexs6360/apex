@@ -28,6 +28,14 @@
   padding-bottom: clamp(56px, 7vw, 84px);
 }
 
+/* Scoped fade focal point (consistency-audit fix) — same rationale as
+   .sa-hero .apex-grid in service-areas.css: pulled toward this hero's
+   own left-weighted headline instead of sitting on the shared, visually
+   weaker default (50% 42%). */
+.mt-hero .apex-grid {
+  --grid-fade-pos: 24% 42%;
+}
+
 .mt-hero-inner {
   position: relative;
   display: grid;
@@ -170,6 +178,14 @@
   text-underline-offset: 3px;
 }
 
+/* Deliberately raw black, not --signal or --signal-dim: both are
+   orange, and this ribbon's own background is solid orange — neither
+   token gives a visible outline against itself. Black is the one color
+   on the site's palette that reliably contrasts against --signal at
+   full strength, so it's used here as an intentional third case rather
+   than an oversight of the --signal/--signal-dim focus rule (DESIGN-
+   SYSTEM.md §14), which only covers dark and light surfaces, not an
+   orange one. */
 .mt-ribbon-inner a:focus-visible {
   outline: 2px solid #000000;
   outline-offset: 2px;
@@ -464,16 +480,40 @@
 }
 
 /* ============================================================
-   Final CTA
+   Final CTA — refined light treatment (consistency-audit fix),
+   same rationale and recipe as .sa-final-cta in service-areas.css:
+   was a third dark section landing straight on the dark footer
+   with no transition. See that file's own comment for the full
+   explanation; reused here rather than re-derived.
    ============================================================ */
 .mt-final-cta {
+  position: relative;
   isolation: isolate;
-  background: #0b0b0c;
-  color: #ffffff;
+  background: #ffffff;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0.03));
+  color: #000000;
   padding-block: clamp(64px, 8vw, 96px);
 }
 
+.mt-final-cta .apex-grid {
+  --grid-fade-pos: 22% 55%;
+}
+
+.mt-final-cta::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(28px, 4vw, 48px);
+  pointer-events: none;
+  background: #000000;
+  -webkit-mask-image: linear-gradient(to top, black 0%, rgba(0, 0, 0, 0.55) 30%, rgba(0, 0, 0, 0.18) 60%, transparent 100%);
+  mask-image: linear-gradient(to top, black 0%, rgba(0, 0, 0, 0.55) 30%, rgba(0, 0, 0, 0.18) 60%, transparent 100%);
+}
+
 .mt-final-inner {
+  position: relative;
   display: grid;
   gap: 32px;
   align-items: end;
@@ -489,10 +529,11 @@
   font-size: clamp(2rem, 4vw, 2.9rem);
   margin: 16px 0 14px;
   max-width: 26ch;
+  color: #000000;
 }
 
 .mt-final-cta .lede {
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--slate);
   margin: 0;
   max-width: 40ch;
 }
@@ -635,6 +676,29 @@ dialog.mt-inspection-modal::backdrop {
   color: var(--slate);
   margin: 0 0 20px;
   max-width: 420px;
+}
+
+/* Visible community indicator — fixed to Memphis, TN on this page
+   (the hidden "condition" field already carries the same value); see
+   .sa-inspection-community in service-areas.css for the hub's dynamic
+   equivalent. */
+.mt-inspection-community {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: rgba(255, 130, 0, 0.1);
+  border: 1px solid rgba(255, 130, 0, 0.3);
+  border-radius: 4px;
+  padding: 7px 12px;
+  margin: 0 0 18px;
+}
+
+.mt-inspection-community strong {
+  font-weight: 700;
 }
 
 .mt-inspection-fields {

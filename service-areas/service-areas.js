@@ -10,8 +10,11 @@
   var tabs = [].slice.call(document.querySelectorAll(".sa-region-tab"));
   var search = document.getElementById("townSearch");
   var empty = document.getElementById("emptySearch");
+  var resultCount = document.getElementById("townResultCount");
   var selectedName = document.getElementById("selectedName");
   var inspectionCondition = document.getElementById("saInspectionCondition");
+  var inspectionCommunityName = document.getElementById("saInspectionCommunityName");
+  var addressField = document.getElementById("saInspectionAddress");
 
   var region = "all";
   var chosenTown = "Memphis";
@@ -28,6 +31,9 @@
       if (visible) count++;
     });
     if (empty) empty.hidden = count !== 0;
+    if (resultCount) {
+      resultCount.textContent = count === 1 ? "1 community shown" : count + " communities shown";
+    }
   }
 
   tabs.forEach(function (tab) {
@@ -53,6 +59,11 @@
       t.setAttribute("aria-pressed", String(active));
     });
     if (selectedName) selectedName.textContent = chosenTown + ", " + chosenState;
+    // Visible confirmation inside the popup, and an address-field hint —
+    // neither ever touches the field's actual value, only its label text
+    // and placeholder, so a homeowner's typed address is never overwritten.
+    if (inspectionCommunityName) inspectionCommunityName.textContent = chosenTown + ", " + chosenState;
+    if (addressField) addressField.placeholder = "Street address in " + chosenTown + ", " + chosenState;
   }
 
   towns.forEach(function (btn) {
