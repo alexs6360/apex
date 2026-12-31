@@ -12,11 +12,14 @@
    ============================================================ */
 
 /* ============================================================
-   Hero — Memphis-specific copy + a real, completed Apex jobsite
-   photo (NOT the Memphis bridge — that photography is reserved
-   exclusively for the Service Area hub). The photo's own location
-   has not been confirmed, so its caption reads "Actual Apex
-   Project," never a claimed Memphis address.
+   Hero — full-bleed Memphis Pyramid skyline photo, integrated as the
+   hero's own background (same device as the Service Area hub's
+   .sa-hero-photo/.sa-hero-shade), not a bordered card. See
+   /images/licensed/memphis-pyramid-dusk-LICENSE.md for the photo's
+   source and license. Gradient is deliberately restrained — a
+   left-weighted horizontal fade behind the copy column only, plus a
+   shallow bottom band for the CTA/tag row — so the blue-hour sky and
+   the Pyramid itself stay close to their natural exposure.
    ============================================================ */
 .mt-hero {
   position: relative;
@@ -24,33 +27,63 @@
   overflow: hidden;
   background: #0b0b0c;
   color: #ffffff;
-  padding-top: clamp(140px, 12vw, 160px);
-  padding-bottom: clamp(56px, 7vw, 84px);
+  min-height: clamp(540px, 56vw, 780px);
+  display: flex;
+  align-items: center;
 }
 
-/* Scoped fade focal point (consistency-audit fix) — same rationale as
-   .sa-hero .apex-grid in service-areas.css: pulled toward this hero's
-   own left-weighted headline instead of sitting on the shared, visually
-   weaker default (50% 42%). */
+/* Scoped fade focal point — pulled toward the copy column, same
+   rationale as every other hero's .apex-grid on this site. The grid
+   itself only ever shows in the margins the opaque photo doesn't
+   cover (CLAUDE.md) — it is not expected to compete with the photo. */
 .mt-hero .apex-grid {
-  --grid-fade-pos: 24% 42%;
+  --grid-fade-pos: 18% 50%;
+}
+
+.mt-hero-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% 54%;
+}
+
+.mt-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(8, 9, 10, 0.86) 0%, rgba(8, 9, 10, 0.6) 26%, rgba(8, 9, 10, 0.2) 48%, rgba(8, 9, 10, 0.02) 64%, transparent 76%),
+    linear-gradient(0deg, rgba(8, 9, 10, 0.5) 0%, rgba(8, 9, 10, 0.06) 32%, transparent 56%);
+}
+
+/* Dedicated mobile crop — hidden on desktop. A 1400×1177 pre-cropped
+   derivative of the same source photo (not a scaled-down version of
+   the wide desktop frame), shown as its own photo band above the copy
+   and fading into the same solid background the copy sits on below —
+   still one continuous integrated section, just stacked instead of
+   overlaid, since a tall narrow viewport has no room to keep the
+   Pyramid clear of full-width text any other way. */
+.mt-hero-photo-band {
+  display: none;
 }
 
 .mt-hero-inner {
   position: relative;
-  display: grid;
-  gap: clamp(36px, 6vw, 80px);
-  align-items: center;
-}
-
-@media (min-width: 960px) {
-  .mt-hero-inner {
-    grid-template-columns: minmax(0, 1fr) minmax(440px, 0.92fr);
-  }
+  width: 100%;
 }
 
 .mt-hero-copy {
-  max-width: 640px;
+  max-width: 620px;
+  padding-block: clamp(90px, 11vw, 130px) clamp(48px, 6vw, 72px);
+}
+
+@media (min-width: 701px) {
+  .mt-hero-copy {
+    max-width: 460px;
+  }
 }
 
 .mt-hero-copy h1 {
@@ -62,7 +95,7 @@
 }
 
 .mt-hero-copy .lede {
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.88);
   max-width: 50ch;
   margin-top: 1.4rem;
 }
@@ -94,61 +127,43 @@
   margin-right: 8px;
 }
 
-.mt-hero-frame {
-  position: relative;
-  isolation: isolate;
-  height: clamp(360px, 46vw, 500px);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 10px;
-  overflow: hidden;
-  margin: 0;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32);
-}
-
-.mt-hero-frame img {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 42%;
-}
-
-.mt-hero-frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.78) 0%, transparent 46%);
-}
-
-.mt-hero-caption {
-  position: absolute;
-  z-index: 1;
-  left: 24px;
-  right: 24px;
-  bottom: 22px;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-}
-
-.mt-hero-caption strong {
-  font-family: var(--font-display);
-  font-size: clamp(20px, 2.4vw, 26px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.mt-hero-caption small {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.8);
-  white-space: nowrap;
+/* Mobile: photo band on top, copy in normal flow below on the solid
+   dark background — see .mt-hero-photo-band comment above. */
+@media (max-width: 700px) {
+  .mt-hero {
+    min-height: 0;
+    display: block;
+  }
+  .mt-hero-photo,
+  .mt-hero-shade {
+    display: none;
+  }
+  .mt-hero-photo-band {
+    display: block;
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1400 / 820;
+    overflow: hidden;
+  }
+  .mt-hero-photo-band img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+  .mt-hero-photo-band::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(0deg, #0b0b0c 0%, rgba(11, 11, 12, 0.75) 20%, rgba(11, 11, 12, 0.15) 48%, transparent 72%);
+  }
+  .mt-hero-copy {
+    padding: 28px 0 36px;
+    max-width: none;
+  }
 }
 
 /* ============================================================
