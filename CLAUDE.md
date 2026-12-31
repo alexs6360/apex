@@ -88,6 +88,56 @@ good enough on its own. Visual quality is a first-class requirement
 here, not an afterthought once the behavior works; when a design
 choice is ambiguous, prefer the option closer to this bar.
 
+## Mandatory standard: no AI aesthetic (permanent, every page)
+
+This is a permanent requirement for the entire site, not a one-off note —
+apply it to every future page and every revision of an existing one,
+without being asked again.
+
+**Never:**
+- AI-generated photography or illustration, anywhere, for any purpose.
+- Artificial photographic enhancement or fabricated imagery (no sky
+  replacement, no invented details, no "enhance" filters that change
+  what a photo actually shows).
+- The generic AI-website look: oversized rounded floating cards with
+  drop shadows stacked for their own sake, decorative glowing orbs/blobs,
+  gradient meshes with no content reason to be there, a second or third
+  invented blur recipe, stock-photo-with-generic-diverse-people hero
+  imagery, or a layout that could belong to any SaaS landing page
+  template rather than this specific company.
+- Animation or motion added because a page "feels static," rather than
+  because it clarifies hierarchy, guides attention, or confirms an
+  action. Decoration is not a reason to animate.
+- A fourth, fifth, or sixth micro-pattern invented where an established
+  one (the shared blur recipe, the 2px/4px radius tokens, the `.apex-grid`
+  system, the `.reveal`/`.rv-*` motion system) already does the job.
+
+**Always:**
+- Real Apex/Memphis photography, intentional typography (Inter, the
+  established weight/size scale — see DESIGN-SYSTEM.md), the actual
+  48px architectural grid, generous and purposeful negative space, and
+  a visual hierarchy a human art director would sign off on.
+- Motion that is restrained, coordinated as one sequence rather than
+  several independent effects firing at once, and that respects
+  `prefers-reduced-motion` (the sitewide base rule in `styles.css`
+  already forces near-zero animation/transition duration under that
+  query — new motion work should rely on that rather than reinvent it).
+- A bar of "would a high-end professional digital design agency ship
+  this," not "does this technically work." EagleView
+  (https://www.eagleview.com/) and the architectural-studio reference
+  noted below are the quality benchmarks — never templates to clone,
+  never a source for someone else's branding, photography, or copy.
+
+Modern does not mean adding more effects. It means better composition,
+craftsmanship, and restraint. When a choice is ambiguous between "more
+polished and restrained" and "more decorated," take the restrained one.
+
+Why: explicit standing instruction from the homeowner (2026-12-31),
+elevating and generalizing what the "avoid: ...anything that reads as
+an AI-generated template" line below had already been gesturing at for
+every page built since — made its own permanent, explicit section so it
+is never treated as scoped to whichever page prompted it.
+
 ## Second design benchmark: high-end architectural studio sites
 
 A second reference (`APEX_Modern_Architectural_Design_Reference.webp`,
