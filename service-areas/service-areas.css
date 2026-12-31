@@ -272,11 +272,13 @@
   transition: color 0.18s ease;
 }
 
-.sa-town-type {
-  font-size: 9px;
-  font-weight: 650;
+/* State abbreviation only — no "Community"/"Neighborhood" word, which
+   was redundant with the region tabs/filters directly above. */
+.sa-town-state {
+  font-size: 10px;
+  font-weight: 700;
   letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.4);
 }
 
 .sa-town:hover,
@@ -293,7 +295,7 @@
   color: #ffffff;
 }
 
-.sa-town.is-selected .sa-town-type {
+.sa-town.is-selected .sa-town-state {
   color: var(--signal);
 }
 
@@ -949,9 +951,6 @@ body.sa-inspection-open {
   .sa-town-grid {
     grid-template-columns: 1fr;
     column-gap: 0;
-  }
-  .sa-town-type {
-    display: none;
   }
   .sa-selection {
     grid-template-columns: 1fr;

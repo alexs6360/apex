@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=__ASSET_VER__">
-<link rel="stylesheet" href="/service-areas/service-areas.css?v=20261230-2">
+<link rel="stylesheet" href="/service-areas/service-areas.css?v=20261230-3">
 </head>
 <body>
 
@@ -95,15 +95,15 @@
         <div class="sa-finder-top">
           <div>
             <p class="sa-finder-kicker">Your Community / Your Home</p>
-            <h2>Find your town.</h2>
+            <h2>Find your community.</h2>
           </div>
           <p class="sa-finder-count">TN + MS<br>12 Areas</p>
         </div>
 
         <label class="sa-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
-          <span class="visually-hidden">Search city or community</span>
-          <input type="search" id="townSearch" placeholder="Search city or community" autocomplete="off">
+          <span class="visually-hidden">Search by city or community</span>
+          <input type="search" id="townSearch" placeholder="Search by city or community" autocomplete="off">
         </label>
 
         <div class="sa-region-tabs" role="group" aria-label="Filter by region">
@@ -113,18 +113,18 @@
         </div>
 
         <div class="sa-town-grid" id="townGrid">
-          <button type="button" class="sa-town is-selected" data-town="Memphis" data-state="TN" aria-pressed="true">Memphis<span class="sa-town-type">Community &middot; TN</span></button>
-          <button type="button" class="sa-town" data-town="Collierville" data-state="TN" aria-pressed="false">Collierville<span class="sa-town-type">Community &middot; TN</span></button>
-          <button type="button" class="sa-town" data-town="Bartlett" data-state="TN" aria-pressed="false">Bartlett<span class="sa-town-type">Community &middot; TN</span></button>
-          <button type="button" class="sa-town" data-town="Germantown" data-state="TN" aria-pressed="false">Germantown<span class="sa-town-type">Community &middot; TN</span></button>
-          <button type="button" class="sa-town" data-town="Millington" data-state="TN" aria-pressed="false">Millington<span class="sa-town-type">Community &middot; TN</span></button>
-          <button type="button" class="sa-town" data-town="Cordova" data-state="TN" aria-pressed="false">Cordova<span class="sa-town-type">Neighborhood &middot; TN</span></button>
-          <button type="button" class="sa-town" data-town="Southaven" data-state="MS" aria-pressed="false">Southaven<span class="sa-town-type">Community &middot; MS</span></button>
-          <button type="button" class="sa-town" data-town="Olive Branch" data-state="MS" aria-pressed="false">Olive Branch<span class="sa-town-type">Community &middot; MS</span></button>
-          <button type="button" class="sa-town" data-town="Hernando" data-state="MS" aria-pressed="false">Hernando<span class="sa-town-type">Community &middot; MS</span></button>
-          <button type="button" class="sa-town" data-town="Horn Lake" data-state="MS" aria-pressed="false">Horn Lake<span class="sa-town-type">Community &middot; MS</span></button>
-          <button type="button" class="sa-town" data-town="Walls" data-state="MS" aria-pressed="false">Walls<span class="sa-town-type">Community &middot; MS</span></button>
-          <button type="button" class="sa-town" data-town="Nesbit" data-state="MS" aria-pressed="false">Nesbit<span class="sa-town-type">Community &middot; MS</span></button>
+          <button type="button" class="sa-town is-selected" data-town="Memphis" data-state="TN" aria-pressed="true">Memphis<span class="sa-town-state">TN</span></button>
+          <button type="button" class="sa-town" data-town="Collierville" data-state="TN" aria-pressed="false">Collierville<span class="sa-town-state">TN</span></button>
+          <button type="button" class="sa-town" data-town="Bartlett" data-state="TN" aria-pressed="false">Bartlett<span class="sa-town-state">TN</span></button>
+          <button type="button" class="sa-town" data-town="Germantown" data-state="TN" aria-pressed="false">Germantown<span class="sa-town-state">TN</span></button>
+          <button type="button" class="sa-town" data-town="Millington" data-state="TN" aria-pressed="false">Millington<span class="sa-town-state">TN</span></button>
+          <button type="button" class="sa-town" data-town="Cordova" data-state="TN" aria-pressed="false">Cordova<span class="sa-town-state">TN</span></button>
+          <button type="button" class="sa-town" data-town="Southaven" data-state="MS" aria-pressed="false">Southaven<span class="sa-town-state">MS</span></button>
+          <button type="button" class="sa-town" data-town="Olive Branch" data-state="MS" aria-pressed="false">Olive Branch<span class="sa-town-state">MS</span></button>
+          <button type="button" class="sa-town" data-town="Hernando" data-state="MS" aria-pressed="false">Hernando<span class="sa-town-state">MS</span></button>
+          <button type="button" class="sa-town" data-town="Horn Lake" data-state="MS" aria-pressed="false">Horn Lake<span class="sa-town-state">MS</span></button>
+          <button type="button" class="sa-town" data-town="Walls" data-state="MS" aria-pressed="false">Walls<span class="sa-town-state">MS</span></button>
+          <button type="button" class="sa-town" data-town="Nesbit" data-state="MS" aria-pressed="false">Nesbit<span class="sa-town-state">MS</span></button>
         </div>
         <p class="sa-empty" id="emptySearch" hidden>No matching community in this directory. Call us to confirm your address.</p>
         <p class="visually-hidden" id="townResultCount" aria-live="polite"></p>
