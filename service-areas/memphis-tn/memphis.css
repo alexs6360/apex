@@ -1,0 +1,739 @@
+/* ============================================================
+   Memphis city guide — page-specific styles
+   Loaded after /styles.css. Reuses shared tokens, .wrap, .eyebrow,
+   .lede, .section-pad, .reveal/.rv-*, .apex-grid, .btn/.field/
+   .field-required, exactly like /roof-system/roof-system.css and
+   /service-areas/service-areas.css do; everything else is scoped
+   to this page's own mt-* classes.
+
+   Cache-busted with a "?v=YYYYMMDD" query string on its <link> in
+   this directory's index.html — bump both together when this file
+   changes.
+   ============================================================ */
+
+/* ============================================================
+   Hero — Memphis-specific copy + a real, completed Apex jobsite
+   photo (NOT the Memphis bridge — that photography is reserved
+   exclusively for the Service Area hub). The photo's own location
+   has not been confirmed, so its caption reads "Actual Apex
+   Project," never a claimed Memphis address.
+   ============================================================ */
+.mt-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0b0b0c;
+  color: #ffffff;
+  padding-top: clamp(140px, 12vw, 160px);
+  padding-bottom: clamp(56px, 7vw, 84px);
+}
+
+.mt-hero-inner {
+  position: relative;
+  display: grid;
+  gap: clamp(36px, 6vw, 80px);
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .mt-hero-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(440px, 0.92fr);
+  }
+}
+
+.mt-hero-copy {
+  max-width: 640px;
+}
+
+.mt-hero-copy h1 {
+  font-size: clamp(2.5rem, 5.6vw, 3.9rem);
+}
+
+.mt-hero-copy h1 .accent {
+  color: var(--signal);
+}
+
+.mt-hero-copy .lede {
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 50ch;
+  margin-top: 1.4rem;
+}
+
+.mt-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 2.2rem;
+}
+
+.mt-hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 1.8rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.mt-hero-tags span::before {
+  content: "+";
+  color: var(--signal);
+  margin-right: 8px;
+}
+
+.mt-hero-frame {
+  position: relative;
+  isolation: isolate;
+  height: clamp(360px, 46vw, 500px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 0;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32);
+}
+
+.mt-hero-frame img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+.mt-hero-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.78) 0%, transparent 46%);
+}
+
+.mt-hero-caption {
+  position: absolute;
+  z-index: 1;
+  left: 24px;
+  right: 24px;
+  bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.mt-hero-caption strong {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.mt-hero-caption small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Orange ribbon — thin wayfinding strip between hero and content.
+   ============================================================ */
+.mt-ribbon {
+  background: var(--signal);
+  color: #090909;
+}
+
+.mt-ribbon-inner {
+  padding: 14px 0;
+  display: flex;
+  gap: 18px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mt-ribbon-inner a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mt-ribbon-inner a:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Four interactive homeowner-concern tabs: roofing, flashing,
+   drainage, documentation. Same tab/panel interaction shape as
+   the Roof System explorer's layer list (keyboard arrow nav,
+   one panel updates in place) — not a new pattern.
+   ============================================================ */
+.mt-issues {
+  isolation: isolate;
+  background: #ffffff;
+}
+
+.mt-section-head {
+  display: grid;
+  gap: 24px;
+  align-items: end;
+  margin-bottom: 40px;
+}
+
+@media (min-width: 780px) {
+  .mt-section-head {
+    grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.7fr);
+    gap: 8%;
+  }
+}
+
+.mt-section-lead {
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--signal);
+  margin: 0;
+}
+
+.mt-issue-shell {
+  display: grid;
+  gap: 24px;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  padding-top: 24px;
+}
+
+@media (min-width: 860px) {
+  .mt-issue-shell {
+    grid-template-columns: 1fr 1.1fr;
+    gap: 30px;
+  }
+}
+
+.mt-issue-tabs {
+  display: flex;
+  flex-direction: column;
+}
+
+.mt-issue-tab {
+  display: grid;
+  grid-template-columns: 44px 1fr 22px;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 16px 22px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  background: transparent;
+  text-align: left;
+  color: var(--slate);
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.mt-issue-tab:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.mt-issue-tab:focus-visible {
+  outline: 2px solid var(--signal-dim);
+  outline-offset: -2px;
+}
+
+.mt-issue-num {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 300;
+  color: #9a9da1;
+}
+
+.mt-issue-label {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.mt-issue-arrow {
+  font-size: 1.2rem;
+  color: #9a9da1;
+}
+
+.mt-issue-tab.is-active {
+  color: var(--ink);
+}
+
+.mt-issue-tab.is-active .mt-issue-num,
+.mt-issue-tab.is-active .mt-issue-arrow {
+  color: var(--signal);
+}
+
+.mt-issue-panel {
+  position: relative;
+  background: #fbfbfa;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  padding: 38px;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.mt-issue-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 3px;
+  background: var(--signal);
+}
+
+.mt-issue-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--slate);
+  margin: 0;
+}
+
+.mt-issue-panel h3 {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  margin: 16px 0;
+}
+
+.mt-issue-panel p#issueCopy {
+  color: var(--slate);
+  line-height: 1.75;
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.mt-issue-note {
+  font-size: 13px;
+  color: var(--slate);
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  margin: 26px 0 0;
+  padding-top: 14px;
+}
+
+.mt-issue-note::before {
+  content: "+";
+  color: var(--signal);
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+/* ============================================================
+   Founder credibility — real, verified facts only (see CLAUDE.md):
+   10 years law enforcement, 6 years roofing, National Director of
+   Sales at a large multi-branch roofing company. No fabricated
+   business stats.
+   ============================================================ */
+.mt-standards {
+  isolation: isolate;
+  background: #121212;
+  color: #ffffff;
+}
+
+.mt-standards-inner {
+  display: grid;
+  gap: clamp(28px, 5vw, 70px);
+  align-items: center;
+}
+
+@media (min-width: 860px) {
+  .mt-standards-inner {
+    grid-template-columns: 1fr 0.86fr;
+  }
+}
+
+.mt-standards-inner h2 {
+  font-size: clamp(2rem, 4.2vw, 2.9rem);
+  margin: 18px 0 16px;
+}
+
+.mt-standards-inner .lede {
+  color: rgba(255, 255, 255, 0.78);
+  max-width: 54ch;
+}
+
+.mt-quote {
+  border-left: 3px solid var(--signal);
+  padding-left: 26px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.45;
+  color: #ffffff;
+}
+
+/* ============================================================
+   FAQ
+   ============================================================ */
+.mt-faq {
+  isolation: isolate;
+  background: #ffffff;
+}
+
+.mt-faq-head {
+  margin: 1rem 0 36px;
+  max-width: 44rem;
+}
+
+.mt-faq-list {
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.mt-faq-item {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.mt-faq-item button {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 22px 0;
+  text-align: left;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1.08rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.mt-faq-item button:focus-visible {
+  outline: 2px solid var(--signal-dim);
+  outline-offset: 2px;
+}
+
+.mt-faq-plus {
+  flex: none;
+  font-size: 1.5rem;
+  font-weight: 300;
+  color: var(--signal);
+  transition: transform 0.2s ease;
+}
+
+.mt-faq-item button[aria-expanded="true"] .mt-faq-plus {
+  transform: rotate(45deg);
+}
+
+.mt-faq-answer {
+  display: none;
+  max-width: 850px;
+  color: var(--slate);
+  line-height: 1.8;
+  font-size: 0.95rem;
+  padding: 0 40px 24px 0;
+}
+
+.mt-faq-answer a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 3px;
+}
+
+.mt-faq-item.is-open .mt-faq-answer {
+  display: block;
+}
+
+@media (max-width: 700px) {
+  .mt-faq-answer {
+    padding-right: 0;
+  }
+}
+
+/* ============================================================
+   Final CTA
+   ============================================================ */
+.mt-final-cta {
+  isolation: isolate;
+  background: #0b0b0c;
+  color: #ffffff;
+  padding-block: clamp(64px, 8vw, 96px);
+}
+
+.mt-final-inner {
+  display: grid;
+  gap: 32px;
+  align-items: end;
+}
+
+@media (min-width: 780px) {
+  .mt-final-inner {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.mt-final-cta h2 {
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  margin: 16px 0 14px;
+  max-width: 26ch;
+}
+
+.mt-final-cta .lede {
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0;
+  max-width: 40ch;
+}
+
+/* ============================================================
+   Inline inspection popup — native <dialog>, same recipe as
+   /roof-system/'s rs-inspection-modal and the Service Area hub's
+   own sa-inspection-modal. Form internals (.field, .field-required,
+   .btn) are the site's shared components, not reinvented here.
+   ============================================================ */
+dialog.mt-inspection-modal:not([open]) {
+  display: none;
+}
+
+dialog.mt-inspection-modal {
+  width: min(calc(100vw - 32px), 540px);
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 14px;
+  box-shadow: none;
+  outline: none;
+  padding: 0;
+  margin: auto;
+}
+
+dialog.mt-inspection-modal::backdrop {
+  background: rgba(5, 6, 8, 0.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.mt-inspection-dialog {
+  position: relative;
+  width: 100%;
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 34px 110px rgba(0, 0, 0, 0.35);
+  padding: 30px 34px 28px;
+  animation: mtInspectionIn 0.25s cubic-bezier(0.2, 0.72, 0.18, 1) both;
+}
+
+.mt-inspection-dialog::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--signal);
+}
+
+.mt-inspection-headingline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 1px solid rgba(75, 85, 99, 0.16);
+  padding-bottom: 16px;
+}
+
+.mt-inspection-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+}
+
+.mt-inspection-brand img {
+  width: 26px;
+  height: auto;
+  flex: none;
+}
+
+.mt-inspection-brand small {
+  display: block;
+  color: var(--slate);
+  letter-spacing: 0.22em;
+  font-size: 8px;
+  margin-top: 3px;
+}
+
+.mt-inspection-close {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(75, 85, 99, 0.2);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.mt-inspection-close:hover {
+  background: #f2f3f5;
+  border-color: rgba(75, 85, 99, 0.4);
+}
+
+.mt-inspection-close:focus-visible {
+  outline: 2px solid var(--signal-dim);
+  outline-offset: 2px;
+}
+
+.mt-inspection-eyebrow {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--signal-dim);
+  margin: 22px 0 10px;
+}
+
+.mt-inspection-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0 0 10px;
+}
+
+.mt-inspection-intro {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--slate);
+  margin: 0 0 20px;
+  max-width: 420px;
+}
+
+.mt-inspection-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.mt-inspection-fields .field {
+  margin-bottom: 0;
+}
+
+.mt-inspection-fields .field--wide {
+  grid-column: 1 / -1;
+}
+
+.mt-inspection-bottom {
+  border-top: 1px solid rgba(75, 85, 99, 0.16);
+  margin-top: 20px;
+  padding-top: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mt-inspection-bottom p {
+  font-size: 11px;
+  color: var(--slate);
+  margin: 0;
+}
+
+.mt-inspection-bottom a {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom: 1px solid var(--signal);
+  padding-bottom: 2px;
+}
+
+.mt-inspection-privacy {
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--slate);
+  margin: 14px 0 0;
+}
+
+body.mt-inspection-open {
+  overflow: hidden;
+}
+
+@keyframes mtInspectionIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 560px) {
+  .mt-inspection-dialog {
+    padding: 22px 20px 20px;
+    max-height: calc(100dvh - 20px);
+    border-radius: 11px;
+  }
+  .mt-inspection-fields {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .mt-inspection-fields .field--wide {
+    grid-column: auto;
+  }
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 860px) {
+  .mt-issue-tab {
+    grid-template-columns: 36px 1fr 20px;
+    padding: 18px 10px 18px 0;
+  }
+  .mt-issue-panel {
+    padding: 28px 24px;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .mt-hero {
+    padding-top: clamp(120px, 24vw, 140px);
+  }
+  .mt-ribbon-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-inspection-dialog {
+    animation: none;
+  }
+}

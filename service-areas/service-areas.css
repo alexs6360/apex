@@ -1,0 +1,892 @@
+/* ============================================================
+   Service Area hub — page-specific styles
+   Loaded after /styles.css. Reuses shared tokens, .wrap, .eyebrow,
+   .lede, .section-pad, .reveal/.rv-*, .apex-grid, .btn/.field/
+   .field-required, exactly like /roof-system/roof-system.css does;
+   everything else is scoped to this page's own sa-* classes.
+
+   Cache-busted with a "?v=YYYYMMDD" query string on its <link> in
+   service-areas/index.html — bump both together when this file changes.
+   ============================================================ */
+
+/* ============================================================
+   Hero — editorial copy column + glass-effect community finder.
+   Dark, Memphis-bridge photography (reserved exclusively for this
+   hub — never the Memphis city page). Same isolation:isolate rule
+   as every other .apex-grid section (see CLAUDE.md).
+   ============================================================ */
+.sa-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #08090b;
+  color: #ffffff;
+  padding-top: clamp(140px, 12vw, 160px);
+  padding-bottom: clamp(64px, 8vw, 96px);
+}
+
+.sa-hero-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 48%;
+}
+
+.sa-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(8, 9, 11, 0.95) 0%, rgba(8, 9, 11, 0.82) 38%, rgba(8, 9, 11, 0.5) 70%, rgba(8, 9, 11, 0.32) 100%),
+    linear-gradient(0deg, rgba(8, 9, 11, 0.4) 0%, transparent 30%);
+}
+
+.sa-hero-inner {
+  position: relative;
+  display: grid;
+  gap: clamp(32px, 5vw, 64px);
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .sa-hero-inner {
+    grid-template-columns: minmax(0, 0.95fr) minmax(420px, 0.95fr);
+  }
+}
+
+.sa-hero-copy {
+  max-width: 620px;
+}
+
+.sa-hero-copy h1 {
+  font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+}
+
+.sa-hero-copy h1 .accent {
+  color: var(--signal);
+}
+
+.sa-hero-copy .lede {
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 48ch;
+  margin-top: 1.4rem;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--signal);
+}
+
+.sa-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 2.2rem;
+}
+
+.sa-hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 1.8rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.sa-hero-tags span::before {
+  content: "+";
+  color: var(--signal);
+  margin-right: 8px;
+}
+
+/* ============================================================
+   Finder — same translucent glass device as the Homepage's
+   .area-directory (blur + saturate over photography, see CLAUDE.md),
+   expanded into a self-contained card with its own search/filter/
+   selection UI rather than sitting inside a second outer stage.
+   ============================================================ */
+.sa-finder {
+  position: relative;
+  isolation: isolate;
+  background: rgba(12, 14, 18, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  padding: clamp(22px, 3vw, 30px);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sa-finder {
+    background: rgba(9, 10, 13, 0.92);
+  }
+}
+
+.sa-finder-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+}
+
+.sa-finder-kicker {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--signal);
+  margin: 0;
+}
+
+.sa-finder-top h2 {
+  font-size: clamp(1.7rem, 2.3vw, 2.2rem);
+  margin-top: 8px;
+}
+
+.sa-finder-count {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+  margin: 2px 0 0;
+}
+
+.sa-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 4px;
+  min-height: 46px;
+  color: rgba(255, 255, 255, 0.65);
+  background: rgba(0, 0, 0, 0.22);
+  margin-bottom: 16px;
+  transition: border-color 0.2s ease;
+}
+
+.sa-search svg {
+  position: absolute;
+  width: 17px;
+  left: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.sa-search input {
+  background: none;
+  border: 0;
+  outline: 0;
+  color: #ffffff;
+  width: 100%;
+  padding: 12px 14px 12px 40px;
+  font-size: 14px;
+  font-family: var(--font-body);
+}
+
+.sa-search input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.sa-search:focus-within {
+  border-color: var(--signal);
+}
+
+.sa-region-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  padding-bottom: 16px;
+  margin-bottom: 14px;
+}
+
+.sa-region-tab {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 2px;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 9px 11px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.sa-region-tab:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.sa-region-tab.is-active {
+  background: var(--signal);
+  color: #000000;
+  border-color: var(--signal);
+}
+
+.sa-town-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 18px;
+}
+
+.sa-town {
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 10px 2px;
+  min-height: 40px;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.sa-town-type {
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.sa-town:hover,
+.sa-town:focus-visible {
+  color: var(--signal);
+}
+
+.sa-town:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+
+.sa-town.is-selected {
+  color: #ffffff;
+}
+
+.sa-town.is-selected .sa-town-type {
+  color: var(--signal);
+}
+
+.sa-town[hidden] {
+  display: none;
+}
+
+.sa-empty {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  padding: 16px 0 4px;
+  margin: 0;
+}
+
+.sa-selection {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  align-items: center;
+  margin-top: 18px;
+  padding: 16px 18px;
+  background: rgba(255, 130, 0, 0.1);
+  border: 1px solid rgba(255, 130, 0, 0.35);
+  border-radius: 4px;
+}
+
+.sa-selection-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffad4d;
+  margin: 0;
+}
+
+.sa-selection-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 4px 0 0;
+}
+
+.sa-selection-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  color: var(--signal);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.sa-selection-cta:hover,
+.sa-selection-cta:focus-visible {
+  text-decoration: underline;
+}
+
+.sa-selection-cta:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.sa-finder-help {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  margin: 16px 0 0;
+}
+
+.sa-finder-help a {
+  color: #ffffff;
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 3px;
+}
+
+/* ============================================================
+   The Apex Approach — three-column process cards, light section.
+   ============================================================ */
+.sa-approach {
+  isolation: isolate;
+  background: #ffffff;
+}
+
+.sa-section-head {
+  display: grid;
+  gap: 24px;
+  align-items: end;
+  margin-bottom: 40px;
+}
+
+@media (min-width: 780px) {
+  .sa-section-head {
+    grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.7fr);
+    gap: 8%;
+  }
+}
+
+.sa-section-lead {
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--signal);
+  margin: 0;
+}
+
+.sa-process-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.sa-process-card {
+  padding: 32px 28px 36px;
+  border-right: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.sa-process-card:first-child {
+  padding-left: 0;
+}
+
+.sa-process-card:last-child {
+  border-right: 0;
+  padding-right: 0;
+}
+
+.sa-process-num {
+  display: block;
+  color: var(--signal);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 300;
+  margin-bottom: 30px;
+}
+
+.sa-process-cat {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--slate);
+  margin: 0;
+}
+
+.sa-process-card h3 {
+  font-size: 1.4rem;
+  margin: 10px 0 12px;
+}
+
+.sa-process-card p {
+  color: var(--slate);
+  line-height: 1.7;
+  font-size: 15px;
+  max-width: 320px;
+  margin: 0;
+}
+
+/* ============================================================
+   Feature — "Start local. Start with Memphis." dark split section.
+   ============================================================ */
+.sa-feature {
+  isolation: isolate;
+  background: #121212;
+  color: #ffffff;
+  padding-block: clamp(64px, 9vw, 110px);
+}
+
+.sa-feature-inner {
+  display: grid;
+  gap: clamp(32px, 6vw, 90px);
+  align-items: center;
+}
+
+@media (min-width: 860px) {
+  .sa-feature-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sa-feature h2 {
+  font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+  margin: 18px 0 16px;
+}
+
+.sa-feature h2 .accent {
+  display: block;
+  color: var(--signal);
+}
+
+.sa-feature .lede {
+  color: rgba(255, 255, 255, 0.76);
+  max-width: 48ch;
+  margin-bottom: 1.6rem;
+}
+
+.sa-feature-details {
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  padding-left: 32px;
+}
+
+.sa-feature-big {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 6.5vw, 5rem);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--signal);
+}
+
+.sa-feature-big small {
+  font-size: 0.32em;
+  font-weight: 700;
+  letter-spacing: 0;
+  vertical-align: top;
+}
+
+.sa-feature-small {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 11px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.72);
+  margin: 14px 0 22px;
+}
+
+.sa-detail-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 15px 0;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  font-size: 14px;
+  color: #e5e5e5;
+}
+
+.sa-detail-row span {
+  flex: none;
+  min-width: 24px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--signal);
+}
+
+/* ============================================================
+   FAQ
+   ============================================================ */
+.sa-faq {
+  isolation: isolate;
+  background: #ffffff;
+}
+
+.sa-faq-head {
+  max-width: 44rem;
+  margin: 1rem 0 40px;
+}
+
+.sa-faq-list {
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.sa-faq-item {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.sa-faq-item button {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 22px 0;
+  text-align: left;
+  font-family: var(--font-body);
+  font-weight: 650;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.sa-faq-item button:focus-visible {
+  outline: 2px solid var(--signal-dim);
+  outline-offset: 2px;
+}
+
+.sa-faq-plus {
+  flex: none;
+  color: var(--signal);
+  font-weight: 400;
+  font-size: 1.4rem;
+  transition: transform 0.25s ease;
+}
+
+.sa-faq-item button[aria-expanded="true"] .sa-faq-plus {
+  transform: rotate(45deg);
+}
+
+.sa-faq-answer {
+  display: none;
+  max-width: 850px;
+  line-height: 1.78;
+  color: var(--slate);
+  font-size: 1rem;
+  padding: 0 0 22px;
+}
+
+.sa-faq-item.is-open .sa-faq-answer {
+  display: block;
+}
+
+/* ============================================================
+   Final CTA
+   ============================================================ */
+.sa-final-cta {
+  isolation: isolate;
+  background: #08090b;
+  color: #ffffff;
+  padding-block: clamp(64px, 8vw, 96px);
+}
+
+.sa-final-inner {
+  display: grid;
+  gap: 32px;
+  align-items: end;
+}
+
+@media (min-width: 780px) {
+  .sa-final-inner {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.sa-final-cta h2 {
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  margin: 16px 0 14px;
+  max-width: 24ch;
+}
+
+.sa-final-cta .lede {
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0;
+}
+
+/* ============================================================
+   Inline inspection popup — native <dialog>, same recipe as
+   /roof-system/'s rs-inspection-modal (see that file's own
+   header comment). Form internals (.field, .field-required,
+   .btn) are the site's shared components, not reinvented here.
+   ============================================================ */
+dialog.sa-inspection-modal:not([open]) {
+  display: none;
+}
+
+dialog.sa-inspection-modal {
+  width: min(calc(100vw - 32px), 540px);
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 14px;
+  box-shadow: none;
+  outline: none;
+  padding: 0;
+  margin: auto;
+}
+
+dialog.sa-inspection-modal::backdrop {
+  background: rgba(5, 6, 8, 0.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.sa-inspection-dialog {
+  position: relative;
+  width: 100%;
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 34px 110px rgba(0, 0, 0, 0.35);
+  padding: 30px 34px 28px;
+  animation: saInspectionIn 0.25s cubic-bezier(0.2, 0.72, 0.18, 1) both;
+}
+
+.sa-inspection-dialog::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--signal);
+}
+
+.sa-inspection-headingline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 1px solid rgba(75, 85, 99, 0.16);
+  padding-bottom: 16px;
+}
+
+.sa-inspection-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+}
+
+.sa-inspection-brand img {
+  width: 26px;
+  height: auto;
+  flex: none;
+}
+
+.sa-inspection-brand small {
+  display: block;
+  color: var(--slate);
+  letter-spacing: 0.22em;
+  font-size: 8px;
+  margin-top: 3px;
+}
+
+.sa-inspection-close {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(75, 85, 99, 0.2);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.sa-inspection-close:hover {
+  background: #f2f3f5;
+  border-color: rgba(75, 85, 99, 0.4);
+}
+
+.sa-inspection-close:focus-visible {
+  outline: 2px solid var(--signal-dim);
+  outline-offset: 2px;
+}
+
+.sa-inspection-eyebrow {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--signal-dim);
+  margin: 22px 0 10px;
+}
+
+.sa-inspection-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0 0 10px;
+}
+
+.sa-inspection-intro {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--slate);
+  margin: 0 0 20px;
+  max-width: 420px;
+}
+
+.sa-inspection-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.sa-inspection-fields .field {
+  margin-bottom: 0;
+}
+
+.sa-inspection-fields .field--wide {
+  grid-column: 1 / -1;
+}
+
+.sa-inspection-bottom {
+  border-top: 1px solid rgba(75, 85, 99, 0.16);
+  margin-top: 20px;
+  padding-top: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sa-inspection-bottom p {
+  font-size: 11px;
+  color: var(--slate);
+  margin: 0;
+}
+
+.sa-inspection-bottom a {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom: 1px solid var(--signal);
+  padding-bottom: 2px;
+}
+
+.sa-inspection-privacy {
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--slate);
+  margin: 14px 0 0;
+}
+
+body.sa-inspection-open {
+  overflow: hidden;
+}
+
+@keyframes saInspectionIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 560px) {
+  .sa-inspection-dialog {
+    padding: 22px 20px 20px;
+    max-height: calc(100dvh - 20px);
+    border-radius: 11px;
+  }
+  .sa-inspection-fields {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .sa-inspection-fields .field--wide {
+    grid-column: auto;
+  }
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 1020px) {
+  .sa-process-grid {
+    grid-template-columns: 1fr;
+    border-bottom: 0;
+  }
+  .sa-process-card {
+    border-right: 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+    padding: 26px 0;
+  }
+  .sa-process-card:last-child {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .sa-hero {
+    padding-top: clamp(120px, 24vw, 140px);
+  }
+  .sa-town-grid {
+    grid-template-columns: 1fr;
+    column-gap: 0;
+  }
+  .sa-town-type {
+    display: none;
+  }
+  .sa-selection {
+    grid-template-columns: 1fr;
+  }
+  .sa-selection-cta {
+    justify-content: center;
+  }
+  .sa-feature-details {
+    padding-left: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-inspection-dialog {
+    animation: none;
+  }
+}
